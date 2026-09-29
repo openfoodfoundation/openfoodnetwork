@@ -1190,6 +1190,41 @@ RSpec.describe Enterprise do
       expect(enterprise.contact).not_to eq(user)
     end
   end
+
+  describe "a stored preference that isn't valid YAML" do
+    let(:enterprise) { create(:enterprise) }
+    let(:key) { enterprise.preference_cache_key(:shopfront_message) }
+    let(:raw) { "<div>Hours: Tues 9-5. Pickup: at the barn</div>" }
+
+    before do
+      Spree::Preferences::Store.instance.persistence = true
+      enterprise.update!(preferred_shopfront_message: "seed")
+
+      connection = Spree::Preference.connection
+      connection.exec_update(
+        "UPDATE spree_preferences SET value = #{connection.quote(raw)} " \
+        "WHERE key = #{connection.quote(key)}"
+      )
+      Rails.cache.clear
+    end
+
+    it "can be read" do
+      expect(Enterprise.find(enterprise.id).preferred_shopfront_message).to eq raw
+    end
+
+    it "can be updated" do
+      Enterprise.find(enterprise.id).update!(preferred_shopfront_message: "Welcome")
+
+      Rails.cache.clear
+      expect(Enterprise.find(enterprise.id).preferred_shopfront_message).to eq "Welcome"
+    end
+
+    it "doesn't stop the enterprise's preferences being cleared" do
+      Enterprise.find(enterprise.id).clear_preferences
+
+      expect(Spree::Preference.where(key:)).to be_empty
+    end
+  end
 end
 
 def enterprise_name_error(owner_email)
