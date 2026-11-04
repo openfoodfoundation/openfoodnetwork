@@ -39,7 +39,7 @@ RSpec.describe Spree::Admin::TaxonsController do
         spree_post :create, taxon: valid_attributes
 
         expect(Spree::Taxon.last.name).to eq "Ruby on Rails"
-        expect(response).to have_http_status :found
+        expect(response).to have_http_status :see_other
       end
 
       it "returns error with invalid attributes" do
@@ -72,7 +72,7 @@ RSpec.describe Spree::Admin::TaxonsController do
                             }
 
         expect(new_taxon.reload.name).to eq 'Taxon name updated'
-        expect(response).to have_http_status :found
+        expect(response).to have_http_status :see_other
       end
 
       it "returns error with invalid attributes" do
