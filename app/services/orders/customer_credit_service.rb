@@ -13,17 +13,8 @@ module Orders
     end
 
     def refund(user: nil) # rubocop:disable Metrics/AbcSize
-      if order.payment_state != "credit_owed"
-        return Response.new(
-          success: false, message: I18n.t(:no_credit_owed, scope: translation_scope)
-        )
-      end
-
-      if order.customer.nil?
-        return Response.new(
-          success: false, message: I18n.t(:customer_missing, scope: translation_scope)
-        )
-      end
+      return translated_failure(:no_credit_owed) if order.payment_state != "credit_owed"
+      return translated_failure(:customer_missing) if order.customer.nil?
 
       amount = order.new_outstanding_balance
       order.customer.with_lock do
@@ -91,6 +82,23 @@ module Orders
       :pending_gateway_payment if pending_gateway_payment
     end
 
+    # Settles an underpaid order by moving its balance due to the customer's account: the order is
+    # paid with a customer credit payment, and a negative account transaction records the debt,
+    # which is added to the customer's next order (see Orders::BalanceDueService).
+    # The caller needs to update the order afterwards so it's marked as paid.
+    def carry_balance(user: nil)
+      error_key = carry_balance_error_key
+      return translated_failure(error_key) if error_key
+
+      order.customer.with_lock { create_carry_balance_records(order.new_outstanding_balance, user) }
+
+      Response.new(success: true, message: I18n.t(:carry_over_successful, scope: translation_scope))
+    rescue StandardError => e
+      order.payments.reload
+      log_error(e)
+      Response.new(success: false, message: e.to_s)
+    end
+
     private
 
     attr_reader :order
@@ -118,6 +126,33 @@ module Orders
       # Raises Spree::Core::GatewayError if the payment fails
       payment.internal_purchase!(user_id: user.id)
       payment
+    end
+
+    def carry_balance_error_key
+      if order.customer.nil?
+        :customer_missing
+      elsif order.payment_state != "balance_due"
+        :no_balance_due
+      elsif order.payments.completed.none?
+        :no_completed_payment
+      elsif order.customer.guest?
+        :guest_customer
+      elsif credit_payment_method.nil?
+        :credit_payment_method_missing
+      end
+    end
+
+    def create_carry_balance_records(amount, user)
+      payment = order.payments.create!(payment_method: credit_payment_method, amount:,
+                                       state: "completed", skip_source_validation: true)
+      order.customer.customer_account_transactions.create!(
+        amount: -amount,
+        currency: CurrentConfig.get(:currency),
+        payment:,
+        created_by: user,
+        description: I18n.t(:carry_over_description, scope: translation_scope,
+                                                     order_number: order.number)
+      )
     end
 
     def add_payment_with_credit
@@ -184,6 +219,10 @@ module Orders
 
     def failure(message)
       Response.new(success: false, message:)
+    end
+
+    def translated_failure(translation_key)
+      failure(I18n.t(translation_key, scope: translation_scope))
     end
 
     class Response
