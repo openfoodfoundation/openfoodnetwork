@@ -33,6 +33,11 @@ module ApplicationHelper
     feature?(:product_grid_view, spree_current_user)
   end
 
+  # Products of the shop link to their own page instead of opening a modal.
+  def product_pages?(enterprise)
+    feature?("product-pages", spree_current_user, enterprise)
+  end
+
   # BCP 47 tag for `<html lang>`, e.g. "en-AU" for the :en_AU locale.
   # JavaScript bundles also read it to localise libraries like moment.
   def html_lang
