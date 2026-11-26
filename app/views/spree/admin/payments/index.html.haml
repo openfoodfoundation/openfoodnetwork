@@ -10,7 +10,7 @@
     %li#pay_with_credit_section
       = button_link_to t(".pay_with_credit"), admin_order_payments_pay_with_credit_path(@order), data: { method: :post, confirm: t(".pay_with_credit_confirm") }
 
-  - if @order.payment_state == "balance_due" && @order.payments.completed.any? && @order.customer&.guest? == false
+  - if @can_carry_balance
     %li#carry_over_balance_section
       = button_link_to t(:carry_balance_to_next_order), admin_order_payments_carry_over_balance_url(@order), data: { method: :post }
 

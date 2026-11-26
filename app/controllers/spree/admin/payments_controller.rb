@@ -19,6 +19,7 @@ module Spree
         return redirect_to new_admin_order_payment_url(@order) if @payments.empty?
 
         load_customer_credit
+        @can_carry_balance = customer_credit_service.can_carry_balance?
       end
 
       def new
@@ -119,7 +120,6 @@ module Spree
           .carry_balance(user: spree_current_user)
 
         if response.success?
-          @order.update_totals_and_states
           flash[:success] = response.message
         else
           flash[:error] = response.message
