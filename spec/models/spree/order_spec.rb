@@ -297,6 +297,27 @@ RSpec.describe Spree::Order do
         expect(order.cancellation_allowed?).to be false
       end
     end
+
+    describe "#addable?" do
+      it "is true when the shop allows items to be added" do
+        distributor.allow_order_additions = true
+
+        expect(order.addable?).to be true
+      end
+
+      it "is false when the shop doesn't allow items to be added" do
+        distributor.allow_order_removals = true
+
+        expect(order.addable?).to be false
+      end
+
+      it "is false for a subscription order" do
+        distributor.allow_order_additions = true
+        order.proxy_order = build(:proxy_order)
+
+        expect(order.addable?).to be false
+      end
+    end
   end
 
   describe "#quantity_changes_allowed?" do

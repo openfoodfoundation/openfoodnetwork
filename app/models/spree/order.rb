@@ -254,6 +254,12 @@ module Spree
       changes_allowed? && distributor.allow_order_cancellation?
     end
 
+    # The customer can add a cart's items to this placed order. Subscription orders can't take
+    # them: their subscription keeps them up to date.
+    def addable?
+      additions_allowed? && proxy_order.nil?
+    end
+
     # Whether setting line items to the given quantities ({ line_item_id => quantity }) only makes
     # the kinds of changes the shop allows: raising a quantity is an addition, lowering it (or
     # setting it to zero) is a removal. Line items left out of `quantities` are unchanged.
