@@ -141,4 +141,25 @@ RSpec.describe "Orders" do
       end
     end
   end
+
+  describe "GET /orders/:id" do
+    let(:distributor) { create(:distributor_enterprise, allow_order_additions: true) }
+    let(:page) { Capybara::Node::Simple.new(response.body) }
+
+    before { sign_in user }
+
+    it "offers to add products to the order" do
+      get order_path(order)
+
+      expect(page).to have_link "Add products"
+    end
+
+    it "doesn't offer to add products to a subscription order" do
+      create(:proxy_order, order:)
+
+      get order_path(order)
+
+      expect(page).not_to have_link "Add products"
+    end
+  end
 end
