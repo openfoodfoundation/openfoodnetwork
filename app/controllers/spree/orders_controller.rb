@@ -49,6 +49,9 @@ module Spree
       @unavailable_order_variants = OrderCycles::DistributedVariantsService.
         new(current_order_cycle, current_distributor).unavailable_order_variants(@order)
       @out_of_stock_variants = out_of_stock_variants
+      if params[:add_to_order].present?
+        @addable_orders = AddableOrdersQuery.new(user: spree_current_user, cart: @order).call
+      end
 
       if @order.line_items.empty? && @out_of_stock_variants.empty?
         redirect_to main_app.shop_path
