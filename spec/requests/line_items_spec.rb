@@ -51,6 +51,19 @@ RSpec.describe "Line items" do
       end
     end
 
+    context "when the shop allows other changes but not removing items" do
+      let(:distributor) {
+        create(:distributor_enterprise, allow_order_additions: true, allow_order_cancellation: true)
+      }
+
+      it "keeps the item in the order" do
+        delete line_item_path(line_item, format: :json)
+
+        expect(response).to have_http_status :forbidden
+        expect(order.reload.line_items).to include line_item
+      end
+    end
+
     context "when the shop doesn't allow any changes" do
       let(:distributor) { create(:distributor_enterprise) }
 

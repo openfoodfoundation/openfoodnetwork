@@ -22,6 +22,26 @@ RSpec.describe "Orders" do
       patch order_path(order), params: { order: { line_items_attributes: } }
     end
 
+    context "when the shop only allows items to be added" do
+      let(:distributor) { create(:distributor_enterprise, allow_order_additions: true) }
+
+      it "raises a quantity" do
+        expect { update_quantities(first_item => first_item.quantity + 1) }
+          .to change { first_item.reload.quantity }.by(1)
+
+        expect(response).to redirect_to order_path(order)
+        expect(flash[:error]).to be_nil
+      end
+
+      it "doesn't remove an item" do
+        update_quantities(first_item => 0)
+
+        expect(response).to redirect_to order_path(order)
+        expect(flash[:error]).to eq "Sorry, the shop doesn't allow this change to your order."
+        expect(order.reload.line_items.count).to eq 2
+      end
+    end
+
     context "when the shop only allows items to be removed" do
       let(:distributor) { create(:distributor_enterprise, allow_order_removals: true) }
 
@@ -40,6 +60,14 @@ RSpec.describe "Orders" do
         expect(flash[:error])
           .to eq "Cannot remove the final item from an order, please cancel the order instead."
         expect(order.reload.line_items.count).to eq 2
+      end
+
+      it "doesn't raise a quantity" do
+        expect { update_quantities(first_item => first_item.quantity + 1) }
+          .not_to change { first_item.reload.quantity }
+
+        expect(response).to redirect_to order_path(order)
+        expect(flash[:error]).to eq "Sorry, the shop doesn't allow this change to your order."
       end
     end
   end
@@ -83,8 +111,33 @@ RSpec.describe "Orders" do
 
         put cancel_order_path(cart)
 
-        expect(flash[:error]).to eq "Sorry, the order could not be cancelled"
+        expect(response).to redirect_to unauthorized_path
         expect(cart.reload).to be_cart
+      end
+
+      it "doesn't cancel the order once the order cycle has closed" do
+        order_cycle.update!(orders_close_at: 1.minute.ago)
+        sign_in user
+
+        put cancel_order_path(order)
+
+        expect(response).to redirect_to unauthorized_path
+        expect(order.reload).to be_complete
+      end
+    end
+
+    context "when the shop allows other changes but not cancelling" do
+      let(:distributor) {
+        create(:distributor_enterprise, allow_order_additions: true, allow_order_removals: true)
+      }
+
+      it "doesn't cancel the order" do
+        sign_in user
+
+        put cancel_order_path(order)
+
+        expect(response).to redirect_to unauthorized_path
+        expect(order.reload).to be_complete
       end
     end
   end
