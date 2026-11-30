@@ -20,7 +20,12 @@ module Admin
         raise CanCan::AccessDenied
       end
 
-      @enterprise_relationship = EnterpriseRelationship.new enterprise_relationship_params
+      @enterprise_relationship = EnterpriseRelationship.find_or_initialize_by(
+        parent_id: enterprise_relationship_params[:parent_id],
+        child_id: enterprise_relationship_params[:child_id]
+      )
+
+      @enterprise_relationship.assign_attributes enterprise_relationship_params
 
       if @enterprise_relationship.save
         render plain: Api::Admin::EnterpriseRelationshipSerializer
