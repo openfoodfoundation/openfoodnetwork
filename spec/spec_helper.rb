@@ -80,14 +80,10 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = true
 
   # Some tests don't work within a transaction. Then we use DatabaseCleaner.
-  config.before(:each, concurrency: true) do
-    config.use_transactional_fixtures = false
-    DatabaseCleaner.strategy = :deletion, { except: ['spree_countries', 'spree_states'] }
-    DatabaseCleaner.start
-  end
-  config.append_after(:each, concurrency: true) do
-    DatabaseCleaner.clean
-    config.use_transactional_fixtures = true
+  config.around(:each, concurrency: true) do |example|
+    self.use_transactional_tests = false
+    example.run
+    DatabaseCleaner.clean_with(:deletion, except: ["spree_countries", "spree_states"])
   end
 
   # If true, the base class of anonymous controllers will be inferred
