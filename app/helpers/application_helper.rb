@@ -29,8 +29,14 @@ module ApplicationHelper
 
   # The product grid view comes with the server-rendered Turbo cart,
   # which replaces the AngularJS cart in the shopfront.
+  # It is enabled per shop, in the shop preferences, and always on product pages
+  # because their variants are added to the cart with the same components.
   def use_turbo_cart?
-    feature?(:product_grid_view, spree_current_user)
+    product_page? || current_distributor&.shopfront_grid_view? || false
+  end
+
+  def product_page?
+    controller_path == "products" && action_name == "show"
   end
 
   def language_meta_tags

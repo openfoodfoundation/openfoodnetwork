@@ -307,8 +307,9 @@ RSpec.describe "As a consumer I want to view products" do
       end
     end
 
-    context "product_grid_view_navigation & product_grid_view_navigation",
-            feature: [:product_grid_view, :product_grid_view_navigation] do
+    context "product_grid_view_navigation", feature: :product_grid_view_navigation do
+      before { distributor.update!(preferred_shopfront_product_display: "grid") }
+
       context "a product doesn't inherit producer properties" do
         let(:product2a) {
           create(:simple_product, enterprise_id: supplier2.id, name: "Avocados",

@@ -301,6 +301,28 @@ RSpec.describe Enterprise do
       end
     end
 
+    describe "preferred_shopfront_product_display" do
+      it "defaults to a list" do
+        enterprise = build(:enterprise)
+
+        expect(enterprise.preferred_shopfront_product_display).to eq "list"
+        expect(enterprise).not_to be_shopfront_grid_view
+      end
+
+      it "accepts a grid" do
+        enterprise = build(:enterprise, preferred_shopfront_product_display: "grid")
+
+        expect(enterprise).to be_valid
+        expect(enterprise).to be_shopfront_grid_view
+      end
+
+      it "rejects unknown values" do
+        enterprise = build(:enterprise, preferred_shopfront_product_display: "carousel")
+
+        expect(enterprise).not_to be_valid
+      end
+    end
+
     describe "preferred_shopfront_message" do
       it "sanitises HTML" do
         enterprise = build(:enterprise, preferred_shopfront_message:
