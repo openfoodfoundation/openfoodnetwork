@@ -166,6 +166,17 @@ RSpec.describe Api::V0::VariantsController do
 
         assert_not_found!
       end
+
+      it "responds with validation errors when the variant is invalid" do
+        api_put :update, id: variant.id, variant: { price: "-1" }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(json_response["error"]).to eq(
+          "Invalid resource. Please fix errors and try again."
+        )
+        expect(json_response["errors"]).to have_key("price")
+        expect(variant.reload.price).not_to eq(-1)
+      end
     end
 
     describe "#delete" do
