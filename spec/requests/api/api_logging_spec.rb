@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-# Covers ApiLogger, the Rack middleware which records API usage in api_logs.
-#
-# These have to be request specs: controller specs bypass the Rack stack, so
-# the middleware never runs in them.
+# Covers the ApiLogging controller concern, which records API usage in api_logs.
 RSpec.describe "API logging", feature: :api_logging do
   let(:user) { create(:user) }
 
@@ -85,14 +82,32 @@ RSpec.describe "API logging", feature: :api_logging do
       expect(ApiLog.last).to have_attributes(status: 401, user_id: nil)
     end
 
-    it "records a request for a route that doesn't exist" do
-      get "/api/v0/no_such_endpoint"
+    it "records a request for a record that doesn't exist" do
+      login_as user
+
+      get "/api/v0/orders/no_such_order"
 
       expect(response).to have_http_status(:not_found)
       expect(ApiLog.last).to have_attributes(
-        path: "/api/v0/no_such_endpoint",
+        path: "/api/v0/orders/no_such_order",
         status: 404,
+        user_id: user.id,
       )
+    end
+
+    it "records the status set by the controller's rescue_from handler" do
+      login_as user
+      allow_any_instance_of(Api::V0::CustomersController)
+        .to receive(:index).and_raise(StandardError, "boom")
+
+      get "/api/v0/customers.json"
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ApiLog.last).to have_attributes(status: 422, user_id: user.id)
+    end
+
+    it "doesn't record a request for a route that doesn't exist" do
+      expect { get "/api/v0/no_such_endpoint" }.not_to change { ApiLog.count }
     end
   end
 
@@ -151,7 +166,7 @@ RSpec.describe "API logging", feature: :api_logging do
       get "/api/v0/customers.json", headers: { "HTTP_USER_AGENT" => "a" * 600 }
 
       expect(response).to have_http_status(:ok)
-      expect(ApiLog.last.user_agent.length).to eq ApiLogger::USER_AGENT_LIMIT
+      expect(ApiLog.last.user_agent.length).to eq ApiLogging::USER_AGENT_LIMIT
     end
   end
 

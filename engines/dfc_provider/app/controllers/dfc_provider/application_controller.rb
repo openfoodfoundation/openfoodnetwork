@@ -6,7 +6,7 @@ module DfcProvider
     class Unauthorized < StandardError; end
 
     include ActiveStorage::SetCurrent
-    include RecordApiUser
+    include ApiLogging
 
     protect_from_forgery with: :null_session
 
@@ -15,14 +15,14 @@ module DfcProvider
     rescue_from Unauthorized, with: :unauthorized
 
     before_action :check_authorization
-    before_action :record_api_user
 
     respond_to :json
 
     private
 
     # current_user may be nil on the controllers which skip authorization, or an ApiUser
-    # representing a DFC platform client, which has no Spree::User record to point at.
+    # representing a DFC platform client, which has no Spree::User record to point at. Those
+    # are logged by client id instead.
     def api_user_for_logging
       current_user
     end

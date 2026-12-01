@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_31_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_23_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -65,7 +65,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_000001) do
     t.string "user_agent", limit: 512
     t.boolean "internal", default: false, null: false
     t.datetime "created_at", null: false
+    t.string "api_client", limit: 255
     t.index ["created_at"], name: "index_api_logs_on_created_at"
+    t.index ["path"], name: "index_api_logs_on_path"
     t.index ["user_id"], name: "index_api_logs_on_user_id"
   end
 
