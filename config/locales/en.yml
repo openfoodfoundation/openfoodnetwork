@@ -1725,8 +1725,7 @@ en:
       destroy_error: There was an issue when removing the Tag rule
     order_cycles:
       loading_flash:
-        loading_order_cycles: LOADING ORDER CYCLES
-        loading: LOADING...
+        loading: Loading...
       new:
         create: "Create"
         cancel: "Cancel"
