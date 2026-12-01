@@ -35,7 +35,7 @@ module PermittedAttributes
         :preferred_shopfront_producer_order, :preferred_shopfront_property_order,
         :preferred_shopfront_order_cycle_order,
         :show_customer_names_to_suppliers, :show_customer_contacts_to_suppliers,
-        :preferred_shopfront_product_sorting_method,
+        :preferred_shopfront_product_sorting_method, :preferred_shopfront_product_display,
         :preferred_invoice_order_by_supplier,
         :preferred_product_low_stock_display,
         :hide_ofn_navigation, :white_label_logo, :white_label_logo_link,

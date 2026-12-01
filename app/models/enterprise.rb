@@ -2,6 +2,7 @@
 
 class Enterprise < ApplicationRecord
   SELLS = %w(unspecified none own any).freeze
+  SHOPFRONT_PRODUCT_DISPLAYS = %w(list grid).freeze
   ENTERPRISE_SEARCH_RADIUS = 100
   # The next Rails version will have named variants but we need to store them
   # ourselves for now.
@@ -22,6 +23,7 @@ class Enterprise < ApplicationRecord
   preference :shopfront_property_order, :string, default: ""
   preference :shopfront_order_cycle_order, :string, default: "orders_close_at"
   preference :shopfront_product_sorting_method, :string, default: "by_category"
+  preference :shopfront_product_display, :string, default: "list"
   preference :invoice_order_by_supplier, :boolean, default: false
   preference :product_low_stock_display, :boolean, default: false
 
@@ -134,6 +136,7 @@ class Enterprise < ApplicationRecord
   validates :sells, presence: true, inclusion: { in: SELLS }
   validates :address, associated: true
   validates :permalink, uniqueness: true, presence: true
+  validates :preferred_shopfront_product_display, inclusion: { in: SHOPFRONT_PRODUCT_DISPLAYS }
   validate :shopfront_taxons
   validate :shopfront_producers
   validate :shopfront_properties
@@ -293,6 +296,10 @@ class Enterprise < ApplicationRecord
 
   def remove_terms_and_conditions=(value)
     self.terms_and_conditions = nil if value == "1"
+  end
+
+  def shopfront_grid_view?
+    preferred_shopfront_product_display == "grid"
   end
 
   def contact

@@ -297,7 +297,11 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
       end
 
       # Move down one indentation to have clean test setup
-      context "product grid view", feature: :product_grid_view do
+      context "product grid view" do
+        let(:distributor) {
+          create(:distributor_enterprise, with_payment_and_shipping: true,
+                                          preferred_shopfront_product_display: "grid")
+        }
         let(:single_variant_product) { create(:simple_product) }
         let(:single_variant) { single_variant_product.variants.first }
         let(:enterprise_fee) {
