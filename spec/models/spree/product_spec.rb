@@ -408,8 +408,8 @@ RSpec.describe Spree::Product do
 
       context "when a product has variants from multiple enterprises" do
         # Inherited properties are matched against any variant's enterprise, consistent with
-        # Spree::Variant.with_properties. (Products normally have a single enterprise across
-        # their variants.)
+        # Spree::Variant.with_producer_properties. (Products normally have a single enterprise
+        # across their variants.)
         let(:first_enterprise) { create(:supplier_enterprise) }
         let(:second_enterprise) { create(:supplier_enterprise) }
         let!(:multi_enterprise_product) {
