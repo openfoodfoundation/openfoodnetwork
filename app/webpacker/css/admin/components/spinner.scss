@@ -6,6 +6,7 @@
   min-height: 200px;
   background: rgba(255, 255, 255, 0.8);
   z-index: 2;
+  font-size: 24px;
 
   // Show when inside a loading Turbo Frame
   turbo-frame[aria-busy="true"] > & {
@@ -26,17 +27,18 @@
   align-items: center;
   flex-direction: column;
   gap: 40px;
-  font-size: 24px;
+  font-size: inherit;
 
   &.hidden {
     display: none;
   }
 
   > .spinner {
-    width: 56px;
-    height: 56px;
+    font-size: inherit;
+    width: 2.5em;
+    height: 2.5em;
     border-radius: 50%;
-    border: 9px solid $teal;
+    border: 0.4em solid $teal;
     animation:
       spinner-bulqg1 0.8s infinite linear alternate,
       spinner-oaa3wk 1.6s infinite linear;
