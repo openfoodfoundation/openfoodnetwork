@@ -111,7 +111,7 @@ module Spree
         id: Spree::ProductProperty.where(property_id: property_ids).select(:product_id)
       )
       with_inherited_property = where(inherits_properties: true).where(
-        id: Spree::Variant.with_properties(property_ids).select(:product_id)
+        id: Spree::Variant.with_producer_properties(property_ids).select(:product_id)
       )
 
       with_direct_property.or(with_inherited_property)

@@ -166,7 +166,7 @@ module Spree
         .where("o_inventory_items.id IS NULL OR o_inventory_items.visible = (?)", true)
     }
 
-    scope :with_properties, lambda { |property_ids|
+    scope :with_producer_properties, lambda { |property_ids|
       left_outer_joins(:enterprise_properties).
         where(producer_properties: { property_id: property_ids })
     }
