@@ -11,12 +11,16 @@
   turbo-frame[aria-busy="true"] > & {
     display: flex;
   }
+
+  // Float over page
+  .spinner-container {
+    position: fixed;
+    left: 0;
+    right: 0;
+  }
 }
 
 .spinner-container {
-  position: fixed;
-  left: 0;
-  right: 0;
   display: flex;
   justify-content: center;
   align-items: center;
