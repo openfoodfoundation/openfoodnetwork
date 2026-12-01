@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A single product tile in the shopfront grid view (feature: product_grid_view).
+# A single product tile in the shopfront grid view (shop preference: display products as grid).
 #
 # Takes a ViewData::Product whose variants have already been filtered for this shop's order
 # cycle and hub, so the tile can't reach back to ActiveRecord and show variants this shop

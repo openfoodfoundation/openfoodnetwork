@@ -70,11 +70,8 @@ module OpenFoodNetwork
       "mo-dev" => <<~DESC,
         Show DFC Permissions interface to share data with Market.Organic.
       DESC
-      "product_grid_view" => <<~DESC,
-        Display shop products as a grid.
-      DESC
       "product_grid_view_navigation" => <<~DESC,
-        Preview new properties filtering, category navigation and search. Requires product_grid_view.
+        Preview new properties filtering, category navigation and search. Only applies to shops displaying products as a grid.
       DESC
       "product-pages" => <<~DESC,
         Link products in the shop's product list to their own page instead of

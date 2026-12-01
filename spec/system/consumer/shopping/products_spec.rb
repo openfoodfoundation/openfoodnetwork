@@ -8,7 +8,7 @@ RSpec.describe "As a consumer I want to view products" do
   include ShopWorkflow
   include UIComponentHelper
 
-  describe "on their own pages", feature: :product_grid_view do
+  describe "on their own pages" do
     let(:enterprise) {
       create(:distributor_enterprise, name: "The Garlic Guru", with_payment_and_shipping: true)
     }
@@ -470,7 +470,9 @@ RSpec.describe "As a consumer I want to view products" do
         expect(page).not_to have_selector("#shop-product-modal-container .reveal-modal")
       end
 
-      context "product grid view", feature: :product_grid_view do
+      context "product grid view" do
+        before { distributor.update!(preferred_shopfront_product_display: "grid") }
+
         let(:other_supplier) { create(:supplier_enterprise, name: "Other Farm") }
         let(:product3) {
           create(:simple_product, enterprise_id: supplier.id, name: "Tomatoes")

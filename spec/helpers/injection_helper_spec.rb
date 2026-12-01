@@ -103,27 +103,27 @@ RSpec.describe InjectionHelper do
   describe "#inject_feature_flag" do
     subject(:feature_flag) { helper.inject_feature_flag }
 
-    let(:user) { create(:user) }
+    let(:distributor) { create(:distributor_enterprise) }
 
-    it "injects the produt grid feature flag" do
-      allow(helper).to receive(:spree_current_user).and_return user
+    it "injects a disabled product grid feature flag when there is no current shop" do
+      allow(helper).to receive(:current_distributor).and_return nil
 
       expect(feature_flag).to match "productGridViewFeature"
       expect(feature_flag).to match '"enabled":false'
     end
 
-    context "with no user" do
-      it "injects a disabled product grid feature flag" do
-        allow(helper).to receive(:spree_current_user).and_return nil
+    it "injects a disabled product grid feature flag when the shop displays a list" do
+      allow(helper).to receive(:current_distributor).and_return distributor
 
-        expect(feature_flag).to match "productGridViewFeature"
-        expect(feature_flag).to match '"enabled":false'
-      end
+      expect(feature_flag).to match "productGridViewFeature"
+      expect(feature_flag).to match '"enabled":false'
     end
 
-    context "with product grid feature enabled", feature: :product_grid_view do
+    context "when the shop displays products as a grid" do
+      before { distributor.update!(preferred_shopfront_product_display: "grid") }
+
       it "injects an enabled product grid feature flag" do
-        allow(helper).to receive(:spree_current_user).and_return user
+        allow(helper).to receive(:current_distributor).and_return distributor
 
         expect(feature_flag).to match "productGridViewFeature"
         expect(feature_flag).to match '"enabled":true'
