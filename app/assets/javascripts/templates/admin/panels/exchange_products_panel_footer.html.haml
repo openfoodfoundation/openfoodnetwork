@@ -6,6 +6,7 @@
 
 .sixteen.columns.alpha#loading{ 'ng-show' => 'productsLoading()' }
   %br
-  %i.spinner.fa.fa-spin.fa-circle-o-notch
+  .spinner-container
+    .spinner
   %h1
     {{ 'js.admin.panels.exchange_products.loading_variants' | t }}
