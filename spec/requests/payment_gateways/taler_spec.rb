@@ -129,6 +129,7 @@ RSpec.describe "/payment_gateways/taler/:id" do
       )
       expect(order.reload.state).to eq "confirmation"
 
+      # Complete the order and get redirected to the Taler backend.
       put checkout_update_path(step: "summary")
       expect(response.body).to include "#{instance_url}/orders/taler-order-1"
       expect(taler_orders).to eq("taler-order-1" => "AUD:10.0")
