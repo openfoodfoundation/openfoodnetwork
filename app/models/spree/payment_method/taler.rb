@@ -18,9 +18,6 @@ module Spree
     # - instance_url: https://backend.demo.taler.net/instances/sandbox
     # - password: sandbox
     class Taler < PaymentMethod
-      # Demo backend instances will use the KUDOS currency.
-      DEMO_PREFIX = "https://backend.demo.taler.net/instances"
-
       preference :instance_url, :string
       preference :password, :password
 
@@ -77,9 +74,13 @@ module Spree
         success = (status == "paid")
         message = I18n.t(status, default: status, scope: "taler.order_status")
 
-        if status == "paid" && !amount_matches?(taler_order, money, payment)
-          message = I18n.t("amount_mismatch", scope: "taler")
-          return ActiveMerchant::Billing::Response.new(false, message)
+        if status == "paid"
+          paid_amount = TalerAmount.new(taler_order)
+
+          unless paid_amount.matches?(money, payment)
+            message = I18n.t("amount_mismatch", scope: "taler")
+            return ActiveMerchant::Billing::Response.new(false, message)
+          end
         end
 
         ActiveMerchant::Billing::Response.new(success, message)
@@ -93,9 +94,8 @@ module Spree
 
         raise "Unsupported action" if status != "paid"
 
-        full_amount = taler_order.fetch("contract_terms")["amount"]
-        currency = full_amount.split(":", 2).first
-        taler_amount = "#{currency}:#{amount}"
+        taler_currency = TalerAmount.new(taler_order).currency
+        taler_amount = "#{taler_currency}:#{amount}"
         taler_order.refund(refund: taler_amount, reason: "credit")
 
         spree_money = Spree::Money.new(amount, currency: payment.currency).to_s
@@ -126,21 +126,12 @@ module Spree
 
       private
 
-      # Taler amounts look like "KUDOS:5.5". Money is given in cents.
-      def amount_matches?(taler_order, money, payment)
-        paid_currency, paid_value = taler_order.fetch("contract_terms")["amount"].split(":", 2)
-
-        paid_currency == currency(payment) && BigDecimal(paid_value) * 100 == money
-      end
-
       def load_payment(order)
         order.payments.checkout.where(payment_method: self).last
       end
 
       def create_taler_order(payment)
-        # We are ignoring currency for now so that we can test with the
-        # current demo backend only working with the KUDOS currency.
-        taler_amount = "#{currency(payment)}:#{payment.amount}"
+        taler_amount = TalerAmount.format(preferred_instance_url, payment)
         urls = Rails.application.routes.url_helpers
         fulfillment_url = urls.payment_gateways_confirm_taler_url(payment_id: payment.id)
 
@@ -164,12 +155,6 @@ module Spree
           password: preferred_password,
           id:,
         )
-      end
-
-      def currency(payment)
-        return "KUDOS" if preferred_instance_url.starts_with?(DEMO_PREFIX)
-
-        payment.order.currency
       end
     end
   end
