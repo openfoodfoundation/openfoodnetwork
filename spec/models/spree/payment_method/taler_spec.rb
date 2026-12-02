@@ -149,9 +149,15 @@ RSpec.describe Spree::PaymentMethod::Taler do
       stub_request(:post, token_url).to_return(body: { token: "12345" }.to_json)
     end
 
+    def stub_taler_order(order_status, amount = nil)
+      body = { order_status: }
+      body[:contract_terms] = { amount: } if amount
+
+      stub_request(:get, order_url).to_return(body: body.to_json)
+    end
+
     it "returns an ActiveMerchant response" do
-      order_status = "paid"
-      stub_request(:get, order_url).to_return(body: { order_status: }.to_json)
+      stub_taler_order("paid", "KUDOS:1")
 
       response = taler.purchase(nil, nil, payment:)
 
@@ -160,8 +166,7 @@ RSpec.describe Spree::PaymentMethod::Taler do
     end
 
     it "translates error messages" do
-      order_status = "claimed"
-      stub_request(:get, order_url).to_return(body: { order_status: }.to_json)
+      stub_taler_order("claimed")
 
       response = taler.purchase(nil, nil, payment:)
 
