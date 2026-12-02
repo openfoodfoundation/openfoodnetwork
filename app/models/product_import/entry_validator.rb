@@ -436,11 +436,6 @@ module ProductImport
       entry.product_validations = options[:product_validations] if options[:product_validations]
     end
 
-    def mark_as_not_updatable(entry, attribute)
-      mark_as_invalid(entry, attribute:,
-                             error: I18n.t("admin.product_import.model.not_updatable"))
-    end
-
     def mark_as_values_must_be_same(entry, attribute)
       mark_as_invalid(entry, attribute:,
                              error: I18n.t("admin.product_import.model.values_must_be_same"))

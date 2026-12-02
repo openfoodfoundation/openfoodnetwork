@@ -117,10 +117,6 @@ module Spree
         order.user == user || (order.token && token == order.token)
       end
 
-      can :bulk_cancel, Spree::Order do |order|
-        order.user == user
-      end
-
       can [:update, :destroy], Spree::CreditCard do |credit_card|
         credit_card.user == user
       end
@@ -349,13 +345,12 @@ module Spree
           user.enterprises.distributors.where(enable_producers_to_edit_orders: true).exist?
       end
 
-      # We just need to check if we can `:resend_confirmation_emails` and `:send_invoices`,
-      # loaded orders will be scoped in the controller
-      can [:create, :resend_confirmation_emails, :send_invoices], Spree::Order
+      # For action other than `:create` loaded orders will be scoped in the controller
+      can [:create, :bulk_cancel, :resend_confirmation_emails, :send_invoices], Spree::Order
 
       # Spree::Admin::PaymentController need to load the order to credit_customer and
       # pay_with_credit
-      can [:read, :update, :credit_customer, :pay_with_credit, :bulk_credit],
+      can [:read, :update, :credit_customer, :pay_with_credit, :bulk_credit, :cancel_orders],
           Spree::Order do |order|
         # We allow editing orders with a nil distributor as this state occurs
         # during the order creation process from the admin backend
@@ -368,11 +363,8 @@ module Spree
       end
 
       can [:fire, :resend, :invoice, :print, :capture], Spree::Order do |order|
-        # We allow editing orders with a nil distributor as this state occurs
-        # during the order creation process from the admin backend
-        order.distributor.nil? ||
-          # Enterprise User can access orders that they are a distributor for
-          user.enterprises.include?(order.distributor) ||
+        # Enterprise User can access orders that they are a distributor for
+        user.enterprises.include?(order.distributor) ||
           # Enterprise User can access orders that are placed inside a OC they coordinate
           order.order_cycle&.coordinated_by?(user)
       end
@@ -404,7 +396,8 @@ module Spree
 
       can [:admin, :index, :read, :create, :edit, :update, :fire], Spree::Shipment do |shipment|
         user.admin? ||
-          user.enterprises.any?(&:is_distributor) ||
+          user.enterprises.include?(shipment.order.distributor) ||
+          shipment.order.order_cycle&.coordinated_by?(user) ||
           can_edit_as_producer(shipment.order, user)
       end
 

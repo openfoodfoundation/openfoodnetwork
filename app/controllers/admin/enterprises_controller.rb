@@ -212,13 +212,6 @@ module Admin
     end
     helper_method :attachment_removal_parameter
 
-    # When an update fails, any attachments assigned in that update were not saved.
-    # Revert them so the re-rendered form shows the saved files instead of trying to
-    # link to unsaved ones.
-    def discard_attachment_changes
-      @object.attachment_changes.clear
-    end
-
     def load_enterprise_set_on_index
       return unless spree_current_user.admin?
 
@@ -227,7 +220,9 @@ module Admin
 
     def load_enterprise_set_with_params(params = {})
       @pagy, @paginated_collection = pagy(@collection)
-      @enterprise_set = Sets::EnterpriseSet.new(@paginated_collection, params)
+      @enterprise_set = Sets::EnterpriseSet.new(
+        @paginated_collection, params.merge(scope: @collection)
+      )
     end
 
     def load_countries
@@ -355,13 +350,6 @@ module Admin
 
       vouchers_to_restore = deleted_voucher_ids.intersection(params_voucher_ids)
       Voucher.restore(vouchers_to_restore) if vouchers_to_restore.present?
-    end
-
-    def create_calculator_for(rule, attrs)
-      return unless attrs[:calculator_type].present? && attrs[:calculator_attributes].present?
-
-      rule.update(calculator_type: attrs[:calculator_type])
-      attrs[:calculator_attributes].merge!( id: rule.calculator.id )
     end
 
     def check_can_change_bulk_sells

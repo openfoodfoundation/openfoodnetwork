@@ -31,7 +31,7 @@ Bundler.require(*Rails.groups(assets: %w(development test)))
 module Openfoodnetwork
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.2
+    config.load_defaults 8.0
 
     # Your secret key for verifying the integrity of signed cookies.
     # If you change this key, all old signed cookies will become invalid!
@@ -51,11 +51,6 @@ module Openfoodnetwork
                                                           ActiveSupport::TimeWithZone,
                                                           ActiveSupport::TimeZone]
     config.active_support.cache_format_version = 7.1
-
-    # this used to migrate cookie from :mashal serializer to :json serializer,
-    # default in rails 7 is :json
-    # TODO to remove once we are sure all cookies have been migrated
-    config.action_dispatch.cookies_serializer = :hybrid
 
     config.active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA256
     # This allows rails to decrypt data previously encrypted with SHA-1, new default encryption
@@ -217,6 +212,7 @@ module Openfoodnetwork
     config.active_support.escape_html_entities_in_json = true
 
     config.active_job.queue_adapter = :sidekiq
+    config.action_mailer.deliver_later_queue_name = :mailers
 
     config.action_controller.include_all_helpers = false
 

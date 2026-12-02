@@ -213,20 +213,8 @@ module Spree
       self[:currency] || CurrentConfig.get(:currency)
     end
 
-    def display_item_total
-      Spree::Money.new(item_total, currency:)
-    end
-
-    def display_adjustment_total
-      Spree::Money.new(adjustment_total, currency:)
-    end
-
     def display_total
       Spree::Money.new(total, currency:)
-    end
-
-    def display_payment_total
-      Spree::Money.new(payment_total, currency:)
     end
 
     def to_param
@@ -435,6 +423,14 @@ module Spree
         payments.select(&:requires_authorization?) +
         payments.select(&:processing?) +
         payments.select(&:checkout?)).uniq
+    end
+
+    # Pending payments that can be captured. Customer Credit payments are
+    # excluded: they are redeemed when the order is processed, not captured.
+    # Payment methods without a `capture` method (e.g. Taler) can't be captured either.
+    def capturable_pending_payments
+      (pending_payments & payments.not_customer_credit).reject(&:requires_authorization?).
+        select { |payment| payment.payment_method.respond_to?(:capture) }
     end
 
     # processes any pending payments and must return a boolean as it's
