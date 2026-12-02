@@ -142,7 +142,7 @@ RSpec.describe Spree::PaymentMethod::Taler do
   describe "#purchase" do
     let(:money) { 100 }
     let(:source) { taler }
-    let(:payment) { build(:payment, response_code: "taler-order-7") }
+    let(:payment) { build(:payment, amount: 1, response_code: "taler-order-7") }
     let(:order_url) { "#{instance_url}/private/orders/taler-order-7" }
 
     before do

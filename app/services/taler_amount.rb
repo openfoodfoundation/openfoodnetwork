@@ -21,9 +21,9 @@ class TalerAmount
     @currency, @value = taler_order.fetch("contract_terms")["amount"].split(":", 2)
   end
 
-  # Taler amounts look like "KUDOS:5.5". Money is given in cents.
-  def matches?(money, payment)
+  # Taler amounts look like "KUDOS:5.5".
+  def matches?(payment)
     payment_currency = self.class.currency(@taler_order.status_url, payment)
-    currency == payment_currency && BigDecimal(value) * 100 == money
+    currency == payment_currency && BigDecimal(value) == payment.amount
   end
 end

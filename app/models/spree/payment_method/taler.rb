@@ -64,7 +64,7 @@ module Spree
       # when the user is redirected back to the app.
       #
       # The payment has already been made and we need to verify the success.
-      def purchase(money, _source, gateway_options)
+      def purchase(_money, _source, gateway_options)
         payment = gateway_options[:payment]
 
         return unless payment.response_code
@@ -77,7 +77,7 @@ module Spree
         if status == "paid"
           paid_amount = TalerAmount.new(taler_order)
 
-          unless paid_amount.matches?(money, payment)
+          unless paid_amount.matches?(payment)
             message = I18n.t("amount_mismatch", scope: "taler")
             return ActiveMerchant::Billing::Response.new(false, message)
           end
