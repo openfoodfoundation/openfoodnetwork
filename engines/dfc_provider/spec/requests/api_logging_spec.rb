@@ -38,3 +38,35 @@ RSpec.describe "DFC API logging on the public WebID endpoint", feature: :api_log
     )
   end
 end
+
+RSpec.describe "DFC API logging of failures", feature: :api_logging do
+  describe "an exception the controller has no rescue_from handler for" do
+    before do
+      allow_any_instance_of(DfcProvider::WebidsController)
+        .to receive(:show).and_raise(RuntimeError, "boom")
+    end
+
+    it "logs the request with the status of the exception and re-raises it" do
+      expect {
+        get "/api/dfc/webid"
+      }.to raise_error(RuntimeError, "boom")
+
+      expect(ApiLog.last).to have_attributes(path: "/api/dfc/webid", status: 500)
+    end
+  end
+
+  describe "when the log can't be written" do
+    before do
+      allow(ApiLog).to receive(:create!).and_raise(ActiveRecord::StatementInvalid, "db down")
+      allow(Rails.logger).to receive(:error)
+    end
+
+    it "serves the request and reports the failure in the Rails log" do
+      get "/api/dfc/webid"
+
+      expect(response).to have_http_status(:ok)
+      expect(Rails.logger).to have_received(:error)
+        .with(/ApiLogging failed to record a request: ActiveRecord::StatementInvalid: db down/)
+    end
+  end
+end
