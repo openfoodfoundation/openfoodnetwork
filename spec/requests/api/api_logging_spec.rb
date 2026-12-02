@@ -75,8 +75,19 @@ RSpec.describe "API logging", feature: :api_logging do
   end
 
   describe "error responses" do
-    it "records an unauthorised request with no user" do
-      get "/api/v1/customers", headers: { "X-Api-Token" => "not-a-real-key" }
+    it "records one row for a v1 request halted by an invalid key, with no user" do
+      expect {
+        get "/api/v1/customers", headers: { "X-Api-Token" => "not-a-real-key" }
+      }.to change { ApiLog.count }.by(1)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(ApiLog.last).to have_attributes(status: 401, user_id: nil)
+    end
+
+    it "records one row for a v0 request halted by an invalid key, with no user" do
+      expect {
+        get "/api/v0/customers.json", headers: { "X-Spree-Token" => "not-a-real-key" }
+      }.to change { ApiLog.count }.by(1)
 
       expect(response).to have_http_status(:unauthorized)
       expect(ApiLog.last).to have_attributes(status: 401, user_id: nil)
@@ -85,7 +96,7 @@ RSpec.describe "API logging", feature: :api_logging do
     it "records a request for a record that doesn't exist" do
       login_as user
 
-      get "/api/v0/orders/no_such_order"
+      expect { get "/api/v0/orders/no_such_order" }.to change { ApiLog.count }.by(1)
 
       expect(response).to have_http_status(:not_found)
       expect(ApiLog.last).to have_attributes(
@@ -100,7 +111,7 @@ RSpec.describe "API logging", feature: :api_logging do
       allow_any_instance_of(Api::V0::CustomersController)
         .to receive(:index).and_raise(StandardError, "boom")
 
-      get "/api/v0/customers.json"
+      expect { get "/api/v0/customers.json" }.to change { ApiLog.count }.by(1)
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(ApiLog.last).to have_attributes(status: 422, user_id: user.id)

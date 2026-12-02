@@ -9,14 +9,26 @@ RSpec.describe "DFC API logging", feature: :api_logging do
     }
   end
 
+  it "records a request halted by missing credentials with no user" do
+    login_as nil
+
+    expect { get "/api/dfc/enterprises" }
+      .to change { ApiLog.count }.by(1)
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(ApiLog.last).to have_attributes(status: 401, user_id: nil, api_client: nil)
+  end
+
   it "records a DFC platform client by client id, with no user" do
-    post "/api/dfc/events", params: "", headers: { "Authorization" => "Bearer #{access_token}" }
+    expect {
+      post "/api/dfc/events", params: "", headers: { "Authorization" => "Bearer #{access_token}" }
+    }.to change { ApiLog.count }.by(1)
 
     expect(ApiLog.last).to have_attributes(
       path: "/api/dfc/events",
       request_method: "POST",
       user_id: nil,
-      api_client: be_present,
+      api_client: "lf-dev",
     )
   end
 end
@@ -48,8 +60,8 @@ RSpec.describe "DFC API logging of failures", feature: :api_logging do
 
     it "logs the request with the status of the exception and re-raises it" do
       expect {
-        get "/api/dfc/webid"
-      }.to raise_error(RuntimeError, "boom")
+        expect { get "/api/dfc/webid" }.to raise_error(RuntimeError, "boom")
+      }.to change { ApiLog.count }.by(1)
 
       expect(ApiLog.last).to have_attributes(path: "/api/dfc/webid", status: 500)
     end
