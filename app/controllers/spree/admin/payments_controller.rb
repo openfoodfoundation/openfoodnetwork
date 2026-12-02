@@ -148,7 +148,7 @@ module Spree
 
       def add_remaining_payment(payment_method)
         @order.reload
-        return if payment_method.nil? || !@order.outstanding_balance.amount.positive?
+        return if payment_method.nil? || @order.outstanding_balance.zero?
 
         payment = @order.payments.create!(
           payment_method:, amount: @order.outstanding_balance.amount, state: "checkout"

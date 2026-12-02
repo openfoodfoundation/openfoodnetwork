@@ -2,6 +2,8 @@
 
 module Orders
   class CustomerCreditService # rubocop:disable Metrics/ClassLength
+    class Error < StandardError; end
+
     def initialize(order)
       @order = order
     end
@@ -108,7 +110,10 @@ module Orders
     def add_completed_credit_payment(user)
       available_credit(refresh: true)
       payment = apply
-      raise I18n.t(:credit_payment_failed, scope: pay_order_scope) if payment.nil?
+      if payment.nil?
+        raise Orders::CustomerCreditService::Error,
+              I18n.t(:credit_payment_failed, scope: pay_order_scope)
+      end
 
       # Raises Spree::Core::GatewayError if the payment fails
       payment.internal_purchase!(user_id: user.id)

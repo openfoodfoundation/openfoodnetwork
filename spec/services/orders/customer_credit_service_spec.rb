@@ -427,6 +427,8 @@ RSpec.describe Orders::CustomerCreditService do
       end
 
       it "returns a failed response and leaves the order unchanged" do
+        expect(Alert).to receive(:raise).with(Orders::CustomerCreditService::Error)
+
         response = subject.pay_order(user:)
 
         expect(response.failure?).to eq(true)
