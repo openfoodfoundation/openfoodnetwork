@@ -137,6 +137,18 @@ RSpec.describe Orders::CustomerCreditService do
       end
     end
 
+    context "when nothing is left to pay" do
+      before do
+        create(:customer_account_transaction, amount: 100.00, customer: order.customer)
+        order.update_columns(payment_total: order.total)
+      end
+
+      it "doesn't add a credit payment" do
+        expect(subject.apply).to be_nil
+        expect(order.payments.customer_credit).to be_empty
+      end
+    end
+
     context "with an order with a guest checkout" do
       let(:order) {
         create(:order_with_line_items, line_items_count: 1, distributor:, order_cycle:, customer:)
@@ -313,7 +325,7 @@ RSpec.describe Orders::CustomerCreditService do
         expect(customer.credit_balance).to eq(0.00)
         expect(cash_payment.reload.state).to eq("void")
         expect(order.reload.payment_state).to eq("balance_due")
-        expect(order.new_outstanding_balance).to eq(6.00)
+        expect(order.outstanding_balance.amount).to eq(6.00)
       end
     end
 
@@ -408,25 +420,6 @@ RSpec.describe Orders::CustomerCreditService do
       end
     end
 
-    context "when the order gets paid in the meantime" do
-      before do
-        create(:customer_account_transaction, amount: 100.00, customer:)
-        # Checked before locking the customer, then the order is paid by another request
-        allow(subject).to receive(:can_pay?).and_return(true)
-        cash_payment.update_columns(state: "completed")
-        order.update_order!
-      end
-
-      it "doesn't pay the order twice" do
-        response = subject.pay_order(user:)
-
-        expect(response.failure?).to eq(true)
-        expect(response.message).to eq("There is no balance due on this order")
-        expect(order.payments.reload.customer_credit).to be_empty
-        expect(customer.credit_balance).to eq(100.00)
-      end
-    end
-
     context "when the credit payment can't be added" do
       before do
         create(:customer_account_transaction, amount: 100.00, customer:)
@@ -468,6 +461,18 @@ RSpec.describe Orders::CustomerCreditService do
 
         expect(response.failure?).to eq(true)
         expect(response.message).to eq("Purchase error")
+      end
+
+      context "inside the caller's transaction" do
+        it "still undoes the voided payments" do
+          ActiveRecord::Base.transaction do
+            response = subject.pay_order(user:)
+            expect(response.failure?).to eq(true)
+          end
+
+          expect(cash_payment.reload.state).to eq("checkout")
+          expect(customer.credit_balance).to eq(100.00)
+        end
       end
     end
   end

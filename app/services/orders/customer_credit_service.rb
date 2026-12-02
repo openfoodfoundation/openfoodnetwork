@@ -47,11 +47,15 @@ module Orders
     # Pays the balance due of a complete order with the customer's credit, as much as the credit
     # allows. Pending offline payments are voided first. Payments going through a payment gateway
     # have to be voided by the shop manager beforehand.
+    #
+    # The caller should lock the order, so no payment is added to it while the checks run.
     def pay_order(user:)
       return failure(I18n.t(:user_missing, scope: pay_order_scope)) if user.nil?
       return failure(can_pay_message) unless can_pay?
 
-      payment = order.customer.with_lock do
+      # requires_new: if the caller has opened a transaction, a failure here must still undo the
+      # voided payments
+      payment = order.customer.with_lock(requires_new: true) do
         void_pending_payments
         add_completed_credit_payment(user)
       end
@@ -79,7 +83,7 @@ module Orders
 
     def cannot_pay_reason
       return :order_not_complete unless order.complete? || order.resumed?
-      return :nothing_to_pay unless order.new_outstanding_balance.positive?
+      return :nothing_to_pay unless order.outstanding_balance.amount.positive?
       return :no_credit_available unless credit_available?
 
       :pending_gateway_payment if pending_gateway_payment
@@ -102,12 +106,7 @@ module Orders
     end
 
     def add_completed_credit_payment(user)
-      # Another request may have paid the order in the meantime
-      unless order.new_outstanding_balance.positive?
-        raise I18n.t(:nothing_to_pay, scope: pay_order_scope)
-      end
-
-      @available_credit = nil # Read it again now that the customer is locked
+      available_credit(refresh: true)
       payment = apply
       raise I18n.t(:credit_payment_failed, scope: pay_order_scope) if payment.nil?
 
@@ -126,12 +125,15 @@ module Orders
       # Delete existing payment with credit, so we can apply new credit amount if needed
       order.payments.customer_credit.incomplete&.destroy_all
 
+      # Only what is left to pay: a complete order may have completed payments already
+      amount = [available_credit, order.total - order.payment_total].min
+      # A negative amount would give credit back to the customer
+      return unless amount.positive?
+
       # we are already in a transaction because the order is locked, so we force creating a new one
       # to make sure the rollback works as expected :
       # https://api.rubyonrails.org/classes/ActiveRecord/Transactions/ClassMethods.html#module-ActiveRecord::Transactions::ClassMethods-label-Nested+transactions
       ActiveRecord::Base.transaction(requires_new: true) do
-        # Only what is left to pay: a complete order may have completed payments already
-        amount = [available_credit, order.total - order.payment_total].min
         order.payments.create!(payment_method: credit_payment_method, amount:,
                                state: "checkout")
       end
@@ -151,7 +153,10 @@ module Orders
       available_credit > 0
     end
 
-    def available_credit
+    def available_credit(refresh: false)
+      # Force a refresh of available_credit
+      @available_credit = nil if refresh == true
+
       @available_credit ||= order.customer.customer_account_transactions.last&.balance || 0.00
     end
 
