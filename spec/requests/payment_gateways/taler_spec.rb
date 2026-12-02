@@ -18,6 +18,7 @@ RSpec.describe "/payment_gateways/taler/:id" do
   it "completes the order", :vcr do
     payment = Spree::Payment.last
     payment.update!(
+      amount: 5.5,
       source: taler,
       payment_method: taler,
       # This is a Taler order id of a paid order on the test backend.
@@ -140,8 +141,6 @@ RSpec.describe "/payment_gateways/taler/:id" do
       payment = order.payments.last
       get payment_gateways_confirm_taler_path(payment_id: payment.id)
 
-      pending "payment amount validation"
-
       expect(response).to redirect_to "/checkout/payment"
       expect(payment.reload.state).to eq "failed"
       expect(order.reload.state).to eq "confirmation"
@@ -159,6 +158,9 @@ RSpec.describe "/payment_gateways/taler/:id" do
 
     allow_any_instance_of(Taler::Order)
       .to receive(:fetch).with("order_status").and_return("paid")
+    allow_any_instance_of(Taler::Order)
+      .to receive(:fetch).with("contract_terms")
+      .and_return({ "amount" => "KUDOS:10.0" })
     order.line_items[0].variant.on_hand = 0
 
     get payment_gateways_confirm_taler_path(payment_id: payment.id)

@@ -297,6 +297,7 @@ en:
       disconnected: "Stripe account disconnected."
 
   taler:
+    amount_mismatch: "The order changed after you started paying. Please contact the shop about your payment and try again."
     order_status:
       claimed: "The payment request expired. Please try again."
   activemodel:
