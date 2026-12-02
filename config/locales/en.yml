@@ -4824,6 +4824,8 @@ en:
           pay_with_credit: Pay with credit
           pay_with_credit_confirm: "Pay this order with the customer's credit? Pending payments are voided, this can't be undone. If the credit doesn't cover it all, a new payment for the remaining amount is added."
           available_credit: Available credit
+        pay_with_credit:
+          remaining_payment_failed: "The payment for the remaining amount could not be added, so the order wasn't paid with credit. Nothing has been changed."
 
       products:
         image:

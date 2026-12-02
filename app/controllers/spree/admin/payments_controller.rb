@@ -107,18 +107,28 @@ module Spree
       end
 
       def pay_with_credit
-        # Pending payments are voided when paying with credit, we reuse their payment method for
-        # the remaining amount
-        payment_method = @order.payments.incomplete.not_customer_credit.last&.payment_method
-        response = customer_credit_service.pay_order(user: spree_current_user)
+        response = nil
+        # Locking the order stops other requests from adding a payment to it in the meantime.
+        # It also makes it all or nothing: if the remaining payment fails, the credit payment is
+        # rolled back too.
+        @order.with_lock do
+          # Pending payments are voided when paying with credit, we reuse their payment method
+          # for the remaining amount
+          payment_method = @order.payments.incomplete.not_customer_credit.last&.payment_method
+          response = customer_credit_service.pay_order(user: spree_current_user)
+          add_remaining_payment(payment_method) if response.success?
+        end
 
         if response.success?
-          add_remaining_payment(payment_method)
           flash[:success] = response.message
         else
           flash[:error] = response.message
         end
 
+        redirect_to admin_order_payments_path(@order)
+      rescue StandardError => e
+        Alert.raise(e)
+        flash[:error] = t(".remaining_payment_failed")
         redirect_to admin_order_payments_path(@order)
       end
 
@@ -138,14 +148,16 @@ module Spree
 
       def add_remaining_payment(payment_method)
         @order.reload
-        return if payment_method.nil? || !@order.new_outstanding_balance.positive?
+        return if payment_method.nil? || !@order.outstanding_balance.amount.positive?
 
         payment = @order.payments.create!(
-          payment_method:, amount: @order.new_outstanding_balance, state: "checkout"
+          payment_method:, amount: @order.outstanding_balance.amount, state: "checkout"
         )
         # The new payment may come with a fee, which adds to the amount to pay
         @order.update_order!
-        payment.update!(amount: @order.new_outstanding_balance)
+        # update_order! sets the pending payment amount for complete orders, but not for resumed
+        # ones (OrderManagement::Order::Updater#update_pending_payment)
+        payment.update!(amount: @order.outstanding_balance.amount)
       end
 
       def load_payment_source

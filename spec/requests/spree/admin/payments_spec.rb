@@ -521,7 +521,8 @@ RSpec.describe Spree::Admin::PaymentsController do
 
       before { create(:customer_account_transaction, amount: 20, customer: order.customer) }
 
-      it "adds a payment for the remaining amount, with the method of the voided payment" do
+      it "adds a payment for the remaining amount, " \
+         "with the payment method of the voided payment" do
         post("/admin/orders/#{order.number}/payments/pay_with_credit")
 
         expect(cash_payment.reload.state).to eq "void"
@@ -530,17 +531,53 @@ RSpec.describe Spree::Admin::PaymentsController do
         # The cash payment fee applies again to the remaining amount
         expect(order.reload.total).to eq 36.00
         expect(remainder.amount).to eq 16.00
-        expect(order.new_outstanding_balance).to eq 16.00
+        expect(order.outstanding_balance.amount).to eq 16.00
+      end
+
+      context "when the order is resumed" do
+        before { order.update_columns(state: "resumed") }
+
+        it "includes the payment fee in the remaining amount" do
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          remainder = order.payments.reload.incomplete.sole
+          expect(remainder.amount).to eq 16.00
+          expect(order.reload.outstanding_balance.amount).to eq 16.00
+        end
+      end
+
+      context "when the remaining payment can't be added" do
+        before do
+          allow_any_instance_of(Spree::Admin::PaymentsController)
+            .to receive(:add_remaining_payment).and_raise(StandardError, "Remainder error")
+        end
+
+        it "doesn't change anything" do
+          expect(Alert).to receive(:raise).with(StandardError)
+
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          expect(response).to redirect_to(admin_order_payments_path(order))
+          expect(flash[:error]).to eq "The payment for the remaining amount could not be " \
+                                      "added, so the order wasn't paid with credit. " \
+                                      "Nothing has been changed."
+          expect(order.payments.reload.customer_credit).to be_empty
+          expect(cash_payment.reload.state).to eq "checkout"
+          expect(order.customer.credit_balance).to eq 20.00
+        end
       end
     end
 
     context "when the credit covers the balance due" do
       before { create(:customer_account_transaction, amount: 100, customer: order.customer) }
 
-      it "doesn't add another payment" do
+      it "pays with credit and doesn't add another payment" do
         post("/admin/orders/#{order.number}/payments/pay_with_credit")
 
-        expect(order.payments.reload.incomplete).to be_empty
+        credit_payment = order.payments.reload.customer_credit.sole
+        expect(credit_payment.state).to eq "completed"
+        expect(credit_payment.amount).to eq 26.00
+        expect(order.payments.incomplete).to be_empty
         expect(order.reload.payment_state).to eq "paid"
       end
     end
