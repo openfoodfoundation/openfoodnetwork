@@ -33,19 +33,19 @@ module ApiLogging
     # Read the request details up front, before anything gets a chance to change them.
     details = api_request_details
 
-    status = status_of_request(&)
+    status = status_of_request(details, &)
     record_api_request(details, status)
   end
 
   # Returns the status of the response. An exception without a handler is logged and re-raised.
-  def status_of_request
+  def status_of_request(details)
     yield
     response.status
   rescue Exception => e # rubocop:disable Lint/RescueException
     # Rack::Timeout::RequestTimeoutException inherits from Exception, not StandardError.
     # We only observe the status here and re-raise whatever we can't handle.
     unless rescue_with_handler(e)
-      record_api_request(api_request_details, status_for_exception(e))
+      record_api_request(details, status_for_exception(e))
       raise
     end
 
@@ -84,6 +84,9 @@ module ApiLogging
 
   def status_for_exception(exception)
     ActionDispatch::ExceptionWrapper.status_code_for_exception(exception.class.name)
+  rescue StandardError
+    # Logging must never replace the exception we are about to re-raise.
+    500
   end
 
   def record_api_request(details, status)

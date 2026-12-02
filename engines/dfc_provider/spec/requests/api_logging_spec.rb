@@ -55,6 +55,28 @@ RSpec.describe "DFC API logging of failures", feature: :api_logging do
     end
   end
 
+  describe "an unhandled exception when its status can't be worked out" do
+    before do
+      allow_any_instance_of(DfcProvider::WebidsController)
+        .to receive(:show).and_raise(RuntimeError, "boom")
+      # Fail for ApiLogging only: Rails' own exception handling calls this afterwards.
+      calls = 0
+      allow(ActionDispatch::ExceptionWrapper)
+        .to receive(:status_code_for_exception).and_wrap_original do |original, *args|
+          calls += 1
+          raise StandardError, "nope" if calls == 1
+
+          original.call(*args)
+        end
+    end
+
+    it "re-raises the original exception, not the logging failure" do
+      expect { get "/api/dfc/webid" }.to raise_error(RuntimeError, "boom")
+
+      expect(ApiLog.last).to have_attributes(path: "/api/dfc/webid", status: 500)
+    end
+  end
+
   describe "when the log can't be written" do
     before do
       allow(ApiLog).to receive(:create!).and_raise(ActiveRecord::StatementInvalid, "db down")
