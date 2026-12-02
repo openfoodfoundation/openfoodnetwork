@@ -20,11 +20,13 @@ module DfcProvider
 
     private
 
-    # current_user may be nil on the controllers which skip authorization, or an ApiUser
-    # representing a DFC platform client, which has no Spree::User record to point at. Those
-    # are logged by client id instead.
+    # Log only a user that has already been resolved, without starting authentication: the
+    # controllers which skip authorization are public, and resolving a user there would parse
+    # whatever bearer token the caller sent. Authenticated controllers have already set
+    # @current_user in check_authorization. It is an ApiUser for a DFC platform client, which
+    # has no Spree::User record to point at and is logged by client id instead.
     def api_user_for_logging
-      current_user
+      @current_user
     end
 
     def require_permission(scope)
