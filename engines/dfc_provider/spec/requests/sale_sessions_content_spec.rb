@@ -3,8 +3,8 @@
 require_relative "../spec_helper"
 
 # The swagger spec in sale_sessions_spec.rb documents the format of the
-# response. These specs cover which cycles it selects, which price it reports
-# and when it refuses to answer at all.
+# responses. These specs cover which cycles the list and a session show, which
+# price an offer reports and when the endpoints refuse to answer at all.
 RSpec.describe "SaleSessions" do
   let(:user) { create(:oidc_user, email: "user@example.com") }
   let(:hub) { create(:distributor_enterprise, owner: user, name: "Hub") }
