@@ -19,6 +19,9 @@ Capybara.register_driver(:cuprite_ofn) do |app|
     browser_options:,
     process_timeout: 60,
     timeout: 60,
+    # Browser-level calls like opening a new page after each example use this
+    # timeout. Ferrum's default of 5 seconds is too short for busy CI runners.
+    protocol_timeout: 30,
     # Keep downloads separate from other Capybara artifacts for easy cleanup.
     save_path: DownloadsHelper.path.to_s,
     # Don't load scripts from external sources, like google maps or stripe
