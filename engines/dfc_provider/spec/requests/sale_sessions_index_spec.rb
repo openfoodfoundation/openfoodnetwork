@@ -31,12 +31,9 @@ RSpec.describe "SaleSessions" do
 
   before { login_as user }
 
-  def create_cycle(distributor: hub, open: true)
-    cycle = create(
-      :simple_order_cycle, coordinator:,
-                           orders_open_at: open ? 1.day.ago : 2.weeks.ago,
-                           orders_close_at: open ? 1.day.from_now : 1.week.ago
-    )
+  def create_cycle(distributor: hub, opens_at: 1.day.ago, closes_at: 1.day.from_now)
+    cycle = create(:simple_order_cycle, coordinator:, orders_open_at: opens_at,
+                                        orders_close_at: closes_at)
     create(:exchange, order_cycle: cycle, sender: coordinator, receiver: distributor,
                       incoming: false, variants: [variant])
     cycle
@@ -106,7 +103,15 @@ RSpec.describe "SaleSessions" do
     end
 
     it "doesn't list a cycle that has closed" do
-      create_cycle(open: false)
+      create_cycle(opens_at: 2.weeks.ago, closes_at: 1.week.ago)
+
+      get sale_sessions_url
+
+      expect(session_ids).to eq [session_url]
+    end
+
+    it "doesn't list a cycle that hasn't opened yet" do
+      create_cycle(opens_at: 1.week.from_now, closes_at: 2.weeks.from_now)
 
       get sale_sessions_url
 
@@ -270,12 +275,34 @@ RSpec.describe "SaleSessions" do
       expect(response).to have_http_status :not_found
     end
 
-    it "returns 404 for a closed cycle" do
-      cycle = create_cycle(open: false)
+    it "shows a cycle that has closed, with its dates" do
+      cycle = create_cycle(opens_at: 2.weeks.ago, closes_at: 1.week.ago)
 
       get "#{sale_sessions_url}/#{cycle.id}"
 
-      expect(response).to have_http_status :not_found
+      expect(response).to have_http_status :ok
+      expect(session_ids).to eq [session_url(cycle)]
+      expect(sale_sessions.first["dfc-b:endDate"]).to eq(
+        SaleSessionBuilder.stringify_time(cycle.orders_close_at)
+      )
+    end
+
+    it "shows a cycle that hasn't opened yet" do
+      cycle = create_cycle(opens_at: 1.week.from_now, closes_at: 2.weeks.from_now)
+
+      get "#{sale_sessions_url}/#{cycle.id}"
+
+      expect(response).to have_http_status :ok
+      expect(session_ids).to eq [session_url(cycle)]
+    end
+
+    it "shows an undated cycle without dates" do
+      cycle = create_cycle(opens_at: nil, closes_at: nil)
+
+      get "#{sale_sessions_url}/#{cycle.id}"
+
+      expect(response).to have_http_status :ok
+      expect(sale_sessions.first.keys).not_to include "dfc-b:beginDate", "dfc-b:endDate"
     end
   end
 

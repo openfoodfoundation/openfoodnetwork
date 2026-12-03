@@ -5,8 +5,9 @@
 # A DFC partner can read the products of an enterprise and the offer of a
 # producer, but not the price that a buyer pays in an order cycle, which also
 # depends on the distributor's price override and on the enterprise fees of the
-# cycle. Each open cycle in which this enterprise is the distributor is
-# published as one sale session listing those offers.
+# cycle. Each cycle in which this enterprise is the distributor is published as
+# one sale session listing those offers. The list shows the open cycles; a
+# session stays readable at its address after its cycle closes.
 module DfcProvider
   class SaleSessionsController < DfcProvider::ApplicationController
     before_action :check_enterprise
@@ -27,16 +28,22 @@ module DfcProvider
 
     private
 
+    # Any cycle this enterprise distributes, open or not: the dates of the
+    # session tell a client whether it accepts orders.
     def order_cycle
-      @order_cycle ||= order_cycles.find(params.expect(:id))
+      @order_cycle ||= distributed_cycles.find(params.expect(:id))
     end
 
-    # The cycles this enterprise distributes and that are accepting orders
-    # right now. Cycles reserved to some customers with tag rules are included:
-    # they are the point of this endpoint, and we can't tell a DFC client who
-    # those customers are, nor expose them.
+    # The cycles that are accepting orders right now.
     def order_cycles
-      OrderCycle.active.with_distributor(current_enterprise).distinct.order(:id)
+      distributed_cycles.active
+    end
+
+    # Cycles reserved to some customers with tag rules are included: they are
+    # the point of this endpoint, and we can't tell a DFC client who those
+    # customers are, nor expose them.
+    def distributed_cycles
+      OrderCycle.with_distributor(current_enterprise).distinct.order(:id)
     end
 
     def build_session(order_cycle)
