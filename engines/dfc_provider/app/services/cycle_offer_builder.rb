@@ -16,6 +16,9 @@ class CycleOfferBuilder
 
   # An offer belongs to one sale session, so its id is nested under the session
   # like the lines of an order are nested under the order.
+  #
+  # The variant is scoped to the shop in place: after this call, its price,
+  # stock and SKU are the shop's. Pass a variant loaded for this session only.
   def build(variant, session_id)
     # The supplied product links to the producer's own offer, so it has to be
     # built before we scope the variant to this shop's price and stock.
