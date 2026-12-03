@@ -83,13 +83,16 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
       it "lets us add and remove products from our cart" do
         visit shop_path
 
-        click_add_to_cart variant
+        click_add_to_cart variant, 2
         expect(page).to have_in_cart product.name
         li = Spree::Order.order(:created_at).last.line_items.order(:created_at).last
-        expect(li.quantity).to eq(1)
+        expect(li.quantity).to eq(2)
+        within_variant_row(variant) do
+          expect(page).to have_selector ".total-price", text: with_currency(variant.price * 2)
+        end
 
         toggle_cart
-        click_remove_from_cart variant
+        click_remove_from_cart variant, 2
         toggle_cart
         within('.cart-sidebar') { expect(page).not_to have_content product.name }
 

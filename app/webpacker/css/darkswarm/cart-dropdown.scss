@@ -108,6 +108,12 @@
             color: $grey-800;
             font-size: 14px;
           }
+
+          // TooltipComponent renders the icon as a span, which needs a box
+          // to show its background image.
+          .question-mark-icon {
+            display: inline-block;
+          }
         }
       }
     }
