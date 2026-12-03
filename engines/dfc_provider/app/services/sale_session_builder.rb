@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 class SaleSessionBuilder < DfcBuilder
+  # Everything an offer reads through its variant: price, stock, taxon and
+  # image, and the product with its image and its other variants.
+  VARIANT_INCLUDES = [
+    :default_price, :primary_taxon, :stock_items, :image,
+    { product: [:image, :variants] },
+  ].freeze
+
   def self.build(order_cycle)
     DataFoodConsortium::ConnectorV1::SaleSession.new(
       nil,
@@ -24,7 +31,9 @@ class SaleSessionBuilder < DfcBuilder
   def self.offers(order_cycle, distributor, session_id)
     builder = CycleOfferBuilder.new(distributor, order_cycle)
 
-    order_cycle.variants_distributed_by(distributor).map do |variant|
+    variants = order_cycle.variants_distributed_by(distributor).includes(VARIANT_INCLUDES)
+
+    variants.map do |variant|
       builder.build(variant, session_id)
     end
   end
