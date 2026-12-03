@@ -49,6 +49,12 @@ RSpec.describe "SaleSessions", swagger_doc: "dfc.yaml" do
     parameter name: :enterprise_id, in: :path, type: :string
 
     get "List SaleSessions" do
+      description <<~MARKDOWN
+        Lists the order cycles of this shop that accept orders now, one sale session each.
+        An offer lists a variant at the price a buyer pays in the cycle: the shop's price
+        plus the per-item enterprise fees of the cycle. Fees per order and shipping are not
+        included.
+      MARKDOWN
       produces "application/json"
       security [{ oidc_token: [] }]
 
@@ -111,6 +117,11 @@ RSpec.describe "SaleSessions", swagger_doc: "dfc.yaml" do
     parameter name: :id, in: :path, type: :string
 
     get "Show SaleSession" do
+      description <<~MARKDOWN
+        Shows any order cycle this shop distributes, open or not. A sale session has no
+        status: `dfc-b:beginDate` and `dfc-b:endDate` tell whether the cycle accepts
+        orders. A cycle without dates has neither.
+      MARKDOWN
       produces "application/json"
       security [{ oidc_token: [] }]
 
