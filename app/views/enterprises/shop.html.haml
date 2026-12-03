@@ -32,7 +32,7 @@
   -# Products open their page over the product list, which stays as it is underneath. The top
   -# menu stays on top of both.
   - if product_pages
-    %dialog.product-page-overlay{ "product-page-overlay-cart": true, "data-product-page-overlay-target": "dialog", "data-action": "keydown.esc@window->product-page-overlay#closeOnEscape click->product-page-overlay#followLink" }
+    %dialog.product-page-overlay{ "data-product-page-overlay-target": "dialog", "data-action": "keydown.esc@window->product-page-overlay#closeOnEscape click->product-page-overlay#followLink" }
       %div{ "data-product-page-overlay-target": "content" }
 
 = render partial: "shared/footer"

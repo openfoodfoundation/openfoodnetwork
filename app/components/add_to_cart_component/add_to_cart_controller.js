@@ -2,7 +2,8 @@ import { Controller } from "stimulus";
 import { renderStreamMessage } from "@hotwired/turbo";
 import showHttpError from "js/services/show_http_error";
 
-// Add to cart widget of the product grid (AddToCartComponent).
+// Add to cart widget of the shopfront (AddToCartComponent, and its copy in
+// the AngularJS product list: app/views/shop/products/_add_to_cart.html.haml).
 //
 // Quantity changes are saved to the cart with a debounce and only one
 // request in flight at a time; changes made while saving are coalesced
@@ -15,13 +16,14 @@ import showHttpError from "js/services/show_http_error";
 // legacy invariant: min <= max <= stock on hand, and raising min above max
 // pulls max up with it.
 //
-// Dispatches "cart:updating" and "cart:settled" window events so the
-// cart-sidebar controller can show the busy state while saving.
+// Dispatches "cart:updating" and "cart:settled" events on window so the
+// cart-sidebar controller can show the busy state while saving, and
+// "cart:changed" with the quantities shown whenever they change (and on
+// connect), so the AngularJS product list can keep its rows up to date.
 //
-// A page with a cart of its own, like the AngularJS shopfront showing a
-// product page over its list, can take over: it answers "add-to-cart:connect"
-// with the quantity (and group buy max quantity) it has and cancels
-// "add-to-cart:change" to save the change itself.
+// A variant can have more than one widget on a page, like a product page shown
+// over the shop's product list. Widgets follow each other's changes
+// (#sync), and the one changed saves it.
 export default class extends Controller {
   static targets = [
     "addButton",
@@ -48,24 +50,23 @@ export default class extends Controller {
     this.saving = false;
     this.queued = false;
     this.dirty = false;
+    this.savePending = false;
   }
 
   connect() {
-    const { detail } = this.dispatch("connect", {
-      detail: { variantId: this.variantIdValue, quantity: null, maxQuantity: null },
-    });
-    if (detail.quantity !== null) this.quantityTarget.value = detail.quantity;
-    if (this.groupBuyValue && detail.maxQuantity !== null) {
-      this.maxQuantityTarget.value = detail.maxQuantity;
-    }
-
     this.lastQuantity = this.quantity;
     if (this.groupBuyValue) this.lastMaxQuantity = this.maxQuantity;
     this.render();
+    this.notifyChange();
   }
 
+  // Saves a change waiting for the debounce: the widget may go away with the product page shown
+  // over the list, or be replaced by a Turbo Stream.
   disconnect() {
+    if (!this.savePending) return;
+
     clearTimeout(this.saveTimeout);
+    this.save();
   }
 
   addEmpty() {
@@ -102,6 +103,20 @@ export default class extends Controller {
     this.updateMaxQuantity(value);
   }
 
+  // The cart has been emptied on the server, e.g. by changing the order cycle.
+  clear() {
+    this.show(0, 0);
+    this.notifyChange();
+  }
+
+  // Another widget of the same variant changed: show its quantities. It saves them.
+  // A change of this widget's own that isn't saved yet is left to save, as the latest.
+  sync({ detail }) {
+    if (this.notifying || detail.variantId !== this.variantIdValue || this.dirty) return;
+
+    this.show(detail.quantity, detail.maxQuantity ?? this.maxQuantityOrZero);
+  }
+
   // private
 
   get quantity() {
@@ -110,6 +125,27 @@ export default class extends Controller {
 
   get maxQuantity() {
     return parseInt(this.maxQuantityTarget.value, 10) || 0;
+  }
+
+  get maxQuantityOrZero() {
+    return this.groupBuyValue ? this.maxQuantity : 0;
+  }
+
+  // Shows quantities saved elsewhere, dropping a change of this widget's own that isn't saved.
+  show(quantity, maxQuantity) {
+    clearTimeout(this.saveTimeout);
+    this.savePending = false;
+    this.queued = false;
+
+    this.quantityTarget.value = quantity;
+    this.lastQuantity = quantity;
+    if (this.groupBuyValue) {
+      this.maxQuantityTarget.value = maxQuantity;
+      this.lastMaxQuantity = maxQuantity;
+    }
+    this.render();
+
+    if (this.dirty && !this.saving) this.setSettled();
   }
 
   updateQuantity(quantity) {
@@ -122,7 +158,8 @@ export default class extends Controller {
 
     this.lastQuantity = clamped;
     this.render();
-    this.changed();
+    this.notifyChange();
+    this.scheduleSave();
   }
 
   // Group buy invariant: max is never below min. Raising min above max pulls max up with
@@ -145,7 +182,8 @@ export default class extends Controller {
 
     this.lastMaxQuantity = clamped;
     this.render();
-    this.changed();
+    this.notifyChange();
+    this.scheduleSave();
   }
 
   render() {
@@ -161,7 +199,8 @@ export default class extends Controller {
       if (this.groupBuyValue) this.maxQuantityContainerTarget.style.display = "none";
     }
 
-    // disable button when we reach the stock on hand
+    // disable buttons when we reach the stock on hand
+    this.addButtonTarget.querySelector("button").disabled = this.variantOnHandValue < 1;
     this.plusButtonTarget.disabled = quantity >= this.variantOnHandValue;
 
     if (this.groupBuyValue) {
@@ -181,24 +220,15 @@ export default class extends Controller {
     this.stockTarget.style.display = showStock ? "block" : "none";
   }
 
-  // Saves the change, unless a cart of the page's own takes it.
-  changed() {
-    const detail = { variantId: this.variantIdValue, quantity: this.quantity };
-    if (this.groupBuyValue) detail.maxQuantity = this.maxQuantity;
-
-    const change = this.dispatch("change", { detail, cancelable: true });
-    if (change.defaultPrevented) return;
-
-    this.scheduleSave();
-  }
-
   scheduleSave() {
     this.setDirty();
     clearTimeout(this.saveTimeout);
+    this.savePending = true;
     this.saveTimeout = setTimeout(() => this.save(), this.debounceValue);
   }
 
   async save() {
+    this.savePending = false;
     if (this.saving) {
       this.queued = true;
       return;
@@ -239,15 +269,40 @@ export default class extends Controller {
     }
   }
 
+  notifyChange() {
+    // Other widgets of the variant follow the change, this one doesn't need to.
+    this.notifying = true;
+    this.dispatch("changed", {
+      target: window,
+      prefix: "cart",
+      detail: {
+        variantId: this.variantIdValue,
+        quantity: this.quantity,
+        maxQuantity: this.groupBuyValue ? this.maxQuantity : null,
+        onHand: this.variantOnHandValue,
+      },
+    });
+    this.notifying = false;
+  }
+
   setDirty() {
     if (this.dirty) return;
 
     this.dirty = true;
-    this.dispatch("updating", { prefix: "cart", detail: { variantId: this.variantIdValue } });
+    this.dispatch("updating", {
+      target: window,
+      prefix: "cart",
+      detail: { variantId: this.variantIdValue },
+    });
   }
 
   setSettled() {
     this.dirty = false;
-    this.dispatch("settled", { prefix: "cart", detail: { variantId: this.variantIdValue } });
+    // On window: a Turbo Stream may have replaced this widget in the meantime.
+    this.dispatch("settled", {
+      target: window,
+      prefix: "cart",
+      detail: { variantId: this.variantIdValue },
+    });
   }
 }

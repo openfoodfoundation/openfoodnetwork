@@ -12,7 +12,8 @@ import { Controller } from "stimulus";
 // stays in use, and shows the shop's header and tabs. Choosing a tab goes back to the list's
 // page and shows that tab.
 //
-// The shop's AngularJS cart stays in charge of the cart. See productPageOverlayCart.
+// The page's add to cart widgets save to the cart themselves. The list's widgets and rows follow
+// their changes (see add_to_cart_controller.js).
 //
 // The shop's AngularJS watches the URL too. It can't make sense of a product's URL and would
 // push a shop URL of its own, so the overlay keeps its history entries to itself.

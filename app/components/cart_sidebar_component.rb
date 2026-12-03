@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
-# Server-rendered cart sidebar, replacing the AngularJS cart sidebar
-# (app/views/shared/menu/_cart_sidebar.html.haml) when the turbo_cart
-# feature is enabled. It is re-rendered via Turbo Streams on every cart
-# change, so it must not be fragment cached.
+# Server-rendered cart sidebar. It is re-rendered via Turbo Streams on
+# every cart change, so it must not be fragment cached.
 class CartSidebarComponent < ViewComponent::Base
   MAX_NAME_LENGTH = 20
 

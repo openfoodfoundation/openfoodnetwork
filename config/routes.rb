@@ -32,7 +32,7 @@ Openfoodnetwork::Application.routes.draw do
   get "/.well-known/dfc/", to: "well_known#dfc"
 
   resource :cart, controller: "cart", only: [] do
-    post :populate
+    get :sidebar
     patch "variants/:variant_id", action: :update_variant, as: :variant
   end
 

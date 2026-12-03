@@ -1,26 +1,8 @@
-- if use_turbo_cart?
-  %nav.tab-bar.show-for-medium-down
-    = render "shared/menu/mobile_menu_logo"
+%nav.tab-bar.show-for-medium-down
+  = render "shared/menu/mobile_menu_logo"
 
-    %section.right
-      = render partial: "shared/menu/turbo_cart_icon"
+  %section.right
+    = render partial: "shared/menu/cart_icon"
 
-      - if current_distributor
-        %a{href: main_app.shop_path}= current_distributor.name
-- else
-  = cache_with_locale [@white_label_distributor, ContentConfig.cache_key] do
-    %nav.tab-bar.show-for-medium-down
-      = render "shared/menu/mobile_menu_logo"
-
-      %section.right{"ng-cloak" => true}
-        %span.cart-span{"ng-class" => "{ dirty: Cart.dirty || Cart.empty(), 'pure-dirty': Cart.dirty }"}
-          %a.icon{ "ng-click": 'toggleCartSidebar()' }
-            %span
-              = t '.cart'
-            %span.count
-              = image_pack_tag "menu/icn-cart.svg"
-              %span
-                {{ Cart.total_item_count() }}
-
-        %a{href: main_app.shop_path}
-          {{ CurrentHub.hub.name }}
+    - if current_distributor
+      %a{href: main_app.shop_path}= current_distributor.name

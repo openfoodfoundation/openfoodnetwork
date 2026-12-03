@@ -47,24 +47,22 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
         it "should save group buy data to the cart and display it on shopfront reload" do
           # -- Quantity
-          click_add_bulk_to_cart variant, 6
-          close_modal
+          click_add_to_cart variant, 6
           expect(page).to have_in_cart product.name
           toggle_cart
 
           expect(order.reload.line_items.first.quantity).to eq(6)
 
           # -- Max quantity
-          open_bulk_quantity_modal(variant)
-          click_add_bulk_max_to_cart 1
+          click_increase_max_quantity(variant)
 
           expect(order.reload.line_items.first.max_quantity).to eq(7)
 
           # -- Reload
           visit shop_path
           within_variant(variant) do
-            expect(page).to have_selector "button.bulk-buy:nth-of-type(1)", text: "6"
-            expect(page).to have_selector "button.bulk-buy:nth-last-of-type(1)", text: "7"
+            expect(page).to have_field "Quantity", with: "6"
+            expect(page).to have_field "Maximum quantity", with: "7"
           end
         end
       end
@@ -128,7 +126,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
         within_variant(variant) do
           expect(page).to have_content "5 in cart"
-          expect(page).to have_button increase_quantity_symbol, disabled: true
+          expect(page).to have_button "Increase quantity", disabled: true
         end
       end
 
@@ -143,7 +141,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           # -- Messaging
           click_add_to_cart variant
 
-          within(".out-of-stock-modal") do
+          within("#out-of-stock") do
             expect(page).to have_content "stock levels for one or more of the products " \
                                          "in your cart have reduced"
             expect(page).to have_content "#{product.name} - #{variant.unit_to_display} " \
@@ -162,7 +160,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
           # Update amount available in product list
           #   If amount falls to zero, variant should be greyed out and input disabled
-          expect(page).to have_selector "#variant-#{variant.id}.out-of-stock"
+          expect(page).to have_selector ".variants.out-of-stock #variant-#{variant.id}"
         end
 
         it 'does not show out of stock modal if product is on_demand' do
@@ -174,7 +172,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
           click_add_to_cart variant
 
-          expect(page).not_to have_selector '.out-of-stock-modal'
+          expect(page).not_to have_content "Reduced stock available"
         end
 
         context "group buy products" do
@@ -184,17 +182,13 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
             visit shop_path
 
             # -- Place in cart so we can set max_quantity, then make out of stock
-            click_add_bulk_to_cart variant
+            click_add_to_cart variant
             variant.update! on_hand: 0
 
             # -- Messaging
-            within(".reveal-modal") do
-              page.all("button", text: increase_quantity_symbol).last.click
-            end
-            close_modal
-            wait_for_cart
+            click_increase_max_quantity(variant)
 
-            within(".out-of-stock-modal") do
+            within("#out-of-stock") do
               expect(page).to have_content "stock levels for one or more of the products " \
                                            "in your cart have reduced"
               expect(page).to have_content "#{product.name} - #{variant.unit_to_display} " \
@@ -210,7 +204,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
             # Update amount available in product list
             #   If amount falls to zero, variant should be greyed out
-            expect(page).to have_selector "#variant-#{variant.id}.out-of-stock"
+            expect(page).to have_selector ".variants.out-of-stock #variant-#{variant.id}"
           end
         end
 
@@ -224,7 +218,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
             click_add_to_cart variant2
 
-            within(".out-of-stock-modal") do
+            within("#out-of-stock") do
               expect(page).to have_content("stock levels for one or more of the products " \
                                            "in your cart have reduced")
               expect(page).to have_content("#{product.name} - #{variant.unit_to_display} " \
@@ -238,15 +232,14 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
             it "does not update max_quantity" do
               visit shop_path
 
-              click_add_bulk_to_cart variant, 2
-              click_add_bulk_max_to_cart 1
-              close_modal
+              click_add_to_cart variant, 2
+              click_increase_max_quantity(variant)
 
               variant.update! on_hand: 1
 
-              click_add_bulk_to_cart variant2
+              click_add_to_cart variant2
 
-              within(".out-of-stock-modal") do
+              within("#out-of-stock") do
                 expect(page).to have_content "stock levels for one or more of the products " \
                                              "in your cart have reduced"
                 expect(page).to have_content "#{product.name} - #{variant.unit_to_display} " \
@@ -254,8 +247,8 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
               end
 
               within_variant(variant) do
-                expect(page).to have_selector "button.bulk-buy:nth-of-type(1)", text: "1"
-                expect(page).to have_selector "button.bulk-buy:nth-last-of-type(1)", text: "3"
+                expect(page).to have_field "Quantity", with: "1"
+                expect(page).to have_field "Maximum quantity", with: "3"
               end
             end
           end
@@ -318,7 +311,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           expect(page).not_to have_selector "#variant-#{variant2.id}"
 
           # Add to cart
-          component_add(single_variant)
+          click_add_to_cart(single_variant)
 
           expect(page).to have_in_cart product.name
           toggle_cart
@@ -327,7 +320,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           expect(li.quantity).to eq(1)
 
           # Add more
-          component_add_to_cart(single_variant)
+          click_increase_quantity(single_variant)
 
           expect(page).to have_in_cart "2 items in your cart"
           toggle_cart
@@ -335,7 +328,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           expect(li.reload.quantity).to eq(2)
 
           # Manually enter quantity
-          component_manual_add_to_cart(single_variant, quantity: 5)
+          fill_in_quantity(single_variant, quantity: 5)
 
           expect(page).to have_in_cart "5 items in your cart"
           toggle_cart
@@ -346,12 +339,12 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           end
           expect(li.reload.quantity).to eq(5)
 
-          component_manual_add_to_cart(single_variant, quantity: 1)
+          fill_in_quantity(single_variant, quantity: 1)
           expect(page).to have_in_cart "1 item in your cart"
           toggle_cart
 
           # Remove
-          component_remove_from_cart(single_variant)
+          click_remove_from_cart(single_variant)
 
           toggle_cart
           within('.cart-sidebar') { expect(page).to have_content "Your cart is empty" }
@@ -364,8 +357,8 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           visit shop_path
 
           # Add to cart
-          component_add(single_variant)
-          component_manual_add_to_cart(single_variant, quantity: 10)
+          click_add_to_cart(single_variant)
+          fill_in_quantity(single_variant, quantity: 10)
 
           within_variant(single_variant) do
             expect(page).to have_content "10 in cart"
@@ -404,7 +397,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
               # 2 variant displayed
               expect(page).to have_button "Add", count: 2
 
-              # the cart is hidden by the overlay so we can't use component_add here
+              # the cart is hidden by the overlay so we can't use click_add_to_cart here
               within_variant(variant) do
                 click_button "Add"
                 expect(page).to have_content "1 in cart"
@@ -444,7 +437,7 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
             end
 
             # Adding shows the min/max controls and adds 1 item
-            component_add(group_buy_variant)
+            click_add_to_cart(group_buy_variant)
 
             within_variant(group_buy_variant) do
               expect(page).to have_content "Min quantity"
@@ -456,22 +449,22 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
             expect(li.max_quantity).to eq(1)
 
             # Raising the min pushes the max up with it
-            component_add_to_cart(group_buy_variant)
+            click_increase_quantity(group_buy_variant)
 
             li.reload
             expect(li.quantity).to eq(2)
             expect(li.max_quantity).to eq(2)
 
             # The max can be raised independently, above the min
-            component_add_bulk_max(group_buy_variant)
+            click_increase_max_quantity(group_buy_variant)
 
             li.reload
             expect(li.quantity).to eq(2)
             expect(li.max_quantity).to eq(3)
 
             # Dropping the min back to 0 removes the item and hides the controls
-            component_remove_from_cart(group_buy_variant)
-            component_remove_from_cart(group_buy_variant)
+            click_remove_from_cart(group_buy_variant)
+            click_remove_from_cart(group_buy_variant)
 
             within_variant(group_buy_variant) do
               expect(page).to have_button "Add"
@@ -634,14 +627,14 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
 
   def expect_out_of_stock_behavior
     # Shows an "out of stock" modal, with helpful user feedback
-    within(".out-of-stock-modal") do
+    within("#out-of-stock") do
       expect(page).to have_content 'While you\'ve been shopping, the stock levels for one or ' \
                                    'more of the products in your cart have reduced. Here\'s ' \
                                    'what\'s changed:'
     end
 
-    # Removes the item from the client-side cart and marks the variant as unavailable
-    expect(page).to have_selector "#variant-#{variant.id}.out-of-stock"
+    # Removes the item from the cart and marks the variant as unavailable
+    expect(page).to have_selector ".variants.out-of-stock #variant-#{variant.id}"
     within_variant(variant) do
       expect(page).to have_button "Add", disabled: true
       expect(page).not_to have_content "in cart"

@@ -56,7 +56,10 @@ describe("AddToCartController", () => {
     await flushPromises();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    // Removing the widgets saves their pending changes: let them go to this test's fetch.
+    document.body.innerHTML = "";
+    await flushPromises();
     jest.useRealTimers();
   });
 
@@ -91,6 +94,15 @@ describe("AddToCartController", () => {
       expect(input().value).toEqual("0");
       expect(document.getElementById("add_container").style.display).toEqual("block");
       expect(document.getElementById("quantity_buttons").style.display).toEqual("none");
+    });
+
+    it("disables the Add button when out of stock", async () => {
+      expect(document.getElementById("add").disabled).toEqual(false);
+
+      document.body.innerHTML = htmlTemplate(0, 0);
+      await flushPromises();
+
+      expect(document.getElementById("add").disabled).toEqual(true);
     });
 
     it("shows the remaining stock when low and not in cart", () => {
@@ -192,44 +204,113 @@ describe("AddToCartController", () => {
     });
   });
 
-  // The AngularJS shopfront keeps the cart while it shows a product page over its list.
-  describe("on a page with a cart of its own", () => {
-    const takeOver = (event) => {
-      if (event.type === "add-to-cart:connect") event.detail.quantity = 2;
-      if (event.type === "add-to-cart:change") event.preventDefault();
-    };
-
-    beforeEach(async () => {
-      document.addEventListener("add-to-cart:connect", takeOver);
-      document.addEventListener("add-to-cart:change", takeOver);
-      document.body.innerHTML = htmlTemplate();
+  describe("#clear", () => {
+    it("resets the quantity without saving", async () => {
+      const settled = jest.fn();
+      window.addEventListener("cart:settled", settled);
+      const element = document.querySelector("[data-controller='add-to-cart']");
+      element.setAttribute("data-action", "orderCycleSelected@window->add-to-cart#clear");
       await flushPromises();
+
+      document.getElementById("add").click();
+      window.dispatchEvent(new CustomEvent("orderCycleSelected"));
+      jest.runAllTimers();
+
+      expect(input().value).toEqual("0");
+      expect(document.getElementById("add_container").style.display).toEqual("block");
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(settled).toHaveBeenCalled();
+      window.removeEventListener("cart:settled", settled);
+    });
+  });
+
+  describe("cart:changed events", () => {
+    let changes;
+    const recordChange = (event) => changes.push(event.detail);
+
+    beforeEach(() => {
+      changes = [];
+      window.addEventListener("cart:changed", recordChange);
     });
 
     afterEach(() => {
-      document.removeEventListener("add-to-cart:connect", takeOver);
-      document.removeEventListener("add-to-cart:change", takeOver);
+      window.removeEventListener("cart:changed", recordChange);
     });
 
-    it("starts with the quantity that cart has", () => {
-      expect(input().value).toEqual("2");
-      expect(document.getElementById("itemInCart").textContent).toEqual("2 in cart");
-    });
-
-    it("leaves saving to that cart", async () => {
-      const changes = [];
-      const recordChange = (event) => changes.push(event.detail);
-      document.addEventListener("add-to-cart:change", recordChange);
+    it("reports the quantities shown on connect and on every change", async () => {
+      document.body.innerHTML = htmlTemplate(2);
+      await flushPromises();
 
       document.getElementById("plus").click();
+      document.getElementById("plus").click(); // capped at the stock: no change
+
+      expect(changes).toEqual([
+        { variantId: 10, quantity: 2, maxQuantity: null, onHand: 3 },
+        { variantId: 10, quantity: 3, maxQuantity: null, onHand: 3 },
+      ]);
+    });
+  });
+
+  describe("#disconnect", () => {
+    it("saves a change waiting for the debounce", async () => {
+      document.getElementById("add").click();
+      document.body.innerHTML = "";
+      await flushPromises();
+
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ quantity: 1 });
+    });
+
+    it("doesn't save without a change", async () => {
+      document.body.innerHTML = "";
+      await flushPromises();
+
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+  });
+
+  // A product page shown over the product list has another widget of the variant.
+  describe("#sync", () => {
+    const withSync = (html) =>
+      html.replace(
+        'data-controller="add-to-cart"',
+        'data-controller="add-to-cart" data-action="cart:changed@window->add-to-cart#sync"',
+      );
+    const inputs = () => document.querySelectorAll("input");
+    const plusButtons = () => document.querySelectorAll("button.variant-quantity:last-child");
+
+    beforeEach(async () => {
+      document.body.innerHTML = withSync(htmlTemplate(1)) + withSync(htmlTemplate(1));
+      await flushPromises();
+    });
+
+    it("shows the quantity of the widget changed, which saves it", async () => {
+      plusButtons()[1].click();
       jest.advanceTimersByTime(1000);
       await flushPromises();
 
-      expect(changes).toEqual([{ variantId: 10, quantity: 3 }]);
-      expect(input().value).toEqual("3");
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(inputs()[0].value).toEqual("2");
+      expect(inputs()[1].value).toEqual("2");
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ quantity: 2 });
+    });
 
-      document.removeEventListener("add-to-cart:change", recordChange);
+    it("keeps a change of its own that isn't saved yet", async () => {
+      plusButtons()[0].click();
+      const detail = { variantId: 10, quantity: 1, maxQuantity: null, onHand: 3 };
+      window.dispatchEvent(new CustomEvent("cart:changed", { detail }));
+      jest.advanceTimersByTime(1000);
+      await flushPromises();
+
+      expect(inputs()[0].value).toEqual("2");
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ quantity: 2 });
+    });
+
+    it("ignores other variants", () => {
+      const detail = { variantId: 11, quantity: 3, maxQuantity: null, onHand: 3 };
+      window.dispatchEvent(new CustomEvent("cart:changed", { detail }));
+
+      expect(inputs()[0].value).toEqual("1");
     });
   });
 
@@ -340,49 +421,17 @@ describe("AddToCartController", () => {
       expect(document.getElementById("max_quantity_buttons").style.display).toEqual("none");
     });
 
-    describe("on a page with a cart of its own", () => {
-      const changes = [];
-      const takeOver = (event) => {
-        if (event.type === "add-to-cart:connect") {
-          event.detail.quantity = 2;
-          event.detail.maxQuantity = 4;
-        }
-        if (event.type === "add-to-cart:change") {
-          changes.push(event.detail);
-          event.preventDefault();
-        }
-      };
+    it("follows the quantities of another widget of the variant", async () => {
+      document.querySelector("[data-controller='add-to-cart']").dataset.action =
+        "cart:changed@window->add-to-cart#sync";
+      await flushPromises();
 
-      beforeEach(async () => {
-        changes.length = 0;
-        document.addEventListener("add-to-cart:connect", takeOver);
-        document.addEventListener("add-to-cart:change", takeOver);
-        document.body.innerHTML = groupBuyTemplate();
-        await flushPromises();
-      });
+      const detail = { variantId: 10, quantity: 2, maxQuantity: 4, onHand: 5 };
+      window.dispatchEvent(new CustomEvent("cart:changed", { detail }));
 
-      afterEach(() => {
-        document.removeEventListener("add-to-cart:connect", takeOver);
-        document.removeEventListener("add-to-cart:change", takeOver);
-      });
-
-      it("starts with the quantities that cart has", () => {
-        expect(input().value).toEqual("2");
-        expect(maxInput().value).toEqual("4");
-      });
-
-      it("leaves saving the max quantity to that cart", async () => {
-        document.getElementById("maxPlus").click();
-        document.getElementById("plus").click();
-        jest.advanceTimersByTime(1000);
-        await flushPromises();
-
-        expect(changes).toEqual([
-          { variantId: 10, quantity: 2, maxQuantity: 5 },
-          { variantId: 10, quantity: 3, maxQuantity: 5 },
-        ]);
-        expect(global.fetch).not.toHaveBeenCalled();
-      });
+      expect(input().value).toEqual("2");
+      expect(maxInput().value).toEqual("4");
+      expect(document.getElementById("max_quantity_buttons").style.display).toEqual("flex");
     });
   });
 });

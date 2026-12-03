@@ -32,7 +32,7 @@
     - else
       %div
         = form_for @order, :url => main_app.update_cart_path,
-          :html => {id: 'update-cart', name: "form", "ng-controller"=> 'CartFormCtrl'} do |order_form|
+          :html => {id: 'update-cart', name: "form"} do |order_form|
           %div
             %div
               .row

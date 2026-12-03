@@ -15,18 +15,6 @@ class CartService
     @capped_variants = []
   end
 
-  def populate(from_hash)
-    @distributor, @order_cycle = distributor_and_order_cycle
-
-    variants_data = read_variants_hash(from_hash)
-
-    @order.with_lock do
-      attempt_cart_add_variants variants_data
-      overwrite_variants variants_data
-    end
-    valid?
-  end
-
   # Sets the quantity of a single variant in the cart, leaving all other
   # line items untouched. A quantity of zero removes the variant.
   def update_variant(variant_id, quantity, max_quantity = nil)
@@ -55,7 +43,7 @@ class CartService
       loaded_variant = loaded_variants[variant_data[:variant_id]]
 
       if loaded_variant.deleted? || !variant_data[:quantity].positive?
-        cart_remove(loaded_variant)
+        remove_variant(loaded_variant, variant_data[:quantity])
         next
       end
 
@@ -63,6 +51,12 @@ class CartService
 
       attempt_cart_add(loaded_variant, variant_data[:quantity], variant_data[:max_quantity])
     end
+  end
+
+  # A deleted variant can't be bought any more, as if it went out of stock.
+  def remove_variant(variant, requested_quantity)
+    @capped_variants << variant if variant.deleted? && requested_quantity.positive?
+    cart_remove(variant)
   end
 
   def indexed_variants(variants_data)
@@ -110,34 +104,8 @@ class CartService
     { quantity: final_quantity, max_quantity: final_max_quantity }
   end
 
-  def overwrite_variants(variants)
-    variants_removed(variants).each do |variant_id|
-      variant = Spree::Variant.with_deleted.find(variant_id)
-      cart_remove(variant)
-    end
-  end
-
   def scoper
     @scoper ||= OpenFoodNetwork::ScopeVariantToHub.new(@distributor)
-  end
-
-  def read_variants_hash(data)
-    variants_array = []
-    (data[:variants] || []).each do |variant_id, quantity|
-      if quantity.is_a?(ActionController::Parameters)
-        variants_array.push({
-                              variant_id: variant_id.to_i,
-                              quantity: quantity[:quantity].to_i,
-                              max_quantity: quantity[:max_quantity].to_i
-                            })
-      else
-        variants_array.push({
-                              variant_id: variant_id.to_i,
-                              quantity: quantity.to_i
-                            })
-      end
-    end
-    variants_array
   end
 
   def distributor_and_order_cycle
@@ -154,12 +122,6 @@ class CartService
                               li.max_quantity.to_i != variant_data[:max_quantity].to_i
 
     li_added || li_quantity_changed || li_max_quantity_changed
-  end
-
-  def variants_removed(variants_data)
-    variant_ids_given = variants_data.map { |data| data[:variant_id].to_i }
-
-    (variant_ids_in_cart - variant_ids_given).uniq
   end
 
   def valid_variant?(variant)
@@ -182,9 +144,5 @@ class CartService
 
   def line_item_for_variant(variant)
     order.find_line_item_by_variant variant
-  end
-
-  def variant_ids_in_cart
-    @order.line_items.pluck :variant_id
   end
 end
