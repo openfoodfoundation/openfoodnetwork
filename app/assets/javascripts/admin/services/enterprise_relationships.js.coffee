@@ -15,7 +15,13 @@ angular.module("ofn.admin").factory 'EnterpriseRelationships', ($http, enterpris
     create: (parent_id, child_id, permissions) ->
       permissions = (name for name, enabled of permissions when enabled)
       $http.post('/admin/enterprise_relationships', {enterprise_relationship: {parent_id: parent_id, child_id: child_id, permissions_list: permissions}}).then (response) =>
-        @enterprise_relationships.unshift(response.data)
+        existing = @enterprise_relationships.find (er) ->
+          er.id == response.data.id
+
+        if existing
+          angular.extend(existing, response.data)
+        else
+          @enterprise_relationships.unshift(response.data)
         @create_errors = ""
 
       .catch (response) =>
