@@ -142,31 +142,70 @@ RSpec.describe Spree::PaymentMethod::Taler do
   describe "#purchase" do
     let(:money) { 100 }
     let(:source) { taler }
-    let(:payment) { build(:payment, response_code: "taler-order-7") }
+    let(:payment) { build(:payment, amount: 1, response_code: "taler-order-7") }
     let(:order_url) { "#{instance_url}/private/orders/taler-order-7" }
 
     before do
       stub_request(:post, token_url).to_return(body: { token: "12345" }.to_json)
     end
 
-    it "returns an ActiveMerchant response" do
-      order_status = "paid"
-      stub_request(:get, order_url).to_return(body: { order_status: }.to_json)
+    def stub_taler_order(order_status, amount = nil)
+      body = { order_status: }
+      body[:contract_terms] = { amount: } if amount
 
-      response = taler.purchase(nil, nil, payment:)
+      stub_request(:get, order_url).to_return(body: body.to_json)
+    end
+
+    it "returns an ActiveMerchant response" do
+      stub_taler_order("paid", "KUDOS:1")
+
+      response = taler.purchase(100, nil, payment:)
 
       expect(response.success?).to eq true
       expect(response.message).to eq "paid"
     end
 
     it "translates error messages" do
-      order_status = "claimed"
-      stub_request(:get, order_url).to_return(body: { order_status: }.to_json)
+      stub_taler_order("claimed")
 
       response = taler.purchase(nil, nil, payment:)
 
       expect(response.success?).to eq false
       expect(response.message).to eq "The payment request expired. Please try again."
+    end
+
+    it "fails when less than the payment amount was paid" do
+      stub_taler_order("paid", "KUDOS:0.5")
+
+      response = taler.purchase(money, source, payment:)
+
+      expect(response.success?).to eq false
+      expect(response.message).to eq(
+        "The order changed after you started paying. " \
+        "Please contact the shop about your payment and try again."
+      )
+    end
+
+    it "fails when more than the payment amount was paid" do
+      # We may want to change this scenario in the future.
+      # Making an additional payment could be frustrating for the customer.
+      # They may not have the funds either.
+      # Recording the payment with a higher amount would enable a partial
+      # refund in the admin interface. But since this is an edge-case that
+      # has never happened to date, I'll keep it simple here.
+      stub_taler_order("paid", "KUDOS:2")
+
+      response = taler.purchase(money, source, payment:)
+
+      expect(response.success?).to eq false
+    end
+
+    it "fails when paid in a different currency" do
+      stub_taler_order("paid", "EUR:1")
+
+      response = taler.purchase(money, source, payment:)
+
+      expect(response.success?).to eq false
     end
   end
 
