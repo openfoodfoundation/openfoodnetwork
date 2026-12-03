@@ -4,15 +4,36 @@ permissions:
   pull-requests: read
 
 on:
-  pull_request_target:
-    types: [opened, ready_for_review]
+  workflow_run:
+    workflows: ["Pull request events"]
+    types: [completed]
 
 jobs:
   move-pr-to-code-review:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.draft == false
+    if: github.event.workflow_run.event == 'pull_request'
     steps:
+      - name: Find ready pull request
+        id: pr
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+
+            // `run.pull_requests` is empty for forks. Find the PR by its head.
+            const { data: pulls } = await github.rest.pulls.list({
+              ...context.repo,
+              state: "open",
+              head: `${run.head_repository.owner.login}:${run.head_branch}`,
+            });
+            const pr = pulls.find(p => p.head.sha === run.head_sha);
+            if (!pr) return console.log("No open pull request found.");
+            if (pr.draft) return console.log(`#${pr.number} is a draft.`);
+
+            core.setOutput("number", pr.number);
+
       - name: Generate GitHub App Token
+        if: steps.pr.outputs.number
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
@@ -21,6 +42,9 @@ jobs:
           private-key: ${{ secrets.DEPENDABOT_PR_APP_PRIVATE_KEY }}
 
       - name: Move PR to Code Review in Project v2
+        if: steps.pr.outputs.number
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         uses: actions/github-script@v9
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -28,7 +52,7 @@ jobs:
             const projectNumber   = 8; // for "OFN Delivery board"
             const org             = "openfoodfoundation";
             const repo            = context.repo.repo;
-            const prNumber        = context.payload.pull_request.number;
+            const prNumber        = Number(process.env.PR_NUMBER);
             const statusFieldName = "Status";
             const statusValue     = "Code review 🔎";
 
