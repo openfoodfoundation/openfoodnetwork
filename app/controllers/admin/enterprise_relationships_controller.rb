@@ -20,6 +20,12 @@ module Admin
         raise CanCan::AccessDenied
       end
 
+      if enterprise_relationship_params[:permissions_list].blank?
+        render status: :bad_request,
+          json: { errors: 'You must select at least one permission' }
+        return
+      end
+
       @enterprise_relationship = EnterpriseRelationship.find_or_initialize_by(
         parent_id: enterprise_relationship_params[:parent_id],
         child_id: enterprise_relationship_params[:child_id]
