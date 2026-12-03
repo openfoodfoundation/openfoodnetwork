@@ -31,11 +31,14 @@ module Admin
         child_id: enterprise_relationship_params[:child_id]
       )
 
-      @enterprise_relationship.assign_attributes enterprise_relationship_params
+      saved = EnterpriseRelationship.transaction do
+        @enterprise_relationship.assign_attributes enterprise_relationship_params
+        @enterprise_relationship.save || raise(ActiveRecord::Rollback)
+      end
 
-      if @enterprise_relationship.save
+      if saved
         render plain: Api::Admin::EnterpriseRelationshipSerializer
-          .new(@enterprise_relationship).as_json
+          .new(@enterprise_relationship).to_json
       else
         render status: :bad_request,
                json: { errors: @enterprise_relationship.errors.full_messages.join(', ') }
