@@ -1,0 +1,25 @@
+# Signals pull request activity to privileged follow-up workflows.
+#
+# GitHub blocks `pull_request_target` in public repositories by default:
+# https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+#
+# Instead, this unprivileged workflow runs on `pull_request` and the follow-up
+# workflows listen to it via `workflow_run`. Those run from the default branch
+# with secrets and a write token.
+#
+# A pull request can change this file, so the follow-up workflows must not
+# trust anything from this run except that it happened. They look up the
+# pull request via the API instead.
+name: Pull request events
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Pull request ${{ github.event.action }}"
