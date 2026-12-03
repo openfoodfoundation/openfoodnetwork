@@ -201,6 +201,20 @@ RSpec.describe "SaleSessions" do
 
       expect(price_of).to eq 21.5
     end
+
+    it "adds a percentage fee of the price that the distributor overrides",
+       feature: :inventory do
+      create(:variant_override, hub:, variant:, price: 20)
+      fee = create(:enterprise_fee, enterprise: producer,
+                                    calculator: Calculator::FlatPercentPerItem.new(
+                                      preferred_flat_percent: 10
+                                    ))
+      ExchangeFee.create!(exchange: incoming_exchange, enterprise_fee: fee)
+
+      get sale_sessions_url
+
+      expect(price_of).to eq 22
+    end
   end
 
   describe "listing as a platform user" do
