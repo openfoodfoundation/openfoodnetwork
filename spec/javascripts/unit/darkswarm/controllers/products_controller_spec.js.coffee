@@ -3,7 +3,7 @@ describe 'ProductsCtrl', ->
   scope = null
   event = null
   Products = null
-  Cart = {}
+  Shopfront = null
   Taxons = null
   Properties = null
   currentHub = null
@@ -26,15 +26,21 @@ describe 'ProductsCtrl', ->
       id: 1
     productGridViewFeature =
       enabled: false
+    Shopfront =
+      shopfront:
+        preferred_product_low_stock_display: true
 
   buildController = ->
     inject ($rootScope, $controller) ->
       scope = $rootScope
-      ctrl = $controller 'ProductsCtrl', {$scope: scope, Products: Products, OrderCycle: OrderCycle, Cart: Cart, Taxons: Taxons, Properties: Properties, currentHub: currentHub, productGridViewFeature: productGridViewFeature}
+      ctrl = $controller 'ProductsCtrl', {$scope: scope, Products: Products, OrderCycle: OrderCycle, Shopfront: Shopfront, Taxons: Taxons, Properties: Properties, currentHub: currentHub, productGridViewFeature: productGridViewFeature}
 
   describe "with the legacy product list", ->
     beforeEach ->
       buildController()
+
+    it "tells the add to cart widgets whether to display low stock", ->
+      expect(scope.lowStockDisplay).toBe true
 
     it 'fetches products from Products', ->
       expect(scope.Products.products).toEqual ['testy mctest']

@@ -4,7 +4,6 @@ describe 'Products service', ->
   OrderCycle = {}
   Shopfront = null
   Variants = null
-  Cart = null
   shopfront = null
   currentOrder = null
   currentHub = null
@@ -66,7 +65,6 @@ describe 'Products service', ->
       Shopfront = $injector.get("Shopfront")
       Properties = $injector.get("Properties")
       Variants = $injector.get("Variants")
-      Cart = $injector.get("Cart")
       $httpBackend = _$httpBackend_
 
   it "Fetches products from the backend on init", ->

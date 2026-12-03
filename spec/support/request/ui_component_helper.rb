@@ -72,7 +72,7 @@ module UIComponentHelper
     end
   end
 
-  def close_modal(within_selector: ".product-bulk-modal")
+  def close_modal(within_selector:)
     within within_selector do
       find(".close-reveal-modal", visible: :all).click
     end

@@ -22,90 +22,6 @@ RSpec.describe CartService do
     let(:cart_service) { CartService.new(order) }
     let(:variant) { create(:variant) }
 
-    describe "#populate" do
-      it "adds a variant" do
-        cart_service.populate(
-          ActionController::Parameters.new(
-            { variants: { variant.id.to_s => { quantity: '1', max_quantity: '2' } } }
-          )
-        )
-        li = order.find_line_item_by_variant(variant)
-        expect(li).to be
-        expect(li.quantity).to eq(1)
-        expect(li.max_quantity).to eq(2)
-        expect(li.final_weight_volume).to eq(1.0)
-      end
-
-      context "updating an existing variant" do
-        before do
-          order.contents.update_or_create(variant, { quantity: 1, max_quantity: 2 })
-        end
-
-        it "updates a variant's quantity, max quantity and final_weight_volume" do
-          cart_service.populate(
-            ActionController::Parameters.new(
-              { variants: { variant.id.to_s => { quantity: '2', max_quantity: '3' } } }
-            )
-          )
-
-          li = order.find_line_item_by_variant(variant)
-          expect(li).to be
-          expect(li.quantity).to eq(2)
-          expect(li.max_quantity).to eq(3)
-          expect(li.final_weight_volume).to eq(2.0)
-        end
-
-        it "removes a variant" do
-          cart_service.populate(
-            ActionController::Parameters.new(
-              { variants: { variant.id.to_s => { quantity: '0' } } }
-            )
-          )
-          order.line_items.reload
-          li = order.find_line_item_by_variant(variant)
-          expect(li).not_to be
-        end
-      end
-
-      context "when a variant has been soft-deleted" do
-        let(:relevant_line_item) { order.reload.find_line_item_by_variant(variant) }
-
-        describe "when the soft-deleted variant is not in the cart yet" do
-          it "does not add the deleted variant to the cart" do
-            variant.delete
-
-            cart_service.populate(
-              ActionController::Parameters.new(
-                { variants: { variant.id.to_s => { quantity: '2' } } }
-              )
-            )
-
-            expect(relevant_line_item).to be_nil
-            expect(cart_service.errors.count).to be 0
-          end
-        end
-
-        describe "when the soft-deleted variant is already in the cart" do
-          let!(:existing_line_item) {
-            create(:line_item, variant:, quantity: 2, order:)
-          }
-
-          it "removes the line_item from the cart" do
-            variant.delete
-
-            cart_service.populate(
-              ActionController::Parameters.new(
-                { variants: { variant.id.to_s => { quantity: '3' } } }
-              )
-            )
-
-            expect(Spree::LineItem.where(id: relevant_line_item).first).to be_nil
-            expect(cart_service.errors.count).to be 0
-          end
-        end
-      end
-    end
-
     describe "#update_variant" do
       it "adds a variant" do
         cart_service.update_variant(variant.id, 2)
@@ -144,6 +60,29 @@ RSpec.describe CartService do
 
           order.line_items.reload
           expect(order.find_line_item_by_variant(variant)).to be_nil
+        end
+      end
+
+      context "when a variant has been soft-deleted" do
+        let(:relevant_line_item) { order.reload.find_line_item_by_variant(variant) }
+
+        it "does not add the deleted variant to the cart" do
+          variant.delete
+
+          cart_service.update_variant(variant.id, 2)
+
+          expect(relevant_line_item).to be_nil
+          expect(cart_service.errors.count).to be 0
+        end
+
+        it "removes the deleted variant from the cart" do
+          create(:line_item, variant:, quantity: 2, order:)
+          variant.delete
+
+          cart_service.update_variant(variant.id, 3)
+
+          expect(relevant_line_item).to be_nil
+          expect(cart_service.errors.count).to be 0
         end
       end
 
