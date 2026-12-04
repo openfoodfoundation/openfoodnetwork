@@ -79,7 +79,7 @@ create(:enterprise)
         click_button 'Create'
 
         # Then I should see an error message
-        expect(page).to have_content "That relationship is already established."
+        expect(page).to have_content "You must select at least one permission."
       end.to change { EnterpriseRelationship.count }.by(0)
     end
 
