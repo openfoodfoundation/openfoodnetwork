@@ -15,6 +15,7 @@ module Api
       include ::ActionController::ConditionalGet
       include ActionView::Layouts
       include RequestTimeouts
+      include ApiLogging
 
       layout false
 

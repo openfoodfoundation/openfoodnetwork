@@ -8,6 +8,7 @@ module Api
       include Pagy::Method
       include JsonApiPagination
       include RaisingParameters
+      include ApiLogging
 
       check_authorization
 
