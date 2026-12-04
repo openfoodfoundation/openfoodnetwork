@@ -9,8 +9,16 @@ class DfcBuilder
   # and it's used by the Shopify integration (FDC).
   #
   # https://github.com/openfoodfoundation/openfoodnetwork/issues/14798#issuecomment-5986714439
+  #
+  # Stock items preloaded with the variant are summed without a query.
   def self.stock_limitation(variant)
-    variant.on_demand ? -1 : variant.total_on_hand
+    return -1 if variant.on_demand
+
+    if variant.association(:stock_items).loaded?
+      variant.loaded_on_hand
+    else
+      variant.total_on_hand
+    end
   end
 
   def self.urls
