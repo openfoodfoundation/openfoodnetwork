@@ -165,6 +165,7 @@ RSpec.describe Spree::Order do
     let(:order) { create(:order_ready_for_details) }
     let(:complete) { true }
     let(:shipped) { false }
+    let(:guest_checkout) { false }
     let(:distributor_allow_changes) { true }
     let(:order_cycle_open) { true }
 
@@ -173,6 +174,7 @@ RSpec.describe Spree::Order do
     before do
       allow(order).to receive(:complete?).and_return(complete)
       allow(order).to receive(:shipped?).and_return(shipped)
+      allow(order).to receive(:using_guest_checkout?).and_return(guest_checkout)
       allow_any_instance_of(Enterprise).to receive(:allow_order_changes?).and_return(
         distributor_allow_changes
       )
@@ -196,6 +198,12 @@ RSpec.describe Spree::Order do
 
     context 'not complete' do
       let(:complete) { false }
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'guest checkout' do
+      let(:guest_checkout) { true }
 
       it { is_expected.to eq(false) }
     end
