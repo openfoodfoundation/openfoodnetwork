@@ -151,6 +151,41 @@ RSpec.describe "SaleSessions" do
 
       expect(offer["dfc-b:stockLimitation"]).to eq 7
     end
+
+    it "lists a variant out of stock with no stock" do
+      variant.update!(on_hand: 0)
+
+      get sale_sessions_url
+
+      expect(offer["dfc-b:stockLimitation"]).to eq 0
+    end
+
+    it "reports the stock that the distributor overrides", feature: :inventory do
+      create(:variant_override, hub:, variant:, count_on_hand: 3)
+
+      get sale_sessions_url
+
+      expect(offer["dfc-b:stockLimitation"]).to eq 3
+    end
+
+    it "doesn't list a variant the distributor hides in its inventory", feature: :inventory do
+      create(:inventory_item, enterprise: hub, variant:, visible: false)
+
+      get sale_sessions_url
+
+      expect(offer).to be_nil
+    end
+
+    it "ignores the inventory when variant tags replace it",
+       feature: [:inventory, :variant_tag] do
+      create(:variant_override, hub:, variant:, price: 20, count_on_hand: 3)
+      create(:inventory_item, enterprise: hub, variant:, visible: false)
+
+      get sale_sessions_url
+
+      expect(price_of).to eq 10
+      expect(offer["dfc-b:stockLimitation"]).to eq 5
+    end
   end
 
   describe "the price of an offer" do
