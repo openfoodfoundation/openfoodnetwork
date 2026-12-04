@@ -2,13 +2,16 @@
 
 require 'system_helper'
 
-RSpec.describe "Turbo cart", feature: :product_grid_view do
+RSpec.describe "Turbo cart" do
   include AuthenticationHelper
   include WebHelper
   include ShopWorkflow
   include UIComponentHelper
 
-  let(:distributor) { create(:distributor_enterprise, with_payment_and_shipping: true) }
+  let(:distributor) {
+    create(:distributor_enterprise, with_payment_and_shipping: true,
+                                    preferred_shopfront_product_display: "grid")
+  }
   let(:order_cycle) {
     create(:simple_order_cycle, distributors: [distributor],
                                 coordinator: create(:distributor_enterprise),
