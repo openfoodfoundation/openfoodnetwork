@@ -22,7 +22,7 @@ module Admin
 
       if enterprise_relationship_params[:permissions_list].blank?
         render status: :bad_request,
-          json: { errors: 'You must select at least one permission' }
+               json: { errors: 'You must select at least one permission' }
         return
       end
 
