@@ -236,6 +236,7 @@ module Spree
     def changes_allowed?
       !!(complete? &&
          !shipped? &&
+         !using_guest_checkout? &&
          distributor&.allow_order_changes? &&
          order_cycle&.open?)
     end
