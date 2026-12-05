@@ -8,4 +8,51 @@ RSpec.describe WebhookEndpoint do
         .in_array(%w(order_cycle_opened payment_status_changed order_balance_due))
     }
   end
+
+  describe "secret" do
+    subject(:endpoint) {
+      create(:user).webhook_endpoints.create!(url: "https://url",
+                                              webhook_type: "order_cycle_opened")
+    }
+
+    it "generates a secret when the endpoint is created" do
+      expect(endpoint.secret).to match(%r{\Awhsec_[A-Za-z0-9+/]{43}=\z})
+    end
+
+    it "uses a 32 byte random key, encoded as base64" do
+      key = Base64.strict_decode64(endpoint.secret.delete_prefix("whsec_"))
+
+      expect(key.bytesize).to eq 32
+    end
+
+    it "is encrypted at rest" do
+      expect(endpoint.ciphertext_for(:secret)).not_to include endpoint.secret
+    end
+
+    it "generates a different secret for each endpoint" do
+      other_endpoint = create(:user).webhook_endpoints.create!(
+        url: "https://url", webhook_type: "order_cycle_opened"
+      )
+
+      expect(endpoint.secret).not_to eq other_endpoint.secret
+    end
+
+    it "replaces the supplied secret so creators can't choose it" do
+      endpoint = create(:user).webhook_endpoints.create!(
+        url: "https://url", webhook_type: "order_cycle_opened",
+        secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      )
+
+      expect(endpoint.secret).not_to eq "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+    end
+
+    it "regenerates into a new secret" do
+      old_secret = endpoint.secret
+
+      endpoint.regenerate_secret
+      endpoint.save!
+
+      expect(endpoint.reload.secret).not_to eq old_secret
+    end
+  end
 end
