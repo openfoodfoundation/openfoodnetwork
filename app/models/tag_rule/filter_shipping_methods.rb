@@ -11,7 +11,7 @@ class TagRule::FilterShippingMethods < TagRule
   def tags_match?(shipping_method)
     shipping_method_tags = shipping_method&.tag_list || []
     preferred_tags = preferred_shipping_method_tags.split(",")
-    shipping_method_tags.intersect?(preferred_tags)
+    shipping_method_tags.map(&:downcase).intersect?(preferred_tags.map(&:downcase))
   end
 
   def tags
