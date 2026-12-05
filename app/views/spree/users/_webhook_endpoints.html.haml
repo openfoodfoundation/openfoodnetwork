@@ -2,12 +2,14 @@
   %hr
   %h3= t('.title')
   %p= t('.description')
+  %p= t('.signature_description_html')
 
   %table{width: "100%"}
     %thead
       %tr
         %th= t('.event_type.header')
         %th= t('.url.header')
+        %th= t('.secret.header')
         %th.actions
     %tbody
       = render WebhookEndpointFormComponent.new(webhooks: @user.webhook_endpoints.order_cycle_opened, webhook_type: "order_cycle_opened")

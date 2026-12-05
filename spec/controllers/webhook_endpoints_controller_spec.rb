@@ -22,6 +22,23 @@ RSpec.describe WebhookEndpointsController do
       expect(webhook.webhook_type).to eq "order_cycle_opened"
     end
 
+    it "generates a secret to sign deliveries with" do
+      spree_post :create, { url: "https://url", webhook_type: "order_cycle_opened" }
+
+      expect(user.webhook_endpoints.first.secret).to match(/\Awhsec_/)
+    end
+
+    it "doesn't accept a secret from the parameters" do
+      spree_post :create, {
+        url: "https://url",
+        webhook_type: "order_cycle_opened",
+        secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+      }
+
+      expect(user.webhook_endpoints.first.secret).
+        not_to eq "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+    end
+
     it "shows error if parameters not specified" do
       expect {
         spree_post :create, { url: "" }
@@ -69,6 +86,35 @@ RSpec.describe WebhookEndpointsController do
     end
   end
 
+  describe "#regenerate_secret" do
+    let(:webhook_endpoint) {
+      user.webhook_endpoints.create(url: "https://url", webhook_type: "order_cycle_opened")
+    }
+    let(:old_secret) { webhook_endpoint.secret }
+
+    subject { spree_post :regenerate_secret, id: webhook_endpoint.id }
+
+    it "replaces the secret" do
+      expect { subject }.to change { webhook_endpoint.reload.secret }.from(old_secret)
+      expect(flash[:success]).to be_present
+    end
+
+    it "redirects back to developer settings tab" do
+      subject
+
+      expect(response).to redirect_to "/account#/developer_settings"
+    end
+
+    it "only changes the current user's endpoints" do
+      other_endpoint = create(:user).webhook_endpoints.create!(
+        url: "https://other.url", webhook_type: "order_cycle_opened"
+      )
+
+      expect { spree_post :regenerate_secret, id: other_endpoint.id }
+        .to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe "#test" do
     let(:webhook_endpoint) {
       user.webhook_endpoints.create(url: "https://url", webhook_type: "payment_status_changed" )
@@ -78,7 +124,8 @@ RSpec.describe WebhookEndpointsController do
 
     it "enqueus a webhook job" do
       expect { subject }.to enqueue_job(WebhookDeliveryJob).exactly(1).times
-        .with("https://url", "payment.completed", any_args)
+        .with("https://url", "payment.completed", anything,
+              hash_including(endpoint_ids: [webhook_endpoint.id]))
     end
 
     it "shows a success mesage" do
@@ -94,7 +141,8 @@ RSpec.describe WebhookEndpointsController do
 
       it "enqueues a webhook job with the order balance due test data" do
         expect { subject }.to enqueue_job(WebhookDeliveryJob).exactly(1).times
-          .with("https://url", "order.balance_due", any_args)
+          .with("https://url", "order.balance_due", anything,
+                hash_including(endpoint_ids: [webhook_endpoint.id]))
       end
 
       it "describes the payload an integration will receive" do

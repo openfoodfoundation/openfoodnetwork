@@ -33,6 +33,8 @@ scope module: 'spree' do
   resource :account, :controller => 'users', :only => [:show, :edit, :create, :update] do
     resources :webhook_endpoints, only: [:create, :destroy], controller: '/webhook_endpoints'
     post '/webhook_endpoints/:id/test', to: "/webhook_endpoints#test", as: "webhook_endpoint_test"
+    post '/webhook_endpoints/:id/regenerate_secret',
+         to: "/webhook_endpoints#regenerate_secret", as: "webhook_endpoint_regenerate_secret"
   end
 
   match '/admin/orders/bulk_management' => 'admin/orders#bulk_management', :as => "admin_bulk_order_management", via: :get
