@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class WebhookEndpointsController < BaseController
-  before_action :load_resource, only: [:destroy, :test]
+  before_action :load_resource, only: [:destroy, :regenerate_secret, :test]
 
   def create
     webhook_endpoint = spree_current_user.webhook_endpoints.new(webhook_endpoint_params)
@@ -17,6 +17,18 @@ class WebhookEndpointsController < BaseController
 
   def destroy
     if @webhook_endpoint.destroy
+      flash[:success] = t('.success')
+    else
+      flash[:error] = t('.error')
+    end
+
+    redirect_to redirect_path
+  end
+
+  def regenerate_secret
+    @webhook_endpoint.regenerate_secret
+
+    if @webhook_endpoint.save
       flash[:success] = t('.success')
     else
       flash[:error] = t('.error')

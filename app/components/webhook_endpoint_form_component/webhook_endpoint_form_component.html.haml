@@ -6,6 +6,7 @@
       = form_with(url: helpers.account_webhook_endpoints_path, id: "#{webhook_type}_webhook_endpoint") do |f|
         = f.url_field :'webhook_endpoint[url]', id: "#{webhook_type}_webhook_endpoint_url", placeholder: t('components.webhook_endpoint_form.url.create_placeholder'), required: true, size: 64
         = f.hidden_field :'webhook_endpoint[webhook_type]', id: "#{webhook_type}_webhook_endpoint_webhook_type", value: webhook_type
+    %td
     %td.actions
       = button_tag t(:create), class: 'button primary tiny no-margin', form: "#{webhook_type}_webhook_endpoint"
 
@@ -14,6 +15,13 @@
   %tr
     %td= t("components.webhook_endpoint_form.event_types.#{webhook_type}")
     %td= webhook_endpoint.url
+    %td
+      - if webhook_endpoint.secret.present?
+        = text_field_tag secret_field_name(webhook_endpoint), webhook_endpoint.secret, disabled: true, class: "title"
+      = button_to helpers.webhook_endpoint_regenerate_secret_account_path(webhook_endpoint),
+                  class: "tiny no-margin",
+                  data: secret_action_data(webhook_endpoint) do
+        = secret_action_label(webhook_endpoint)
     %td.actions.endpoints-actions
       - if webhook_endpoint.persisted?
         = button_to helpers.account_webhook_endpoint_path(webhook_endpoint), method: :delete,
