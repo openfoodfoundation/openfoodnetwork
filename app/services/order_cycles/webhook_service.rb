@@ -18,8 +18,9 @@ module OrderCycles
         owner.webhook_endpoints.order_cycle_opened
       }
 
-      webhook_endpoints.each do |endpoint|
-        WebhookDeliveryJob.perform_later(endpoint.url, event, webhook_payload, at:)
+      webhook_endpoints.group_by(&:url).each do |url, endpoints|
+        WebhookDeliveryJob.perform_later(url, event, webhook_payload,
+                                         at:, endpoint_ids: endpoints.map(&:id))
       end
     end
   end

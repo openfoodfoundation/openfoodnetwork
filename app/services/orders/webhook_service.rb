@@ -18,9 +18,11 @@ module Orders
       payload = WebhookPayload.new(order:, payment:, enterprise: order.distributor).to_hash
 
       coordinator = order.order_cycle.coordinator
-      urls = WebhookUrlsService.for_coordinator(coordinator, webhook_type: "order_balance_due")
-      urls.each do |url|
-        WebhookDeliveryJob.perform_later(url, "order.balance_due", payload)
+      endpoints_by_url = WebhookUrlsService.for_coordinator(
+        coordinator, webhook_type: "order_balance_due"
+      )
+      endpoints_by_url.each do |url, endpoint_ids|
+        WebhookDeliveryJob.perform_later(url, "order.balance_due", payload, endpoint_ids:)
       end
     end
   end

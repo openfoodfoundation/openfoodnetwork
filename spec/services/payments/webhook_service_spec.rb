@@ -11,16 +11,17 @@ RSpec.describe Payments::WebhookService do
 
   describe "creating payloads" do
     context "with order cycle coordinator owner webhook endpoints configured" do
-      before do
+      let!(:endpoint) {
         order.order_cycle.coordinator.owner.webhook_endpoints.payment_status.create!(
           url: "http://coordinator.payment.url"
         )
-      end
+      }
 
       it "calls endpoint for the owner if the order cycle coordinator" do
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
-          .with("http://coordinator.payment.url", "payment.completed", any_args)
+          .with("http://coordinator.payment.url", "payment.completed", anything,
+                hash_including(endpoint_ids: [endpoint.id]))
       end
 
       it "creates webhook payload with payment details" do
@@ -65,7 +66,8 @@ RSpec.describe Payments::WebhookService do
 
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
-          .with("http://coordinator.payment.url", "payment.completed", hash_including(data), at:)
+          .with("http://coordinator.payment.url", "payment.completed", hash_including(data),
+                hash_including(at:))
       end
 
       context "with coordinator manager with webhook endpoint configured" do
@@ -101,6 +103,18 @@ RSpec.describe Payments::WebhookService do
               .with("http://coordinator.payment.url", "payment.completed", any_args)
               .and enqueue_job(WebhookDeliveryJob)
               .with("http://user2.payment.url", "payment.completed", any_args)
+          end
+
+          it "passes the ids of every endpoint configured for a url" do
+            shared_endpoint = user1.webhook_endpoints.payment_status.create!(
+              url: "http://coordinator.payment.url"
+            )
+            user2.webhook_endpoints.payment_status.create!(url: "http://user2.payment.url")
+
+            expect{ subject }
+              .to enqueue_job(WebhookDeliveryJob)
+              .with("http://coordinator.payment.url", "payment.completed", anything,
+                    hash_including(endpoint_ids: [endpoint.id, shared_endpoint.id]))
           end
         end
       end

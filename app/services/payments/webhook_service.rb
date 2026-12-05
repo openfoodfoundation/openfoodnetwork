@@ -10,10 +10,11 @@ module Payments
       payload = WebhookPayload.new(payment:, order:, enterprise: order.distributor).to_hash
 
       coordinator = payment.order.order_cycle.coordinator
-      urls = WebhookUrlsService.for_coordinator(coordinator,
-                                                webhook_type: "payment_status_changed")
-      urls.each do |url|
-        WebhookDeliveryJob.perform_later(url, event, payload, at:)
+      endpoints_by_url = WebhookUrlsService.for_coordinator(
+        coordinator, webhook_type: "payment_status_changed"
+      )
+      endpoints_by_url.each do |url, endpoint_ids|
+        WebhookDeliveryJob.perform_later(url, event, payload, at:, endpoint_ids:)
       end
     end
   end

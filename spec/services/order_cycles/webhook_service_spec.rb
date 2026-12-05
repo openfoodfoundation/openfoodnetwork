@@ -52,7 +52,8 @@ RSpec.describe OrderCycles::WebhookService do
 
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
-          .with("http://coordinator_owner_url", "order_cycle.opened", hash_including(data), at:)
+          .with("http://coordinator_owner_url", "order_cycle.opened", hash_including(data),
+                hash_including(at:))
       end
     end
 
@@ -89,10 +90,34 @@ RSpec.describe OrderCycles::WebhookService do
           expect{ subject }
             .to enqueue_job(WebhookDeliveryJob).with("http://distributor1_owner_url",
                                                      "order_cycle.opened", hash_including(data),
-                                                     at:)
+                                                     hash_including(at:))
             .and enqueue_job(WebhookDeliveryJob).with("http://distributor2_owner_url",
                                                       "order_cycle.opened", hash_including(data),
-                                                      at:)
+                                                      hash_including(at:))
+        end
+      end
+
+      context "distributor owner has the same url as the coordinator owner" do
+        let(:distributor_owner) { create(:user) }
+        let(:order_cycle) {
+          create(
+            :simple_order_cycle,
+            coordinator:,
+            distributors: [create(:distributor_enterprise, owner: distributor_owner)],
+          )
+        }
+        let!(:owner_endpoint) {
+          coordinator.owner.webhook_endpoints.order_cycle_opened.create!(url: "http://shared_url")
+        }
+        let!(:distributor_endpoint) {
+          distributor_owner.webhook_endpoints.order_cycle_opened.create!(url: "http://shared_url")
+        }
+
+        it "creates one delivery carrying the id of each endpoint" do
+          expect{ subject }
+            .to enqueue_job(WebhookDeliveryJob).exactly(1).times
+            .with("http://shared_url", "order_cycle.opened", anything,
+                  hash_including(at:, endpoint_ids: [owner_endpoint.id, distributor_endpoint.id]))
         end
       end
 
