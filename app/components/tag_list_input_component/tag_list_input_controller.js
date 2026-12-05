@@ -17,7 +17,8 @@ export default class extends Autocomplete {
   }
 
   addTag(event) {
-    const newTagName = this.inputTarget.value.trim().replaceAll(" ", "-");
+    // lowercases each newly added tag before displaying it, storing its form value, and checking for duplicates
+    const newTagName = this.inputTarget.value.trim().replaceAll(" ", "-").toLowerCase();
     if (newTagName.length == 0) {
       return;
     }

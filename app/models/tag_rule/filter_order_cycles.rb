@@ -7,7 +7,8 @@ class TagRule::FilterOrderCycles < TagRule
   def tags_match?(order_cycle)
     exchange_tags = exchange_for(order_cycle)&.tag_list || []
     preferred_tags = preferred_exchange_tags.split(",")
-    exchange_tags.intersect?(preferred_tags)
+
+    exchange_tags.map(&:downcase).intersect?(preferred_tags.map(&:downcase))
   end
 
   def reject_matched?
