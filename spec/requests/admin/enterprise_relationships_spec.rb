@@ -10,8 +10,8 @@ RSpec.describe "/admin/enterprise_relationships" do
     sign_in enterprise_user
   end
 
-  describe "POST /admin/enterprises/" do
-    it "creates a new relationshsip" do
+  describe "POST /admin/enterprise_relationships" do
+    it "creates a new relationship" do
       params = {
         enterprise_relationship: {
           parent_id: enterprise.id,
@@ -19,7 +19,10 @@ RSpec.describe "/admin/enterprise_relationships" do
           permissions_list: ["manage_products"]
         }
       }
-      post(admin_enterprise_relationships_path(enterprise), params: )
+
+      expect do
+        post(admin_enterprise_relationships_path, params:)
+      end.to change { EnterpriseRelationship.count }.by(1)
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.parsed_body)
@@ -29,6 +32,72 @@ RSpec.describe "/admin/enterprise_relationships" do
 
       relation = EnterpriseRelationship.where(parent: enterprise, child: child_enterprise).first
       expect(relation.permissions_list).to include("manage_products")
+    end
+
+    context "with an existing relationship" do
+      let!(:relationship) do
+        create(:enterprise_relationship, parent: enterprise, child: child_enterprise,
+                                         permissions_list: ["manage_products", "edit_profile"])
+      end
+
+      it "updates the permissions instead of creating a duplicate" do
+        params = {
+          enterprise_relationship: {
+            parent_id: enterprise.id,
+            child_id: child_enterprise.id,
+            permissions_list: ["add_to_order_cycle", "manage_products"]
+          }
+        }
+
+        expect do
+          post(admin_enterprise_relationships_path, params:)
+        end.not_to change { EnterpriseRelationship.count }
+
+        expect(response).to have_http_status(:ok)
+        json = JSON.parse(response.parsed_body)
+        expect(json["id"]).to eq(relationship.id)
+        expect(json["permissions"].pluck("name"))
+          .to match_array(["add_to_order_cycle", "manage_products"])
+        expect(relationship.reload.permissions_list)
+          .to match_array(["add_to_order_cycle", "manage_products"])
+      end
+
+      it "keeps the existing permissions when the update is invalid" do
+        params = {
+          enterprise_relationship: {
+            parent_id: enterprise.id,
+            child_id: child_enterprise.id,
+            permissions_list: ["create_variant_overrides", "create_linked_variants"]
+          }
+        }
+
+        post(admin_enterprise_relationships_path, params:)
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["errors"])
+          .to eq("Cannot grant both inventory and linked variants permissions.")
+        expect(relationship.reload.permissions_list)
+          .to match_array(["manage_products", "edit_profile"])
+      end
+    end
+
+    context "without any permissions" do
+      it "returns a bad request with an error message" do
+        params = {
+          enterprise_relationship: {
+            parent_id: enterprise.id,
+            child_id: child_enterprise.id,
+            permissions_list: []
+          }
+        }
+
+        expect do
+          post(admin_enterprise_relationships_path, params:, as: :json)
+        end.not_to change { EnterpriseRelationship.count }
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body["errors"]).to eq("You must select at least one permission.")
+      end
     end
 
     context "with a parent enterprise the user doesn't manage" do
@@ -41,7 +110,7 @@ RSpec.describe "/admin/enterprise_relationships" do
             permissions_list: ["manage_products"]
           }
         }
-        post(admin_enterprise_relationships_path(enterprise), params: )
+        post(admin_enterprise_relationships_path, params:)
 
         expect(response).to redirect_to unauthorized_path
       end
@@ -64,7 +133,7 @@ RSpec.describe "/admin/enterprise_relationships" do
             permissions_list: ["manage_products"]
           }
         }
-        post(admin_enterprise_relationships_path(enterprise), params: )
+        post(admin_enterprise_relationships_path, params:)
 
         expect(response).to have_http_status(:ok)
 
@@ -75,7 +144,7 @@ RSpec.describe "/admin/enterprise_relationships" do
     end
 
     context "when an error occurs when saving the relationship" do
-      it "returs a bad request with an error message" do
+      it "returns a bad request with an error message" do
         params = {
           enterprise_relationship: {
             parent_id: enterprise.id,
@@ -84,7 +153,7 @@ RSpec.describe "/admin/enterprise_relationships" do
           }
         }
 
-        post(admin_enterprise_relationships_path(enterprise), params: )
+        post(admin_enterprise_relationships_path, params:)
 
         json = response.parsed_body
         expect(response).to have_http_status(:bad_request)

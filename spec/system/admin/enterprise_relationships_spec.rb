@@ -66,21 +66,45 @@ create(:enterprise)
                                                          'create_linked_variants']
     end
 
-    it "attempting to create a relationship with invalid data" do
+    it "attempting to create a relationship without permissions" do
       e1 = create(:enterprise, name: 'One')
       e2 = create(:enterprise, name: 'Two')
-      create(:enterprise_relationship, parent: e1, child: e2)
 
       expect do
-        # When I attempt to create a duplicate relationship
         visit admin_enterprise_relationships_path
         select2_select 'One', from: 'enterprise_relationship_parent_id'
         select2_select 'Two', from: 'enterprise_relationship_child_id'
         click_button 'Create'
 
         # Then I should see an error message
-        expect(page).to have_content "That relationship is already established."
+        expect(page).to have_content "You must select at least one permission."
       end.to change { EnterpriseRelationship.count }.by(0)
+    end
+
+    it "updating the permissions of an existing relationship" do
+      e1 = create(:enterprise, name: 'One')
+      e2 = create(:enterprise, name: 'Two')
+      create(:enterprise_relationship, parent: e1, child: e2,
+                                       permissions_list: [:add_to_order_cycle])
+
+      visit admin_enterprise_relationships_path
+      expect(page).to have_relationship e1, e2, 'to add to order cycle'
+
+      # When I select the same pair again and add a permission
+      select2_select 'One', from: 'enterprise_relationship_parent_id'
+      select2_select 'Two', from: 'enterprise_relationship_child_id'
+      check 'to add to order cycle'
+      check 'to manage products'
+      click_button 'Create'
+
+      # Then the existing row is updated instead of a duplicate being added
+      expect(page).to have_selector 'tr', count: 2
+      expect_relationship_with_permissions e1, e2,
+                                           ['to add to order cycle', 'to manage products']
+      expect(EnterpriseRelationship.where(parent: e1, child: e2).count).to eq(1)
+      er = EnterpriseRelationship.where(parent: e1, child: e2).first
+      expect(er.permissions.map(&:name)).to match_array ['add_to_order_cycle',
+                                                         'manage_products']
     end
 
     it "attempting to create a relationship with conflicting permissions" do
