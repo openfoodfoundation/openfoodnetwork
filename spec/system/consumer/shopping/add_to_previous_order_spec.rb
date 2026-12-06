@@ -37,6 +37,9 @@ RSpec.describe "Adding products to a previous order" do
     expect(page).to have_content "The products were added to your order #R111111111."
     expect(page).to have_content "Order #R111111111 Confirmed"
     expect(page).to have_content "Organic carrots"
+
+    expect(order.reload.find_line_item_by_variant(variant).quantity).to eq 2
+    expect(cart.reload.line_items).to be_empty
   end
 
   it "creates a new order instead when the customer chooses so" do
@@ -49,8 +52,9 @@ RSpec.describe "Adding products to a previous order" do
   end
 
   it "lets the customer choose which order to add to when they have several" do
-    create(:completed_order_with_totals, number: "R222222222", user:, distributor:,
-                                         order_cycle:, completed_at: 1.day.ago)
+    recent_order = create(:completed_order_with_totals, number: "R222222222", user:,
+                                                        distributor:, order_cycle:,
+                                                        completed_at: 1.day.ago)
 
     within("#cart-container") { click_link "Checkout" }
 
@@ -59,6 +63,9 @@ RSpec.describe "Adding products to a previous order" do
     click_button "Yes, add to previous order"
 
     expect(page).to have_content "The products were added to your order #R111111111."
+
+    expect(order.reload.find_line_item_by_variant(variant).quantity).to eq 2
+    expect(recent_order.reload.find_line_item_by_variant(variant)).to be_nil
   end
 
   it "comes back to the shop from the order page and selects that order at checkout" do
