@@ -125,9 +125,8 @@ RSpec.describe Orders::AddCartToOrderService do
         sold_out_variant.update!(on_hand: 1)
       end
 
-      it "doesn't keep the first item, even inside the caller's transaction" do
-        # The cart controller calls the service inside a transaction, while it locks the cart.
-        Spree::Order.transaction do
+      it "doesn't keep the first item, even inside the cart controller's lock" do
+        OrderLocker.lock_order_and_variants(cart) do
           expect(service.call).to be_failure
         end
 
