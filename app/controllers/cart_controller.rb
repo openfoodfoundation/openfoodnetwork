@@ -55,11 +55,11 @@ class CartController < BaseController
     OrderLocker.lock_order_and_variants(cart) do
       next if reduce_cart_to_stock?(cart)
 
-      service = Orders::AddCartToOrderService.new(cart:, order:)
-      if service.call
+      result = Orders::AddCartToOrderService.new(cart:, order:).call
+      if result.success?
         flash[:success] = t(".added", number: order.number)
         redirect_to order_path(order)
-      elsif service.error == :insufficient_stock
+      elsif result.error == :insufficient_stock
         # An item sold out after the stock check: the cart page lists what's no longer available.
         redirect_to cart_path
       else

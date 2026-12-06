@@ -20,7 +20,7 @@ RSpec.describe Orders::AddCartToOrderService do
     it "adds the cart's items to the order, keeping its number" do
       number = order.number
 
-      expect(service.call).to be true
+      expect(service.call).to be_success
 
       expect(order.reload.number).to eq number
       expect(order.find_line_item_by_variant(variant).quantity).to eq 2
@@ -98,9 +98,10 @@ RSpec.describe Orders::AddCartToOrderService do
       before { variant.update!(on_hand: 1) }
 
       it "adds nothing and keeps the cart" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :insufficient_stock
+        expect(result).to be_failure
+        expect(result.error).to eq :insufficient_stock
         expect(order.reload.find_line_item_by_variant(variant)).to be_nil
         expect(cart.reload.line_items.count).to eq 1
         expect(variant.reload.on_hand).to eq 1
@@ -118,7 +119,7 @@ RSpec.describe Orders::AddCartToOrderService do
       it "doesn't keep the first item, even inside the caller's transaction" do
         # The cart controller calls the service inside a transaction, while it locks the cart.
         Spree::Order.transaction do
-          expect(service.call).to be false
+          expect(service.call).to be_failure
         end
 
         expect(order.reload.find_line_item_by_variant(variant)).to be_nil
@@ -133,9 +134,10 @@ RSpec.describe Orders::AddCartToOrderService do
       }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :order_not_addable
+        expect(result).to be_failure
+        expect(result.error).to eq :order_not_addable
         expect(order.reload.line_items.count).to eq 1
         expect(cart.reload.line_items.count).to eq 1
       end
@@ -147,9 +149,10 @@ RSpec.describe Orders::AddCartToOrderService do
       }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :order_not_addable
+        expect(result).to be_failure
+        expect(result.error).to eq :order_not_addable
         expect(order.reload.line_items.count).to eq 1
       end
     end
@@ -162,9 +165,10 @@ RSpec.describe Orders::AddCartToOrderService do
       }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :order_not_addable
+        expect(result).to be_failure
+        expect(result.error).to eq :order_not_addable
       end
     end
 
@@ -172,9 +176,10 @@ RSpec.describe Orders::AddCartToOrderService do
       before { create(:proxy_order, order:) }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :order_not_addable
+        expect(result).to be_failure
+        expect(result.error).to eq :order_not_addable
       end
     end
 
@@ -182,9 +187,10 @@ RSpec.describe Orders::AddCartToOrderService do
       before { cart.line_items.destroy_all }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :empty_cart
+        expect(result).to be_failure
+        expect(result.error).to eq :empty_cart
       end
     end
 
@@ -194,9 +200,10 @@ RSpec.describe Orders::AddCartToOrderService do
       }
 
       it "adds nothing" do
-        expect(service.call).to be false
+        result = service.call
 
-        expect(service.error).to eq :order_not_addable
+        expect(result).to be_failure
+        expect(result.error).to eq :order_not_addable
       end
     end
   end

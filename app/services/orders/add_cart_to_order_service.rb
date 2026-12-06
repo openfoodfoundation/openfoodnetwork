@@ -9,34 +9,47 @@
 # kept as it was.
 module Orders
   class AddCartToOrderService
-    attr_reader :error
+    class Response
+      attr_reader :error
+
+      def initialize(error: nil)
+        @error = error
+      end
+
+      def success?
+        error.nil?
+      end
+
+      def failure?
+        !success?
+      end
+    end
 
     def initialize(cart:, order:)
       @cart = cart
       @order = order
-      @error = nil
     end
 
     def call
-      @error = reason_not_addable
-      return false if @error
+      error = reason_not_addable
+      return Response.new(error:) if error
 
       # requires_new: the controller calls this inside its own transaction (while locking the cart).
       # Without a savepoint of our own, the Rollback below would be ignored and the items added
       # before the failing one would stay in the order.
       @order.with_lock(requires_new: true) do
         unless add_cart_items
-          @error = :insufficient_stock
+          error = :insufficient_stock
           raise ActiveRecord::Rollback
         end
 
         OrderManagement::Order::Updater.new(@order).update_after_items_change
         @cart.empty!
       end
-      return false if @error
+      return Response.new(error:) if error
 
       AmendBackorderJob.perform_later(@order)
-      true
+      Response.new
     end
 
     private
