@@ -85,7 +85,16 @@ RSpec.describe WebhookEndpointsController do
 
     it "replaces the secret" do
       expect { subject }.to change { webhook_endpoint.reload.secret }.from(old_secret)
-      expect(flash[:success]).to be_present
+      expect(flash[:success]).to eq "Webhook secret replaced. " \
+                                    "Receivers need the new secret to verify deliveries."
+    end
+
+    it "generates a secret for an endpoint created before signing" do
+      webhook_endpoint.update_column(:secret, nil)
+
+      expect { subject }.to change { webhook_endpoint.reload.secret }.from(nil)
+      expect(flash[:success]).to eq "Webhook secret generated. " \
+                                    "Receivers need it to verify deliveries."
     end
 
     it "redirects back to developer settings tab" do

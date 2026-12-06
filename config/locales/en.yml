@@ -4260,7 +4260,8 @@ en:
       success: Webhook endpoint successfully deleted
       error: Webhook endpoint failed to delete
     regenerate_secret:
-      success: Webhook secret generated. Receivers need it to verify deliveries.
+      generated: Webhook secret generated. Receivers need it to verify deliveries.
+      replaced: Webhook secret replaced. Receivers need the new secret to verify deliveries.
       error: Webhook secret failed to generate
     test:
       success: Some test data will be sent to the webhook url

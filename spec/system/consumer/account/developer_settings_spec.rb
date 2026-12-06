@@ -115,6 +115,7 @@ RSpec.describe "Developer Settings" do
         accept_confirm { click_button "Regenerate secret" }
       end
 
+      expect(page.document).to have_content "Webhook secret replaced"
       expect(webhook_endpoint.reload.secret).not_to eq old_secret
       within(:table_row, ["Order Cycle Opened"]) do
         expect(page).to have_input "webhook_endpoint_secret_#{webhook_endpoint.id}",
