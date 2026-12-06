@@ -500,6 +500,30 @@ RSpec.describe OrderManagement::Order::Updater do
     end
   end
 
+  describe "#update_after_items_change" do
+    it "recalculates enterprise fees and the voucher of a cart" do
+      expect(order).to receive(:recreate_all_fees!)
+      expect(updater).to receive(:update_voucher)
+      expect(order).not_to receive(:update_payment_fees!)
+      expect(order).not_to receive(:create_tax_charge!)
+
+      updater.update_after_items_change
+    end
+
+    context "when the order is placed" do
+      let(:order) { create(:completed_order_with_totals) }
+
+      it "also recalculates payment fees and tax" do
+        expect(order).to receive(:recreate_all_fees!)
+        expect(updater).to receive(:update_voucher)
+        expect(order).to receive(:update_payment_fees!)
+        expect(order).to receive(:create_tax_charge!)
+
+        updater.update_after_items_change
+      end
+    end
+  end
+
   def update_order_quantity(order)
     order.line_items.first.update_attribute(:quantity, 2)
   end

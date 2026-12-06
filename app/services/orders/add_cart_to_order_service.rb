@@ -30,7 +30,7 @@ module Orders
           raise ActiveRecord::Rollback
         end
 
-        update_fees_and_totals
+        OrderManagement::Order::Updater.new(@order).update_after_items_change
         @cart.empty!
       end
       return false if @error
@@ -67,14 +67,6 @@ module Orders
         line_item = @order.contents.add(variant, cart_item.quantity, @order.shipment)
         line_item.errors.empty?
       end
-    end
-
-    # The same updates as when a customer changes their placed order (Spree::OrdersController#update).
-    def update_fees_and_totals
-      @order.recreate_all_fees!
-      OrderManagement::Order::Updater.new(@order).update_voucher
-      @order.update_payment_fees!
-      @order.create_tax_charge!
     end
 
     def variant_scoper
