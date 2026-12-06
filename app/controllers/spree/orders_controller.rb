@@ -31,8 +31,7 @@ module Spree
     end
 
     def show
-      @paid_with_credit = @order.payments.customer_credit.sum(:amount)
-      @payment_total = @order.payment_total - @paid_with_credit.to_f
+      set_payment_totals
     end
 
     def empty
@@ -95,6 +94,7 @@ module Spree
         # Show order with original values, not newly entered ones
         @insufficient_stock_lines = @order.insufficient_stock_lines
         @order.line_items.reload
+        set_payment_totals if @order.complete?
         respond_with(@order)
       end
     end
@@ -120,6 +120,12 @@ module Spree
 
     def set_current_order
       @order = current_order(true)
+    end
+
+    # Shown by the order's payment rows, on the order page and on its edit form.
+    def set_payment_totals
+      @paid_with_credit = @order.payments.customer_credit.sum(:amount)
+      @payment_total = @order.payment_total - @paid_with_credit.to_f
     end
 
     # Items the stock check reduced or removed when adding the cart to a placed order (see

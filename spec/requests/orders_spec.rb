@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe "Orders" do
+  include ShopWorkflow
+
   let(:user) { create(:user) }
   let(:order_cycle) { create(:simple_order_cycle, distributors: [distributor]) }
   let(:order) {
@@ -39,6 +41,20 @@ RSpec.describe "Orders" do
         expect(response).to redirect_to order_path(order)
         expect(flash[:error]).to eq "Sorry, the shop doesn't allow this change to your order."
         expect(order.reload.line_items.count).to eq 2
+      end
+
+      it "still shows what was paid when the change can't be saved" do
+        create(:payment, :completed, order:, amount: order.total)
+        order.update_order!
+        first_item.variant.update!(on_demand: false, on_hand: 0)
+        # The customer is browsing the shop, as when they change their order from the order page.
+        pick_order(create(:order, user:, distributor:, order_cycle:))
+
+        update_quantities(first_item => first_item.quantity + 1)
+
+        amount_paid_row = Capybara.string(response.body).find("tr", text: "Amount Paid")
+        expect(amount_paid_row).to have_content order.display_total.to_s
+        expect(response.body).not_to include "Balance Due"
       end
     end
 
