@@ -137,6 +137,21 @@ RSpec.describe Orders::AddCartToOrderService do
       end
     end
 
+    context "when the shop no longer sells an item of the cart in the order cycle" do
+      before do
+        order_cycle.exchanges.outgoing.find_by(receiver: distributor).variants.delete(variant)
+      end
+
+      it "adds nothing and keeps the cart" do
+        result = service.call
+
+        expect(result).to be_failure
+        expect(result.error).to eq :unavailable_items
+        expect(order.reload.find_line_item_by_variant(variant)).to be_nil
+        expect(cart.reload.line_items.count).to eq 1
+      end
+    end
+
     context "when the shop doesn't allow items to be added" do
       let(:distributor) {
         create(:distributor_enterprise, allow_order_removals: true, allow_order_cancellation: true)

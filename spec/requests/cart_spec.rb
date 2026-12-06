@@ -276,6 +276,20 @@ RSpec.describe "Cart" do
       expect(response.body).to include "is now out of stock."
     end
 
+    it "keeps the cart when the shop no longer sells an item in the order cycle" do
+      order_cycle.exchanges.outgoing.find_by(receiver: distributor).variants.delete(variant)
+
+      add_to_order(order)
+
+      expect(response).to redirect_to cart_path
+      expect(cart.reload.line_items.count).to eq 1
+      expect(order.reload.find_line_item_by_variant(variant)).to be_nil
+
+      follow_redirect!
+      expect(response.body).to include "An item in your cart has become unavailable. " \
+                                       "Please update the selected quantities."
+    end
+
     it "doesn't add to someone else's order" do
       other_order = create(:completed_order_with_totals, distributor:, order_cycle:)
 

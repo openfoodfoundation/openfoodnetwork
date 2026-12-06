@@ -59,8 +59,8 @@ class CartController < BaseController
       if result.success?
         flash[:success] = t(".added", number: order.number)
         redirect_to order_path(order)
-      elsif result.error == :insufficient_stock
-        # An item sold out after the stock check: the cart page lists what's no longer available.
+      elsif result.error.in?([:insufficient_stock, :unavailable_items])
+        # The cart page lists the items that sold out or are no longer available.
         redirect_to cart_path
       else
         refuse_adding_to_order

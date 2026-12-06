@@ -58,8 +58,9 @@ module Orders
 
     def reason_not_addable
       return :empty_cart if @cart.line_items.empty?
+      return :order_not_addable unless order_addable?
 
-      :order_not_addable unless order_addable?
+      :unavailable_items unless cart_items_available?
     end
 
     # The order must be the customer's own, from the same shop and order cycle as the cart.
@@ -69,6 +70,12 @@ module Orders
         @order.distributor == @cart.distributor &&
         @order.order_cycle == @cart.order_cycle &&
         @order.addable?
+    end
+
+    # Like checkout, refuses items the shop no longer sells in the order cycle.
+    def cart_items_available?
+      OrderCycles::DistributedVariantsService.new(@cart.order_cycle, @cart.distributor)
+        .distributes_order_variants?(@cart)
     end
 
     # Adding an item takes its stock. The caller checks stock first, so this only
