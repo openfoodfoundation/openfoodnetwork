@@ -48,7 +48,9 @@ module Orders
       end
       return Response.new(error:) if error
 
-      AmendBackorderJob.perform_later(@order)
+      # The cart controller calls this inside its own transaction: enqueue once it's committed,
+      # so the job sees the added items.
+      ActiveRecord.after_all_transactions_commit { AmendBackorderJob.perform_later(@order) }
       Response.new
     end
 

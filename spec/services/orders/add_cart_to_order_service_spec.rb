@@ -94,6 +94,15 @@ RSpec.describe Orders::AddCartToOrderService do
       end
     end
 
+    it "updates the backorder only once the caller's transaction is committed" do
+      OrderLocker.lock_order_and_variants(cart) do
+        service.call
+        expect(AmendBackorderJob).not_to have_been_enqueued
+      end
+
+      expect(AmendBackorderJob).to have_been_enqueued.with(order)
+    end
+
     context "when an item sold out after it was put in the cart" do
       before { variant.update!(on_hand: 1) }
 
