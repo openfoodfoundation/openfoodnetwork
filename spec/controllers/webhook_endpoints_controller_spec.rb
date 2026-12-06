@@ -105,6 +105,16 @@ RSpec.describe WebhookEndpointsController do
       expect(response).to redirect_to "/account#/developer_settings"
     end
 
+    it "shows an error when the endpoint can't be saved" do
+      # An endpoint whose type is no longer supported is invalid.
+      webhook_endpoint.update_column(:webhook_type, "unsupported_type")
+
+      expect { subject }.not_to change { webhook_endpoint.reload.secret }
+      expect(flash[:success]).to be_blank
+      expect(flash[:error]).to eq "Webhook secret failed to generate"
+      expect(response).to redirect_to "/account#/developer_settings"
+    end
+
     it "only changes the current user's endpoints" do
       other_endpoint = create(:user).webhook_endpoints.create!(
         url: "https://other.url", webhook_type: "order_cycle_opened"
