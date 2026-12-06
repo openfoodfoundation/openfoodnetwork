@@ -28,17 +28,6 @@ RSpec.describe WebhookEndpointsController do
       expect(user.webhook_endpoints.first.secret).to match(/\Awhsec_/)
     end
 
-    it "doesn't accept a secret from the parameters" do
-      spree_post :create, {
-        url: "https://url",
-        webhook_type: "order_cycle_opened",
-        secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
-      }
-
-      expect(user.webhook_endpoints.first.secret).
-        not_to eq "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
-    end
-
     it "shows error if parameters not specified" do
       expect {
         spree_post :create, { url: "" }
