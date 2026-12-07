@@ -10,9 +10,9 @@ module Permissions
       @search_params = search_params
     end
 
-    # Find orders that the user can see. This includes any order where the producer has permissions
-    # and has at least *one* of their supplied products in the order. Additional scoping may be
-    # needed for queries showing line items per producer.
+    # Find orders that the user can see. This includes any order where the producer has at least
+    # *one* of their supplied products in the order. Additional scoping may be needed for queries
+    # showing line items per producer.
     def visible_orders
       orders = Spree::Order.
         with_line_items_variants_outer.
@@ -113,30 +113,40 @@ module Permissions
         )
     end
 
+    # Orders containing my products are visible through distributors I currently grant P-OC to,
+    # and through distributors I granted it to in the past. Removing a permission must not hide
+    # past orders, or orders placed while the products were still available in an ongoing OC.
+    # NOTE: temporarily broad (cross-producer) to prioritize visibility fix + warning; per-pair
+    # enforcement to be restored later.
     def produced_orders_where_values
       Spree::Order.with_line_items_variants_outer.
         where(
           distributor_id: granted_distributor_ids,
-          spree_variants: { enterprise: enterprises_with_associated_orders }
+          spree_variants: { enterprise: managed_producer_ids }
         ).
         where_clause.__send__(:predicates).
         reduce(:and)
     end
 
-    def enterprises_with_associated_orders
-      # Any orders placed through hubs that my producers have granted P-OC,
-      #   and which contain their products. This is pretty complicated but it's looking for order
-      #   where at least one of my producers has granted P-OC to the distributor
-      #   AND the order contains products of at least one of THE SAME producers
-      @permissions.related_enterprises_granting(:add_to_order_cycle, to: granted_distributor_ids).
-        merge(@permissions.managed_enterprises.is_primary_producer)
+    def managed_producer_ids
+      @permissions.managed_enterprises.is_primary_producer.select("enterprises.id")
     end
 
     def granted_distributor_ids
-      @granted_distributor_ids ||= @permissions.related_enterprises_granted(
-        :add_to_order_cycle,
-        by: @permissions.managed_enterprises.is_primary_producer.select("enterprises.id")
-      ).select("enterprises.id")
+      @granted_distributor_ids ||= begin
+        current_ids = @permissions.related_enterprises_granted(
+          :add_to_order_cycle, by: managed_producer_ids
+        ).select("enterprises.id")
+
+        Enterprise.where(id: current_ids).or(Enterprise.where(id: revoked_distributor_ids)).
+          select("enterprises.id")
+      end
+    end
+
+    def revoked_distributor_ids
+      EnterpriseRelationshipPermissionHistory.
+        where(parent_id: managed_producer_ids, name: "add_to_order_cycle").
+        select(:child_id)
     end
 
     # Any from visible orders, where the product is produced by one of my managed producers

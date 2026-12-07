@@ -92,4 +92,37 @@ RSpec.describe "/admin/enterprise_relationships" do
       end
     end
   end
+
+  describe "DELETE /admin/enterprise_relationships/:id" do
+    let!(:relationship) {
+      create(:enterprise_relationship, parent: enterprise, child: child_enterprise,
+                                       permissions_list: [:add_to_order_cycle])
+    }
+
+    it "deletes the relationship without a warning when no order cycle is ongoing" do
+      delete admin_enterprise_relationship_path(relationship)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["warning"]).to be_nil
+      expect(EnterpriseRelationship.exists?(relationship.id)).to be false
+    end
+
+    context "when an order cycle is ongoing" do
+      before do
+        variant = create(:variant, enterprise:)
+        create(:simple_order_cycle, suppliers: [enterprise],
+                                    distributors: [child_enterprise], variants: [variant])
+      end
+
+      it "deletes the relationship and returns a warning" do
+        delete admin_enterprise_relationship_path(relationship)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["warning"]).to eq(
+          I18n.t("admin_enterprise_relationships_ongoing_order_cycle_warning")
+        )
+        expect(EnterpriseRelationship.exists?(relationship.id)).to be false
+      end
+    end
+  end
 end

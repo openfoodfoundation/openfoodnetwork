@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_08_31_000001) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "plpgsql"
@@ -195,6 +195,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_31_000001) do
     t.integer "enterprise_id"
     t.index ["enterprise_group_id"], name: "index_enterprise_groups_enterprises_on_enterprise_group_id"
     t.index ["enterprise_id"], name: "index_enterprise_groups_enterprises_on_enterprise_id"
+  end
+
+  create_table "enterprise_relationship_permission_histories", force: :cascade do |t|
+    t.bigint "parent_id", null: false
+    t.bigint "child_id", null: false
+    t.string "name", null: false
+    t.datetime "revoked_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["child_id"], name: "index_enterprise_relationship_permission_histories_on_child_id"
+    t.index ["parent_id", "child_id", "name"], name: "index_er_permission_histories_on_parent_child_name", unique: true
+    t.index ["parent_id"], name: "idx_on_parent_id_57ffdaba1c"
   end
 
   create_table "enterprise_relationship_permissions", id: :serial, force: :cascade do |t|
@@ -1192,6 +1204,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_31_000001) do
   add_foreign_key "enterprise_groups", "spree_users", column: "owner_id", name: "enterprise_groups_owner_id_fk"
   add_foreign_key "enterprise_groups_enterprises", "enterprise_groups", name: "enterprise_groups_enterprises_enterprise_group_id_fk"
   add_foreign_key "enterprise_groups_enterprises", "enterprises", name: "enterprise_groups_enterprises_enterprise_id_fk"
+  add_foreign_key "enterprise_relationship_permission_histories", "enterprises", column: "child_id", on_delete: :cascade
+  add_foreign_key "enterprise_relationship_permission_histories", "enterprises", column: "parent_id", on_delete: :cascade
   add_foreign_key "enterprise_relationship_permissions", "enterprise_relationships", name: "erp_enterprise_relationship_id_fk"
   add_foreign_key "enterprise_relationships", "enterprises", column: "child_id", name: "enterprise_relationships_child_id_fk"
   add_foreign_key "enterprise_relationships", "enterprises", column: "parent_id", name: "enterprise_relationships_parent_id_fk"

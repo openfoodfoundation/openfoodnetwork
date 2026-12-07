@@ -143,6 +143,29 @@ RSpec.describe Reporting::Reports::OrdersAndDistributors::Base do
             expect(row[2..5]).to eq ["< Hidden >", order.email, "123-456", ""]
           end
         end
+
+        context "after the supplier removes the P-OC permission from the distributor" do
+          it "keeps past orders visible in the report" do
+            expect(described_class.new(user).table_rows.size).to eq 1
+
+            EnterpriseRelationship.find_by!(parent: supplier, child: distributor).destroy!
+
+            expect(described_class.new(user).table_rows.size).to eq 1
+          end
+
+          it "shows new orders placed after the permission was removed" do
+            EnterpriseRelationship.find_by!(parent: supplier, child: distributor).destroy!
+
+            new_order = create(
+              :order,
+              state: 'complete', completed_at: Time.zone.now,
+              distributor:, bill_address: create(:address)
+            )
+            new_order.line_items << create(:line_item_with_shipment, variant:, order: new_order)
+
+            expect(described_class.new(user).table_rows.size).to eq 2
+          end
+        end
       end
 
       it "minimises database queries" do

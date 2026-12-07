@@ -3180,6 +3180,7 @@ en:
   admin_enterprise_relationships_seach_placeholder: "Search"
   admin_enterprise_relationships_button_create: "Create"
   admin_enterprise_relationships_to: "to"
+  admin_enterprise_relationships_ongoing_order_cycle_warning: "An order cycle is ongoing, so your products will still be available for orders. If you want to be removed from the order cycle, please contact the coordinator."
   admin_enterprise_groups: "Enterprise Groups"
   admin_enterprise_groups_name: "Name"
   admin_enterprise_groups_owner: "Owner"

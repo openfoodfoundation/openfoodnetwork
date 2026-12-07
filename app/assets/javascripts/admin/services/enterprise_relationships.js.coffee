@@ -23,6 +23,7 @@ angular.module("ofn.admin").factory 'EnterpriseRelationships', ($http, enterpris
 
     delete: (er) ->
       $http.delete('/admin/enterprise_relationships/' + er.id).then (response) =>
+        alert(response.data.warning) if response.data && response.data.warning
         @enterprise_relationships.splice @enterprise_relationships.indexOf(er), 1
 
     permission_presentation: (permission) ->

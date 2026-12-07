@@ -11,9 +11,9 @@ class EnterpriseRelationship < ApplicationRecord
   }
   validate :validate_permissions_list
 
-  before_destroy :revoke_all_child_variant_overrides
-  before_destroy :destroy_related_exchanges
-  after_save :update_permissions_of_child_variant_overrides
+  before_destroy :revoke_all_child_variant_overrides, :destroy_related_exchanges
+  before_destroy -> { record_revoked_permissions(permissions.map(&:name)) }, prepend: true
+  after_save :record_revoked_permissions, :update_permissions_of_child_variant_overrides
 
   scope :with_enterprises, -> {
     joins("
@@ -77,6 +77,8 @@ class EnterpriseRelationship < ApplicationRecord
   end
 
   def permissions_list=(perms)
+    @revoked_permission_names = permissions.map(&:name) - perms.to_a.map(&:to_s)
+
     if perms.nil?
       permissions.destroy_all
     else
@@ -90,6 +92,11 @@ class EnterpriseRelationship < ApplicationRecord
   end
 
   private
+
+  def record_revoked_permissions(names = @revoked_permission_names)
+    EnterpriseRelationshipPermissionHistory.record(parent_id:, child_id:, names: names.to_a)
+    @revoked_permission_names = []
+  end
 
   def validate_permissions_list
     if permissions_list.include?('create_variant_overrides') &&

@@ -107,6 +107,27 @@ RSpec.describe Permissions::Order do
         end
       end
 
+      context "as a producer which previously granted P-OC to the distributor" do
+        before do
+          allow(basic_permissions).to receive(:managed_enterprises) {
+                                        Enterprise.where(id: producer)
+                                      }
+          enterprise_relationship = create(:enterprise_relationship, parent: producer,
+                                                                     child: distributor,
+                                                                     permissions_list: [
+                                                                       :add_to_order_cycle
+                                                                     ])
+          enterprise_relationship.destroy!
+
+          line_item.supplier = producer
+          line_item.variant.save
+        end
+
+        it "should still let me see an order containing my products" do
+          expect(permissions.visible_orders).to include order
+        end
+      end
+
       context "as an enterprise that is a distributor in the order cycle, " \
               "but not the distributor of the order" do
         before do

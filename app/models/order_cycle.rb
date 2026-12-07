@@ -85,6 +85,16 @@ class OrderCycle < ApplicationRecord
     joins(:exchanges).merge(Exchange.outgoing).merge(Exchange.to_enterprise(distributor))
   }
 
+  # Active order cycles selling the producer's variants through the given distributor.
+  scope :active_selling_to, lambda { |producer, distributor|
+    active.
+      joins(exchanges: :exchange_variants).
+      where(exchanges: { incoming: false, receiver_id: distributor }).
+      where(exchange_variants: {
+              variant_id: Spree::Variant.where(enterprise_id: producer).select(:id)
+            })
+  }
+
   scope :managed_by, lambda { |user|
     if user.admin?
       where(nil)

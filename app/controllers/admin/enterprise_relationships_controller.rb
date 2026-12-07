@@ -33,11 +33,22 @@ module Admin
 
     def destroy
       @enterprise_relationship = EnterpriseRelationship.find params[:id]
+      warning = ongoing_order_cycle_warning
       @enterprise_relationship.destroy
-      render body: nil
+      render json: { warning: }
     end
 
     private
+
+    def ongoing_order_cycle_warning
+      relationship = @enterprise_relationship
+      return unless relationship.has_permission?(:add_to_order_cycle)
+
+      ongoing = OrderCycle.active_selling_to(relationship.parent_id, relationship.child_id)
+      return unless ongoing.exists?
+
+      t("admin_enterprise_relationships_ongoing_order_cycle_warning")
+    end
 
     def enterprise_relationship_params
       params.require(:enterprise_relationship).permit(:parent_id, :child_id, permissions_list: [])

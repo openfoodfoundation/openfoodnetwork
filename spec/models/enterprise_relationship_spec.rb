@@ -149,6 +149,46 @@ RSpec.describe EnterpriseRelationship do
     end
   end
 
+  describe "recording revoked permissions" do
+    let(:parent) { create(:supplier_enterprise) }
+    let(:child) { create(:distributor_enterprise) }
+    let!(:enterprise_relationship) {
+      create(:enterprise_relationship, parent:, child:,
+                                       permissions_list: [:add_to_order_cycle])
+    }
+
+    it "records the permission when the relationship is destroyed" do
+      enterprise_relationship.destroy
+
+      history = EnterpriseRelationshipPermissionHistory.find_by!(
+        parent:, child:, name: "add_to_order_cycle"
+      )
+      expect(history.revoked_at).to be_present
+    end
+
+    it "records the permission when it is removed from the relationship" do
+      enterprise_relationship.update!(permissions_list: [])
+
+      expect(
+        EnterpriseRelationshipPermissionHistory.where(
+          parent:, child:, name: "add_to_order_cycle"
+        )
+      ).to exist
+    end
+
+    it "does not record a permission when the update is invalid" do
+      expect do
+        enterprise_relationship.update(permissions_list: [
+                                         "create_variant_overrides", "create_linked_variants"
+                                       ])
+      end.not_to change {
+        EnterpriseRelationshipPermissionHistory.where(
+          parent:, child:, name: "add_to_order_cycle"
+        ).count
+      }
+    end
+  end
+
   describe "finding relatives" do
     let(:e1) { create(:supplier_enterprise) }
     let(:e2) { create(:distributor_enterprise) }
