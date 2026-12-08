@@ -1,4 +1,3 @@
-@use "shop_partials/spinner";
 @use "modern-variables" as v;
 
 // Shop partials
@@ -94,14 +93,6 @@
 
       .inline {
         display: inline;
-      }
-
-      .spinner-summary {
-        @include spinner.summary;
-      }
-
-      .spinner {
-        @include spinner.product-spinner;
       }
     }
   }
