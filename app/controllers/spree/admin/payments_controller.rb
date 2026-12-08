@@ -111,10 +111,11 @@ module Spree
         # Locking the order stops other requests from adding a payment to it in the meantime.
         # It also makes it all or nothing: if the remaining payment fails, the credit payment is
         # rolled back too.
-        @order.with_lock do
+        OrderLocker.lock_order_and_variants(@order) do
           # Pending payments are voided when paying with credit, we reuse their payment method
           # for the remaining amount
-          payment_method = @order.payments.incomplete.not_customer_credit.last&.payment_method
+          payment_method = ::Orders::FindPaymentService.new(@order)
+            .last_pending_payment_excluding_credit&.payment_method
           response = customer_credit_service.pay_order(user: spree_current_user)
           add_remaining_payment(payment_method) if response.success?
         end
