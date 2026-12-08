@@ -9,10 +9,12 @@ module ShopWorkflow
 
   def wait_for_cart
     within find_body do
-      # We ignore visibility in case the cart dropdown is not open.
-      within '.cart-sidebar', visible: false do
-        expect(page).not_to have_link "Updating cart...", visible: false
-      end
+      # The cart is busy from the first change until the update is saved.
+      # The update may already be saved when we get here, so we don't insist
+      # on seeing the busy state.
+      # We ignore visibility in case the cart sidebar is not open.
+      page.has_selector? '.cart-sidebar[aria-busy="true"]', visible: :all
+      expect(page).not_to have_selector '.cart-sidebar[aria-busy="true"]', visible: :all
     end
   end
 
@@ -40,8 +42,7 @@ module ShopWorkflow
   end
 
   def add_product_to_cart(order, product, quantity: 1)
-    cart_service = CartService.new(order)
-    cart_service.populate(variants: { product.variants.first.id => quantity })
+    CartService.new(order).update_variant(product.variants.first.id, quantity)
 
     # Recalculate fee totals
     order.recreate_all_fees!
@@ -51,116 +52,60 @@ module ShopWorkflow
   def click_add_to_cart(variant = nil, quantity = 1)
     within_variant(variant) do
       click_button "Add"
-      (quantity - 1).times { click_button increase_quantity_symbol }
+      (quantity - 1).times { click_button "Increase quantity" }
+    end
+    wait_for_cart
+  end
+
+  # Scoped by label rather than the material icon, because a group buy widget
+  # has a second (max quantity) "+" button too.
+  def click_increase_quantity(variant = nil)
+    within_variant(variant) do
+      click_button "Increase quantity"
     end
     wait_for_cart
   end
 
   def click_remove_from_cart(variant = nil, quantity = 1)
     within_variant(variant) do
-      quantity.times { click_button decrease_quantity_symbol }
+      quantity.times { click_button "Decrease quantity" }
     end
     wait_for_cart
   end
 
-  def click_add_bulk_to_cart(variant = nil, quantity = 1)
-    within_variant(variant) do
-      click_button "Add"
-    end
-    within(".reveal-modal") do
-      (quantity - 1).times do
-        first(:button, increase_quantity_symbol).click
-      end
-    end
-    wait_for_cart
-  end
-
-  def click_add_bulk_max_to_cart(quantity = 1)
-    within(".reveal-modal") do
-      quantity.times do
-        page.all("button", text: increase_quantity_symbol).last.click
-      end
-    end
-    wait_for_cart
-  end
-
-  def within_variant(variant = nil, &)
-    selector = variant ? "#variant-#{variant.id}" : ".variants"
-    expect(page).to have_selector selector
-    within(selector, &)
-  end
-
-  def open_bulk_quantity_modal(variant)
-    within_variant(variant) do
-      page.first("button.bulk-buy").click
-    end
-  end
-
-  def increase_quantity_symbol
-    "＋"
-  end
-
-  def decrease_quantity_symbol
-    "－"
-  end
-
-  # Add item to card with AddToCartComponent
-  def component_add(variant)
-    within_variant(variant) do
-      click_button "Add"
-    end
-    component_wait_for_cart
-  end
-
-  # Scoped to the "add-to-cart#add" action rather than the material icon, because a group buy
-  # widget has a second (max quantity) "+" button too.
-  def component_add_to_cart(variant)
-    within_variant(variant) do
-      click_button "Increase quantity"
-    end
-    component_wait_for_cart
-  end
-
-  def component_remove_from_cart(variant)
-    within_variant(variant) do
-      click_button "Decrease quantity"
-    end
-    component_wait_for_cart
-  end
-
-  def component_manual_add_to_cart(variant, quantity: 1)
+  def fill_in_quantity(variant, quantity: 1)
     within_variant(variant) do
       input = find_field "Quantity"
       input.send_keys(:backspace)
       input.send_keys(quantity.to_s)
     end
-    component_wait_for_cart
+    wait_for_cart
   end
 
   # Group buy: the max quantity stepper, next to the (min) quantity one above.
-  def component_add_bulk_max(variant, quantity: 1)
+  def click_increase_max_quantity(variant, quantity: 1)
     within_variant(variant) do
       quantity.times { page.find("[data-action='add-to-cart#addMax']").click }
     end
-    component_wait_for_cart
+    wait_for_cart
   end
 
-  def component_remove_bulk_max(variant, quantity: 1)
+  def click_decrease_max_quantity(variant, quantity: 1)
     within_variant(variant) do
       quantity.times { page.find("[data-action='add-to-cart#removeMax']").click }
     end
-    component_wait_for_cart
+    wait_for_cart
   end
 
-  def component_wait_for_cart
-    within find_body do
-      # The Turbo cart is busy from the first change until the update is
-      # saved. The update may already be saved when we get here, so we
-      # don't insist on seeing the busy state.
-      # We ignore visibility in case the cart sidebar is not open.
-      page.has_selector? '.cart-sidebar[aria-busy="true"]', visible: :all
-      expect(page).not_to have_selector '.cart-sidebar[aria-busy="true"]', visible: :all
-    end
+  def within_variant(variant = nil, &)
+    selector = variant ? "#variant-#{variant.id}" : ".add-to-cart-component"
+    expect(page).to have_selector selector
+    within(selector, &)
+  end
+
+  # The row of a variant in the product list, around its add to cart widget
+  def within_variant_row(variant, &)
+    within(find("#variant-#{variant.id}").ancestor(".variants"), &)
   end
 
   def toggle_accordion(name)

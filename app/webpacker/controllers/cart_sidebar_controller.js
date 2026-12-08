@@ -1,4 +1,6 @@
 import { Controller } from "stimulus";
+import { renderStreamMessage } from "@hotwired/turbo";
+import showHttpError from "js/services/show_http_error";
 
 // Opens and closes the server-rendered cart sidebar (CartSidebarComponent)
 // and keeps the cart icons in the menu up to date.
@@ -6,13 +8,21 @@ import { Controller } from "stimulus";
 // The controller lives on the menu wrapper so the sidebar target can be
 // replaced by Turbo Streams without losing the open state. It also
 // listens to the "cart:updating"/"cart:settled" window events of the
-// add-to-cart widgets to show the busy state while changes are saved.
+// add-to-cart widgets to show the busy state while changes are saved, and
+// to warn about leaving the page before they are.
+// Changing the order cycle empties the cart on the server, so the shop
+// dispatches "orderCycleSelected" to reload the sidebar (urlValue).
 export default class extends Controller {
   static targets = ["sidebar", "icon", "counter", "editCartLabel"];
-  static values = { open: Boolean };
+  static values = { open: Boolean, url: String };
 
   initialize() {
     this.pendingVariants = new Set();
+    this.warnUnsaved = this.warnUnsaved.bind(this);
+  }
+
+  disconnect() {
+    window.removeEventListener("beforeunload", this.warnUnsaved);
   }
 
   sidebarTargetConnected(sidebar) {
@@ -47,6 +57,29 @@ export default class extends Controller {
     this.#applyBusy();
   }
 
+  async reload() {
+    try {
+      const response = await fetch(this.urlValue, {
+        credentials: "same-origin",
+        headers: { Accept: "text/vnd.turbo-stream.html" },
+      });
+      if (response.ok) {
+        renderStreamMessage(await response.text());
+      } else {
+        showHttpError(response.status);
+      }
+    } catch {
+      showHttpError();
+    }
+  }
+
+  warnUnsaved(event) {
+    event.preventDefault();
+    // Browsers show their own message, older ones show this one.
+    event.returnValue = I18n.t("order_not_saved_yet");
+    return event.returnValue;
+  }
+
   // private
 
   get #busy() {
@@ -67,6 +100,12 @@ export default class extends Controller {
   // While busy, the edit cart and checkout buttons are disabled and the
   // edit cart button reads "Updating cart..." instead.
   #applyBusy() {
+    if (this.#busy) {
+      window.addEventListener("beforeunload", this.warnUnsaved);
+    } else {
+      window.removeEventListener("beforeunload", this.warnUnsaved);
+    }
+
     if (!this.hasSidebarTarget) return;
     const sidebar = this.sidebarTarget;
 

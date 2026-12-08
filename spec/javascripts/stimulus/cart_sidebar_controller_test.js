@@ -4,6 +4,9 @@
 
 import { Application } from "stimulus";
 import cart_sidebar_controller from "controllers/cart_sidebar_controller";
+import { renderStreamMessage } from "@hotwired/turbo";
+
+jest.mock("@hotwired/turbo", () => ({ renderStreamMessage: jest.fn() }));
 
 const flushPromises = () => new Promise(process.nextTick);
 
@@ -18,8 +21,8 @@ describe("CartSidebarController", () => {
 
   beforeEach(async () => {
     document.body.innerHTML = `
-      <div data-controller="cart-sidebar"
-           data-action="cart:updating@window->cart-sidebar#cartUpdating cart:settled@window->cart-sidebar#cartSettled">
+      <div data-controller="cart-sidebar" data-cart-sidebar-url-value="/cart/sidebar"
+           data-action="cart:updating@window->cart-sidebar#cartUpdating cart:settled@window->cart-sidebar#cartSettled orderCycleSelected@window->cart-sidebar#reload">
         <span id="icon" class="cart-span" data-cart-sidebar-target="icon">
           <a id="cart" data-action="click->cart-sidebar#toggle">
             <span id="counter" data-cart-sidebar-target="counter">0</span>
@@ -126,6 +129,41 @@ describe("CartSidebarController", () => {
 
       dispatch("cart:settled", 1);
       expect(sidebar().getAttribute("aria-busy")).toEqual("false");
+    });
+
+    it("warns about leaving the page until all updates are settled", () => {
+      const leave = () => {
+        const event = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(event);
+        return event;
+      };
+
+      expect(leave().defaultPrevented).toBe(false);
+
+      dispatch("cart:updating", 1);
+      expect(leave().defaultPrevented).toBe(true);
+
+      dispatch("cart:settled", 1);
+      expect(leave().defaultPrevented).toBe(false);
+    });
+  });
+
+  describe("reloading", () => {
+    afterEach(() => {
+      delete global.fetch;
+    });
+
+    it("renders the sidebar from the server when the order cycle changes", async () => {
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        text: () => Promise.resolve("<turbo-stream></turbo-stream>"),
+      });
+
+      window.dispatchEvent(new CustomEvent("orderCycleSelected"));
+      await flushPromises();
+
+      expect(global.fetch).toHaveBeenCalledWith("/cart/sidebar", expect.anything());
+      expect(renderStreamMessage).toHaveBeenCalledWith("<turbo-stream></turbo-stream>");
     });
   });
 });

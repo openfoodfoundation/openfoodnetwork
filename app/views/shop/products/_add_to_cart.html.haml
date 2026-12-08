@@ -1,0 +1,35 @@
+-# The add to cart widget of the AngularJS product list. Keep it in sync with
+-# AddToCartComponent: the same Stimulus controller drives both, and the cart replaces
+-# this widget with the component when it has to cap the quantity at the stock available.
+-# Rows may survive changing the order cycle, which empties the cart.
+- label = ->(action) { t("components.add_to_cart.#{action}", name: "{{::variant.label_name}}") }
+%div{ id: "variant-{{::variant.id}}", class: "add-to-cart-component" }
+  .variant-quantity-column{ "data-controller": "add-to-cart", "data-action": "orderCycleSelected@window->add-to-cart#clear cart:changed@window->add-to-cart#sync", "ng-attr-data-add-to-cart-variant-id-value": "{{::variant.id}}", "ng-attr-data-add-to-cart-variant-on-hand-value": "{{::variant.on_demand ? 'Infinity' : variant.on_hand}}", "ng-attr-data-add-to-cart-low-stock-display-value": "{{::lowStockDisplay}}", "ng-attr-data-add-to-cart-group-buy-value": "{{::!!variant.product.group_buy}}", "ng-attr-data-add-to-cart-url-value": "#{main_app.cart_path}/variants/{{::variant.id}}" }
+    .variant-quantity-inputs{ "data-add-to-cart-target": "addButton" }
+      %button.add-variant{ type: "button", "aria-label": label.(:add), "data-action": "add-to-cart#addEmpty" }
+        = t("js.shopfront.variant.add_to_cart")
+    .variant-quantity-labelled{ "ng-if": "::variant.product.group_buy", style: "display: none;", "data-add-to-cart-target": "buttonContainer" }
+      %span.variant-quantity-label= t("js.shopfront.bulk_buy_modal.min_quantity")
+      .variant-quantity-inputs
+        %button.variant-quantity{ type: "button", "aria-label": label.(:decrease), title: label.(:decrease), "data-action": "add-to-cart#remove" }
+          = image_pack_tag "material-icons/remove.svg", class: "material-icons", alt: ""
+        %input.variant-quantity{ type: "number", min: "0", "ng-attr-value": "{{::variant.line_item.quantity}}", "aria-label": label.(:quantity), "data-add-to-cart-target": "quantity", "data-action": "keyup->add-to-cart#manual" }
+        %button.variant-quantity{ type: "button", "aria-label": label.(:increase), title: label.(:increase), "data-action": "add-to-cart#add", "data-add-to-cart-target": "plusButton" }
+          = image_pack_tag "material-icons/add.svg", class: "material-icons", alt: ""
+    .variant-quantity-labelled{ "ng-if": "::variant.product.group_buy", style: "display: none;", "data-add-to-cart-target": "maxQuantityContainer" }
+      %span.variant-quantity-label= t("js.shopfront.bulk_buy_modal.max_quantity")
+      .variant-quantity-inputs
+        %button.variant-quantity{ type: "button", "aria-label": label.(:decrease_max), title: label.(:decrease_max), "data-action": "add-to-cart#removeMax", "data-add-to-cart-target": "maxMinusButton" }
+          = image_pack_tag "material-icons/remove.svg", class: "material-icons", alt: ""
+        %input.variant-quantity{ type: "number", min: "0", "ng-attr-value": "{{::variant.line_item.max_quantity}}", "aria-label": label.(:max_quantity), "data-add-to-cart-target": "maxQuantity", "data-action": "keyup->add-to-cart#manualMax" }
+        %button.variant-quantity{ type: "button", "aria-label": label.(:increase_max), title: label.(:increase_max), "data-action": "add-to-cart#addMax", "data-add-to-cart-target": "maxPlusButton" }
+          = image_pack_tag "material-icons/add.svg", class: "material-icons", alt: ""
+    .variant-quantity-inputs{ "ng-if": "::!variant.product.group_buy", style: "display: none;", "data-add-to-cart-target": "buttonContainer" }
+      %button.variant-quantity{ type: "button", "aria-label": label.(:decrease), title: label.(:decrease), "data-action": "add-to-cart#remove" }
+        = image_pack_tag "material-icons/remove.svg", class: "material-icons", alt: ""
+      %input.variant-quantity{ type: "number", min: "0", "ng-attr-value": "{{::variant.line_item.quantity}}", "aria-label": label.(:quantity), "data-add-to-cart-target": "quantity", "data-action": "keyup->add-to-cart#manual" }
+      %button.variant-quantity{ type: "button", "aria-label": label.(:increase), title: label.(:increase), "data-action": "add-to-cart#add", "data-add-to-cart-target": "plusButton" }
+        = image_pack_tag "material-icons/add.svg", class: "material-icons", alt: ""
+    .variant-remaining-stock{ "ng-if": "::!variant.product.group_buy", style: "display: none;", "data-add-to-cart-target": "stock" }
+      {{ ::"js.shopfront.variant.remaining_in_stock" | t:{count: variant.on_hand} }}
+    .variant-quantity-display{ "ng-if": "::!variant.product.group_buy", "data-add-to-cart-target": "nbItemInCart" }

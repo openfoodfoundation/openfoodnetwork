@@ -62,24 +62,20 @@ RSpec.describe "As a consumer, I want to check unit price information for a prod
     end
 
     it "shows/hide the unit price information with the question mark icon in the sidebar" do
-      expect(page).to have_selector ".cart-content .question-mark-icon"
+      tooltip_text = 'This is the unit price of this product. ' \
+                     'It allows you to compare the price of products ' \
+                     'independent of packaging sizes & weights.'
+
       within ".cart-content" do
         expect(page).to have_content("$19,990.00 / kg") # displays the unit price value
-        find(".question-mark-icon").click
-      end
-      expect(page).to have_selector '.joyride-tip-guide.question-mark-tooltip'
-      within '.joyride-tip-guide.question-mark-tooltip' do
-        expect(page).to have_content('This is the unit price of this product. ' \
-                                     'It allows you to compare the price of products ' \
-                                     'independent of packaging sizes & weights.')
-      end
-      page.find("body").click
-      expect(page).not_to have_selector '.joyride-tip-guide.question-mark-tooltip'
-      expect(page).not_to have_content('This is the unit price of this product. ' \
-                                       'It allows you to compare the price of products ' \
-                                       'independent of packaging sizes & weights.')
+        expect(page).not_to have_content(tooltip_text)
 
-      expect(page).to have_content("$19,990.00 / kg")
+        find(".question-mark-icon").hover
+        expect(page).to have_content(tooltip_text)
+
+        find(".options-text", text: "/ kg").hover
+        expect(page).not_to have_content(tooltip_text)
+      end
     end
   end
 end

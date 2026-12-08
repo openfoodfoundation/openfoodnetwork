@@ -22,8 +22,10 @@ class ShopController < BaseController
     end
   end
 
+  # Rendered without a template: development annotates templates with HTML comments, and the
+  # shopfront would show those as an empty alert.
   def changeable_orders_alert
-    render layout: false
+    render html: helpers.shop_changeable_orders_alert_html
   end
 
   def product_modal

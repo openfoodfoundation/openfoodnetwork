@@ -12,6 +12,34 @@ RSpec.describe "Shop" do
   let(:order_cycle) { create(:simple_order_cycle, distributors: [distributor]) }
   let(:order) { create(:order, distributor:, order_cycle:) }
 
+  describe "GET /shop/changeable_orders_alert" do
+    let(:user) { create(:user) }
+
+    before do
+      session_hash[:order_id] = order.id
+      sign_in user
+    end
+
+    it "is empty without orders to change, even with annotated views" do
+      allow(ActionView::Base).to receive(:annotate_rendered_view_with_filenames).and_return(true)
+
+      get "/shop/changeable_orders_alert"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to eq ""
+    end
+
+    it "links to an order the shopper can still change" do
+      distributor.update!(allow_order_changes: true)
+      completed = create(:completed_order_with_totals, distributor:, order_cycle:, user:)
+
+      get "/shop/changeable_orders_alert"
+
+      expect(response.body).to include "is open for review"
+      expect(response.body).to include "href='/orders/#{completed.number}'"
+    end
+  end
+
   describe "GET /shop/product_modal" do
     before do
       session_hash[:order_id] = order.id

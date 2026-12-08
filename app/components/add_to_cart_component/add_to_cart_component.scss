@@ -39,7 +39,7 @@
       border-bottom-right-radius: $radius-button;
     }
 
-    &:nth-of-type(1):not(.bulk-buy):not(.bulk-buy-add) {
+    &:nth-of-type(1) {
       border-right: none;
     }
   }

@@ -6,8 +6,7 @@
 - cache_key = [product_grid_view, order_cycle, product_grid_view_navigation]
 - cache_key += [:product_pages, current_distributor.permalink] if product_pages?(current_distributor)
 = cache_with_locale cache_key do
-  - if use_turbo_cart?
-    #out-of-stock-modal
+  #out-of-stock-modal
 
   %form{action: main_app.cart_path}
     - if product_grid_view_navigation
