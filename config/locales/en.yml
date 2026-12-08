@@ -4259,6 +4259,10 @@ en:
     destroy:
       success: Webhook endpoint successfully deleted
       error: Webhook endpoint failed to delete
+    regenerate_secret:
+      generated: Webhook secret generated. Receivers need it to verify deliveries.
+      replaced: Webhook secret replaced. Receivers need the new secret to verify deliveries.
+      error: Webhook secret failed to generate
     test:
       success: Some test data will be sent to the webhook url
       unsupported: There is no test data for this webhook type
@@ -5127,10 +5131,13 @@ en:
       webhook_endpoints:
         title: Webhook Endpoints
         description: Events in the system may trigger webhooks to external systems.
+        signature_description_html: 'Each delivery is signed with the secret of the endpoint it is sent to, so that you can verify it really comes from this server, following the <a href="https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md" target="_blank" rel="noopener">Standard Webhooks</a> specification.'
         event_type:
           header: Event type
         url:
           header: Endpoint URL
+        secret:
+          header: Signing secret
       developer_settings:
         title: Developer Settings
       form:
@@ -5302,6 +5309,10 @@ en:
         order_cycle_opened: Order Cycle Opened
         payment_status_changed: Post webhook on Payment status change
         order_balance_due: Post webhook on Order placed with balance due
+      secret:
+        generate: Generate secret
+        regenerate: Regenerate secret
+        confirm: Receivers need the new secret to verify deliveries. Replace it anyway?
       test_endpoint: Test webhook endpoint 
     shop_variant_list:
       from_producer_html: "from %{name}"

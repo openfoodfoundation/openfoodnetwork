@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class WebhookEndpointsController < BaseController
-  before_action :load_resource, only: [:destroy, :test]
+  before_action :load_resource, only: [:destroy, :regenerate_secret, :test]
 
   def create
     webhook_endpoint = spree_current_user.webhook_endpoints.new(webhook_endpoint_params)
@@ -25,11 +25,26 @@ class WebhookEndpointsController < BaseController
     redirect_to redirect_path
   end
 
+  def regenerate_secret
+    # Endpoints created before signing was introduced have no secret to replace.
+    replacing = @webhook_endpoint.secret.present?
+    @webhook_endpoint.regenerate_secret
+
+    if @webhook_endpoint.save
+      flash[:success] = replacing ? t('.replaced') : t('.generated')
+    else
+      flash[:error] = t('.error')
+    end
+
+    redirect_to redirect_path
+  end
+
   def test
     event, payload = test_delivery
 
     if event
-      WebhookDeliveryJob.perform_later(@webhook_endpoint.url, event, payload, at: Time.zone.now)
+      WebhookDeliveryJob.perform_later(@webhook_endpoint.url, event, payload,
+                                       at: Time.zone.now, endpoint_ids: [@webhook_endpoint.id])
       flash[:success] = t(".success")
     else
       flash[:error] = t(".unsupported")

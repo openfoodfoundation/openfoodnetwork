@@ -11,11 +11,11 @@ RSpec.describe Orders::WebhookService do
 
   describe "creating payloads" do
     context "with order cycle coordinator owner webhook endpoints configured" do
-      before do
+      let!(:endpoint) {
         order.order_cycle.coordinator.owner.webhook_endpoints.order_balance_due.create!(
           url: "http://coordinator.payment.url"
         )
-      end
+      }
 
       it "enqueues an order.balance_due delivery for the coordinator owner" do
         expect{ subject }
@@ -40,7 +40,8 @@ RSpec.describe Orders::WebhookService do
 
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
-          .with("http://coordinator.payment.url", "order.balance_due", hash_including(data))
+          .with("http://coordinator.payment.url", "order.balance_due", hash_including(data),
+                hash_including(endpoint_ids: [endpoint.id]))
       end
 
       context "with coordinator managers with webhook endpoints configured" do
@@ -80,13 +81,13 @@ RSpec.describe Orders::WebhookService do
                          skip_source_validation: true, source: nil)
       }
       let!(:chosen_payment) { create(:payment, order:) }
-
-      before do
-        order.payments.reload
+      let!(:endpoint) {
         order.order_cycle.coordinator.owner.webhook_endpoints.order_balance_due.create!(
           url: "http://coordinator.payment.url"
         )
-      end
+      }
+
+      before { order.payments.reload }
 
       it "reports the payment method the customer chose, not the credit" do
         expect{ subject }
@@ -95,7 +96,8 @@ RSpec.describe Orders::WebhookService do
                 hash_including("payment_method" => {
                                  "id" => chosen_payment.payment_method.id,
                                  "name" => chosen_payment.payment_method.name
-                               }))
+                               }),
+                hash_including(endpoint_ids: [endpoint.id]))
       end
     end
 
