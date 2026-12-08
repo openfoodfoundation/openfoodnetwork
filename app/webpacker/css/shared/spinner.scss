@@ -7,6 +7,7 @@
   background: rgba(255, 255, 255, 0.8);
   z-index: 2;
   font-size: 24px;
+  display: none;
 
   // Show when inside a loading Turbo Frame
   turbo-frame[aria-busy="true"] > & {
@@ -26,7 +27,8 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap: 40px;
+  margin-top: 30px;
+  gap: 30px;
   font-size: inherit;
 
   &.hidden {

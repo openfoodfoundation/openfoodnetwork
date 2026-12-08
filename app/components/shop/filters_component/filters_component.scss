@@ -12,6 +12,7 @@
     padding: $label-tag-padding;
     border-radius: $label-tag-border-radius;
     background-color: $grey-075;
+    margin: 1px 0; // Add vertical space for outlines (to avoid appearing under loading overlay)
 
     user-select: none; // These elements are behaving like a button, so disable text selection.
 

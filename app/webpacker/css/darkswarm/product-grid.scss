@@ -27,6 +27,12 @@
   margin-top: $padding-tbl-cell;
 }
 
+#shop-products {
+  // Create space for loading spinner
+  display: block;
+  min-height: 30rem;
+}
+
 // product grid view layout. The tiles themselves are styled by ProductTileComponent.
 .products-container {
   // Locally scoped variables
