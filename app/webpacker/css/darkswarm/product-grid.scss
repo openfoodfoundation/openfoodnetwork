@@ -1,7 +1,6 @@
 @use "modern-variables" as *;
 @use "../shared/variables/variables" as shared;
 @use "branding" as b;
-@use "shop_partials/spinner";
 @use "mixins";
 
 @mixin hidden-navigation-text {
@@ -9,16 +8,6 @@
   font-size: 0;
   min-width: 3rem;
   padding-right: 0.5rem;
-}
-
-.loading {
-  .spinner-summary {
-    @include spinner.summary;
-  }
-
-  .spinner {
-    @include spinner.product-spinner;
-  }
 }
 
 .pagination-info {
