@@ -24,14 +24,14 @@ module Spree
     prepend_before_action :require_distributor_chosen, only: :edit
     before_action :check_hub_ready_for_checkout, only: :edit
     before_action :check_at_least_one_line_item, only: :update
+    before_action :check_quantity_changes_allowed, only: :update
 
     before_action only: [:show, :edit] do
       hide_ofn_navigation(@order.distributor)
     end
 
     def show
-      @paid_with_credit = @order.payments.customer_credit.sum(:amount)
-      @payment_total = @order.payment_total - @paid_with_credit.to_f
+      set_payment_totals
     end
 
     def empty
@@ -47,8 +47,12 @@ module Spree
       @insufficient_stock_lines = @order.insufficient_stock_lines
       @unavailable_order_variants = OrderCycles::DistributedVariantsService.
         new(current_order_cycle, current_distributor).unavailable_order_variants(@order)
+      @out_of_stock_variants = out_of_stock_variants
+      if params[:add_to_order].present?
+        @addable_orders = AddableOrdersQuery.new(user: spree_current_user, cart: @order).call
+      end
 
-      if @order.line_items.empty?
+      if @order.line_items.empty? && @out_of_stock_variants.empty?
         redirect_to main_app.shop_path
       else
         associate_user
@@ -70,15 +74,7 @@ module Spree
       # This action is called either from the cart page when the order is not yet complete, or from
       # the edit order page (frontoffice) if the hub allows users to update completed orders.
       if @order.contents.update_cart(order_params)
-        @order.recreate_all_fees! # Enterprise fees on line items and on the order itself
-
-        # Re apply the voucher
-        OrderManagement::Order::Updater.new(@order).update_voucher
-
-        if @order.complete?
-          @order.update_payment_fees!
-          @order.create_tax_charge!
-        end
+        OrderManagement::Order::Updater.new(@order).update_after_items_change
 
         AmendBackorderJob.perform_later(@order) if @order.completed?
 
@@ -98,6 +94,7 @@ module Spree
         # Show order with original values, not newly entered ones
         @insufficient_stock_lines = @order.insufficient_stock_lines
         @order.line_items.reload
+        set_payment_totals if @order.complete?
         respond_with(@order)
       end
     end
@@ -123,6 +120,24 @@ module Spree
 
     def set_current_order
       @order = current_order(true)
+    end
+
+    # Shown by the order's payment rows, on the order page and on its edit form.
+    def set_payment_totals
+      @paid_with_credit = @order.payments.customer_credit.sum(:amount)
+      @payment_total = @order.payment_total - @paid_with_credit.to_f
+    end
+
+    # Items the stock check reduced or removed when adding the cart to a placed order (see
+    # CartController#add_to_order), shown once with their current stock.
+    def out_of_stock_variants
+      variant_ids = session.delete(:out_of_stock_variant_ids)
+      return [] if variant_ids.blank?
+
+      variants = Spree::Variant.where(id: variant_ids).to_a
+      scoper = OpenFoodNetwork::ScopeVariantToHub.new(@order.distributor)
+      variants.each { |variant| scoper.scope(variant) }
+      variants
     end
 
     def check_authorization
@@ -188,6 +203,22 @@ module Spree
 
       flash[:error] = I18n.t(:orders_cannot_remove_the_final_item)
       redirect_to main_app.order_path(order_to_update)
+    end
+
+    # A placed order can only be changed in the ways its shop allows, e.g. a shop may let
+    # customers add items but not remove them.
+    def check_quantity_changes_allowed
+      return unless order_to_update&.completed?
+      return if order_to_update.quantity_changes_allowed?(requested_quantities)
+
+      flash[:error] = I18n.t(:orders_change_not_allowed)
+      redirect_to main_app.order_path(order_to_update)
+    end
+
+    def requested_quantities
+      line_items = order_params[:line_items_attributes] || {}
+
+      line_items.values.to_h { |attrs| [attrs[:id].to_i, attrs[:quantity].to_i] }
     end
 
     def order_params

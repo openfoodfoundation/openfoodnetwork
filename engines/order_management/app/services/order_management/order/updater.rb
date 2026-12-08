@@ -166,6 +166,17 @@ module OrderManagement
         update_totals_and_states
       end
 
+      # After the order's items change: recalculates enterprise fees and the voucher and, once
+      # the order is placed, payment fees and tax.
+      def update_after_items_change
+        order.recreate_all_fees!
+        update_voucher
+        return unless order.complete?
+
+        order.update_payment_fees!
+        order.create_tax_charge!
+      end
+
       private
 
       def cancel_payments_requiring_auth
