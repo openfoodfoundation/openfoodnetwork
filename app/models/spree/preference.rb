@@ -4,7 +4,7 @@ module Spree
   class Preference < ApplicationRecord
     # Some legacy rows hold a raw string that was never YAML-encoded. Every value written
     # by Rails starts with the YAML document marker ("---"), so anything else is returned
-    # as it is, and so is a marker-prefixed value that still isn't valid YAML.
+    # as it is, and so is a marker-prefixed value that still can't be parsed.
     # Saving writes it back as valid YAML.
     class LenientYAMLColumn < ActiveRecord::Coders::YAMLColumn
       def load(payload)
@@ -12,7 +12,7 @@ module Spree
         return payload unless payload.start_with?("---")
 
         super
-      rescue Psych::SyntaxError
+      rescue Psych::Exception
         payload
       end
     end
@@ -46,10 +46,6 @@ module Spree
       else
         self[:value]
       end
-    end
-
-    def raw_value
-      self[:value]
     end
   end
 end

@@ -110,7 +110,7 @@ RSpec.describe Spree::Preference do
 
     it "nil" do
       pref = round_trip_preference("nil_key", nil, :text)
-      expect(pref.raw_value).to be_nil
+      expect(pref.value).to eq ""
       expect(stored_value("nil_key")).to be_nil
     end
   end
