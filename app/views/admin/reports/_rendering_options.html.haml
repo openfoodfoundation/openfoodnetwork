@@ -21,8 +21,8 @@
             = label_tag :display_metadata_rows, t(".metadata_rows"), {"class": "disabled", "data-metadata-toggle-target": "label" }
         - if @report.header_option?
           %span.inline-checkbox{ style: "margin-right: 1rem;" }
-            = check_box_tag :display_header_row, true, @rendering_options.options[:display_header_row]
-            = label_tag :display_header_row, t(".header_row")
+            = check_box_tag :display_header_row, true, @rendering_options.options[:display_header_row], { "data-csv-select-target": "checkbox" }
+            = label_tag :display_header_row, t(".header_row"), { "data-csv-select-target": "label" }
         - if @report.summary_row_option?
           %span.inline-checkbox
             = check_box_tag :display_summary_row, true, @rendering_options.options[:display_summary_row], { "data-csv-select-target": "checkbox" }
