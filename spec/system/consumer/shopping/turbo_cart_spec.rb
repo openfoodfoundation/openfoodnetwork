@@ -27,11 +27,11 @@ RSpec.describe "Turbo cart", feature: :product_grid_view do
   end
 
   it "caps the quantity when stock runs short in the meantime" do
-    # Someone else empties the shelf while we are browsing the shop.
-    variant.update!(on_hand: 1)
-
     component_add(variant)
     expect(order.reload.line_items.first.quantity).to eq(1)
+
+    # Someone else empties the shelf while we are browsing the shop.
+    variant.update!(on_hand: 1)
 
     # The page still offers the stock loaded with the page, so we can ask
     # for more than is available now.
