@@ -267,6 +267,63 @@ RSpec.describe "full-page cart" do
       end
     end
 
+    describe "typing a quantity in the shopfront cart" do
+      let(:variant) { product_with_fee.variants.first }
+      let(:variant2) { product_with_tax.variants.first }
+      let(:unit_price) { variant.price_with_fees(distributor, order_cycle) }
+
+      def expect_cart_preview(quantity)
+        toggle_cart
+        within ".cart-sidebar" do
+          expect(page).to have_selector "#cart-variant-#{variant.id} .quantity", text: quantity.to_s
+          expect(page).to have_selector "#cart-variant-#{variant.id} .total-price",
+                                        text: with_currency(unit_price * quantity)
+        end
+      end
+
+      it "updates the cart preview price and the order when a quantity is typed" do
+        visit shop_path
+        click_add_to_cart variant
+        within_variant(variant) { find("input.variant-quantity").set("5") }
+        wait_for_cart
+
+        expect_cart_preview(5)
+        wait_for_cart
+        visit main_app.cart_path
+        expect(page).to have_field "order[line_items_attributes][0][quantity]", with: '5'
+        expect(page).to have_selector "tr.line-item.variant-#{variant.id} .cart-item-total",
+                                      text: with_currency(unit_price * 5)
+      end
+
+      it "keeps the first item's price correct when another item is added afterwards" do
+        visit shop_path
+        click_add_to_cart variant
+        within_variant(variant) { find("input.variant-quantity").set("5") }
+        wait_for_cart
+        click_add_to_cart variant2
+
+        expect_cart_preview(5)
+        wait_for_cart
+        visit main_app.cart_path
+        expect(page).to have_field "order[line_items_attributes][0][quantity]", with: '5'
+        expect(page).to have_selector "tr.line-item.variant-#{variant.id} .cart-item-total",
+                                      text: with_currency(unit_price * 5)
+      end
+
+      it "allows clearing and retyping the quantity" do
+        visit shop_path
+        click_add_to_cart variant
+        within_variant(variant) do
+          find("input.variant-quantity").send_keys(:backspace)
+          expect(page).to have_selector "input.variant-quantity"
+          find("input.variant-quantity").send_keys("3")
+        end
+        wait_for_cart
+
+        expect_cart_preview(3)
+      end
+    end
+
     context "when ordered in the same order cycle" do
       let(:address) { create(:address) }
       let(:user) { create(:user, bill_address: address, ship_address: address) }
