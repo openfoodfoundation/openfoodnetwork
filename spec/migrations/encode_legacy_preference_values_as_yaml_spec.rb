@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../db/migrate/20260901000000_encode_legacy_preference_values_as_yaml'
+require_relative '../../db/migrate/20261209130157_encode_legacy_preference_values_as_yaml'
 
 RSpec.describe EncodeLegacyPreferenceValuesAsYaml, type: :migration do
   subject(:migration) { described_class.new }
