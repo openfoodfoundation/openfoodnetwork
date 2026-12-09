@@ -5,14 +5,26 @@ module Spree
     # Some legacy rows hold a raw string that was never YAML-encoded. Every value written
     # by Rails starts with the YAML document marker ("---"), so anything else is returned
     # as it is, and so is a marker-prefixed value that still can't be parsed.
-    # Saving writes it back as valid YAML.
+    # EncodeLegacyPreferenceValuesAsYaml re-encodes those rows, so reaching either
+    # fallback means something wrote an invalid value and is reported to Bugsnag.
+    # Saving writes the value back as valid YAML.
     class LenientYAMLColumn < ActiveRecord::Coders::YAMLColumn
       def load(payload)
         return super if payload.blank?
-        return payload unless payload.start_with?("---")
+        return unreadable(payload, "missing YAML marker") unless payload.start_with?("---")
 
         super
-      rescue Psych::Exception
+      rescue Psych::Exception => e
+        unreadable(payload, e.class.name)
+      end
+
+      private
+
+      def unreadable(payload, reason)
+        Alert.raise(
+          "Preference value is not valid YAML",
+          { preference: { reason:, length: payload.length } }
+        )
         payload
       end
     end

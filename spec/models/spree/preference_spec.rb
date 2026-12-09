@@ -123,6 +123,7 @@ RSpec.describe Spree::Preference do
     }
 
     before do
+      allow(Alert).to receive(:raise)
       connection = described_class.connection
       connection.exec_update(
         "UPDATE spree_preferences SET value = #{connection.quote(raw)} " \
@@ -132,6 +133,13 @@ RSpec.describe Spree::Preference do
 
     it "loads the raw string" do
       expect(described_class.find(preference.id).value).to eq raw
+    end
+
+    it "reports it to Bugsnag" do
+      described_class.find(preference.id).value
+
+      expect(Alert).to have_received(:raise).
+        with("Preference value is not valid YAML", anything).at_least(:once)
     end
 
     # These are valid YAML, but not what was stored.
@@ -146,6 +154,19 @@ RSpec.describe Spree::Preference do
 
         expect(described_class.find(preference.id).value).to eq text
       end
+    end
+
+    it "reports a marker-prefixed value that isn't valid YAML, and loads it as a raw string" do
+      invalid = "---\nHours: Mon: 9-5"
+      connection = described_class.connection
+      connection.exec_update(
+        "UPDATE spree_preferences SET value = #{connection.quote(invalid)} " \
+        "WHERE id = #{preference.id}"
+      )
+
+      expect(described_class.find(preference.id).value).to eq invalid
+      expect(Alert).to have_received(:raise).
+        with("Preference value is not valid YAML", preference: hash_including(reason: "Psych::SyntaxError"))
     end
 
     it "can be saved, which re-encodes it as valid YAML" do
