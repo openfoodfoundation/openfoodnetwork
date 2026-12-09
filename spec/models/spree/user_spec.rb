@@ -332,4 +332,27 @@ RSpec.describe Spree::User do
       it { is_expected.to be_falsey }
     end
   end
+
+  describe "#can_be_deleted?" do
+    let(:user) { create(:user) }
+
+    subject { user.reload.can_be_deleted? }
+
+    context "when the user has no enterprises, orders or groups" do
+      it { is_expected.to be_truthy }
+    end
+
+    context "when the user owns an enterprise" do
+      before { create(:enterprise, owner: user) }
+      it { is_expected.to be_falsey }
+    end
+    context "when the user has completed orders" do
+      before { create(:completed_order_with_totals, user:) }
+      it { is_expected.to be_falsey }
+    end
+    context "when the user owns a group" do
+      before { create(:enterprise_group, owner: user) }
+      it { is_expected.to be_falsey }
+    end
+  end
 end
