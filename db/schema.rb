@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_31_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_035148) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -888,17 +888,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_000001) do
     t.boolean "propagate_all_variants", default: true
   end
 
-  create_table "spree_stock_movements", id: :serial, force: :cascade do |t|
-    t.integer "stock_item_id", null: false
-    t.integer "quantity", default: 0, null: false
-    t.string "action", limit: 255
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.integer "originator_id"
-    t.string "originator_type", limit: 255
-    t.index ["stock_item_id"], name: "index_spree_stock_movements_on_stock_item_id"
-  end
-
   create_table "spree_tax_categories", id: :serial, force: :cascade do |t|
     t.string "name", limit: 255
     t.string "description", limit: 255
@@ -1266,7 +1255,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_000001) do
   add_foreign_key "spree_stock_items", "spree_variants", column: "variant_id"
   add_foreign_key "spree_stock_locations", "spree_countries", column: "country_id"
   add_foreign_key "spree_stock_locations", "spree_states", column: "state_id"
-  add_foreign_key "spree_stock_movements", "spree_stock_items", column: "stock_item_id"
   add_foreign_key "spree_tax_rates", "spree_tax_categories", column: "tax_category_id", name: "spree_tax_rates_tax_category_id_fk"
   add_foreign_key "spree_tax_rates", "spree_zones", column: "zone_id", name: "spree_tax_rates_zone_id_fk"
   add_foreign_key "spree_users", "spree_addresses", column: "bill_address_id", name: "spree_users_bill_address_id_fk"
