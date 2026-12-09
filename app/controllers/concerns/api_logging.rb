@@ -80,6 +80,11 @@ module ApiLogging
   # scrub before writing rather than rely on the rescue in #record_api_request.
   def clean_for_logging(value, limit)
     value.to_s.dup.force_encoding(Encoding::UTF_8).scrub("").delete("\u0000").truncate(limit)
+  rescue StandardError => e
+    # Logging must never break an API request. This should not be reachable with the current code
+    # but we can't know if call to this method will always be safe.
+    Rails.logger.error("ApiLogging failed to clean a value: #{e.class}: #{e.message}")
+    ""
   end
 
   def status_for_exception(exception)
