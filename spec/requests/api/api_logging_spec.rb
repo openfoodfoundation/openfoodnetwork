@@ -181,6 +181,28 @@ RSpec.describe "API logging", feature: :api_logging do
     end
   end
 
+  describe "when the request details can't be cleaned for logging" do
+    let(:unprintable) { double(:user_agent) }
+
+    before do
+      login_as user
+      allow(unprintable).to receive(:to_s).and_raise(ArgumentError, "boom")
+      allow_any_instance_of(ActionDispatch::Request)
+        .to receive(:user_agent).and_return(unprintable)
+    end
+
+    it "still serves and records the request, leaving the value blank" do
+      expect { get "/api/v0/customers.json" }.to change { ApiLog.count }.by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(ApiLog.last).to have_attributes(
+        path: "/api/v0/customers.json",
+        user_agent: "",
+        status: 200,
+      )
+    end
+  end
+
   describe "a HEAD request" do
     before { login_as user }
 
