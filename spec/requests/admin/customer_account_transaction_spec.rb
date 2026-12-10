@@ -266,7 +266,7 @@ RSpec.describe Admin::CustomerAccountTransactionController do
       it "returns unauthorized" do
         post(admin_customer_customer_account_transaction_index_path(customer), params:)
 
-        expect(response).to redirect_to(unauthorized_path)
+        expect(response).to full_page_redirect_to(unauthorized_path)
       end
     end
   end
