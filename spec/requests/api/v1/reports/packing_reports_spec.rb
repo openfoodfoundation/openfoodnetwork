@@ -80,6 +80,19 @@ RSpec.describe "Packing reports", swagger_doc: "v1.yaml" do
       to match_array(products_for(order, other_cycle_order))
   end
 
+  %w[supplier product].each do |subtype|
+    it "returns rows for the #{subtype} packing subtype" do
+      get "/api/v1/reports/packing", params: {
+        report_subtype: subtype,
+        distributor_id: distributor.id,
+        order_cycle_id: order_cycle.id
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(json_response[:data]).to be_present
+    end
+  end
+
   it "uses the customer subtype by default" do
     get "/api/v1/reports/packing", params: {
       distributor_id: distributor.id,
