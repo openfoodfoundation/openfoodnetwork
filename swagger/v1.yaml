@@ -866,11 +866,6 @@ paths:
           maximum: 200
           default: 50
         description: Rows per page. Values above 200 are capped at 200.
-      - name: X-Api-Token
-        in: header
-        required: false
-        schema:
-          type: string
       responses:
         '200':
           description: Report rows, including an empty result

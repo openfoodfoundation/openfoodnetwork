@@ -26,26 +26,20 @@ module Api
       end
 
       def validate_filter_records
-        [
-          [OrderCycle, params[:order_cycle_id]],
-          [Enterprise, params[:distributor_id]]
-        ].each do |model, id|
-          next if id.blank? || model.where(id:).exists?
-
-          raise ActiveRecord::RecordNotFound
-        end
+        OrderCycle.find(params[:order_cycle_id]) if params[:order_cycle_id].present?
+        Enterprise.find(params[:distributor_id]) if params[:distributor_id].present?
       end
 
       def validate_dates
-        invalid_key = DATE_QUERY_FILTERS.find do |key|
-          !valid_date?(permitted_params.dig(:q, key))
-        end
-        return unless invalid_key
+        DATE_QUERY_FILTERS.each do |key|
+          next if valid_date?(permitted_params.dig(:q, key))
 
-        render status: :unprocessable_entity,
-               json: json_api_error(
-                 "#{invalid_key} #{DateTimeStringValidator.invalid_format_error}"
-               )
+          render status: :unprocessable_entity,
+                 json: json_api_error(
+                   "#{key} #{DateTimeStringValidator.invalid_format_error}"
+                 )
+          break
+        end
       end
 
       def valid_date?(value)

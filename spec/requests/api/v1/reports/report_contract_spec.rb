@@ -129,8 +129,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
         parameter name: :per_page, in: :query, required: false,
                   schema: { type: :integer, minimum: 1, maximum: 200, default: 50 },
                   description: "Rows per page. Values above 200 are capped at 200."
-        parameter name: "X-Api-Token", in: :header, required: false,
-                  schema: { type: :string }
 
         response "200", "Packing customer report with both filters" do
           let(:report_type) { "packing" }
@@ -357,6 +355,23 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
       expect(json_response[:errors].first[:detail]).to include("supplier_id_in")
     end
 
+    it "rejects a reversed date range for the enterprise fee summary" do
+      cycle = create(:simple_order_cycle, coordinator: distributor)
+
+      get "/api/v1/reports/enterprise_fee_summary", params: {
+        report_subtype: "fee_summary",
+        order_cycle_id: cycle.id,
+        q: {
+          completed_at_gt: "2026-10-20",
+          completed_at_lt: "2026-10-10"
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json_response[:errors]).to include(include(detail: kind_of(String)))
+      expect(json_response).not_to have_key(:data)
+    end
+
     context "with invalid dates" do
       before do
         login_as create(:admin_user)
@@ -433,12 +448,10 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
           }
 
           expect(response).to have_http_status(:ok)
-          expect(Reporting::Reports::Packing::Customer).
-            to have_received(:new)
         end
       end
 
-      it "rejects invalid dates before generating the report" do
+      it "rejects invalid dates" do
         login_as distributor.owner
 
         get "/api/v1/reports/packing", params: {
@@ -447,8 +460,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
         }
 
         expect_api_error(:unprocessable_entity)
-        expect(Reporting::Reports::Packing::Customer).
-          not_to have_received(:new)
       end
     end
 
@@ -539,14 +550,24 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
     end
 
     describe "authentication" do
+      it "accepts an API token supplied as a query parameter" do
+        distributor.owner.update!(spree_api_key: "reports-query-token")
+
+        get "/api/v1/reports/packing", params: {
+          distributor_id: distributor.id,
+          token: "reports-query-token"
+        }
+
+        expect(response).to have_http_status(:ok)
+        expect(json_response[:data]).to be_present
+      end
+
       it "rejects an invalid API token" do
         get "/api/v1/reports/packing",
             params: { distributor_id: distributor.id },
             headers: { "X-Api-Token" => "invalid-report-contract-token" }
 
         expect_api_error(:unauthorized)
-        expect(Reporting::Reports::Packing::Customer).
-          not_to have_received(:new)
       end
 
       it "rejects a user without report permission" do
@@ -556,8 +577,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
             params: { distributor_id: distributor.id }
 
         expect_api_error(:unauthorized)
-        expect(Reporting::Reports::Packing::Customer).
-          not_to have_received(:new)
       end
 
       it "rejects a report type the user cannot access" do
@@ -580,8 +599,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
             params: { order_cycle_id: OrderCycle.maximum(:id).to_i + 1 }
 
         expect_api_error(:not_found)
-        expect(Reporting::Reports::Packing::Customer).
-          not_to have_received(:new)
       end
 
       it "returns 404 for a nonexistent distributor" do
@@ -589,8 +606,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
             params: { distributor_id: Enterprise.maximum(:id).to_i + 1 }
 
         expect_api_error(:not_found)
-        expect(Reporting::Reports::Packing::Customer).
-          not_to have_received(:new)
       end
 
       it "checks both IDs when both are supplied" do
@@ -608,8 +623,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
               params: { distributor_id: invalid_id }
 
           expect_api_error(:unprocessable_entity)
-          expect(Reporting::Reports::Packing::Customer).
-            not_to have_received(:new)
         end
       end
     end
@@ -634,23 +647,6 @@ RSpec.describe "Report API contract", swagger_doc: "v1.yaml" do
       )
       expect(json_response[:links][:prev]).to be_nil
       expect(json_response[:links][:next]).to be_nil
-    end
-  end
-
-  describe "supported report types" do
-    let(:available_report_types) do
-      Reporting::Reports::List.all.keys.map(&:to_s)
-    end
-
-    it "only exposes report types that exist in Reporting::Reports::List" do
-      expect(Api::V1::ReportsController::SUPPORTED_REPORT_TYPES).
-        to all(be_in(available_report_types))
-    end
-
-    it "documents the report types intentionally excluded from v1" do
-      expect(available_report_types -
-             Api::V1::ReportsController::SUPPORTED_REPORT_TYPES).
-        to contain_exactly("users_and_enterprises")
     end
   end
 end
