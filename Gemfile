@@ -33,8 +33,9 @@ gem 'rails-i18n'
 
 gem "activerecord-import"
 gem "db2fog", github: "openfoodfoundation/db2fog", branch: "rails-7"
+gem "db2rclone"
 gem "fog-aws", "~> 2.0" # db2fog does not support v3
-gem "mime-types" # required by fog
+gem "mime-types" # used by ReportBlob
 
 gem "valid_email2"
 
