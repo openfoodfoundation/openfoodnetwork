@@ -570,8 +570,9 @@ RSpec.describe "As a consumer I want to view products" do
       end
     end
 
-    describe "filtering in the product grid view", feature: :product_grid_view do
+    describe "filtering in the product grid view" do
       before do
+        distributor.update!(preferred_shopfront_product_display: "grid")
         exchange1.update_attribute :pickup_time, "monday"
         add_variant_to_order_cycle(exchange1, variant)
         add_variant_to_order_cycle(exchange1, variant2)
