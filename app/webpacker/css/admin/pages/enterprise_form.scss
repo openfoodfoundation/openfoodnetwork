@@ -15,10 +15,11 @@ span.unavailable {
   color: $color-warning;
 }
 
-// Title of each enterprise settings tab
 fieldset.settings-panel {
   border-top: none;
+  display: none; // Hide until initialised
 
+  // Title of each enterprise settings tab
   > legend {
     margin: 0 0 1rem;
     padding: 0;
