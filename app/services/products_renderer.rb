@@ -7,6 +7,7 @@ class ProductsRenderer
 
   class NoProducts < RuntimeError; end
   DEFAULT_PER_PAGE = 10
+  TAXON_FILTER = "variants_primary_taxon_id_in_any"
 
   def initialize(distributor, order_cycle, customer, args = {}, **options)
     @distributor = distributor
@@ -113,11 +114,22 @@ class ProductsRenderer
   end
 
   def filter(query)
-    query.ransack(args[:q]).result.to_a
+    # Ransack would match the taxon against all variants of a product, including the ones that
+    # aren't distributed. Match it against the distributed variants instead, the same ones that
+    # are rendered, so that a returned product always has a variant to show.
+    if taxon_ids.present?
+      distributed_variant_products = distributed_products.variants_relation.
+        where(primary_taxon_id: taxon_ids).
+        reselect(:product_id)
+
+      query = query.where(id: distributed_variant_products)
+    end
+
+    query.ransack(args[:q]&.except(TAXON_FILTER)).result.to_a
   end
 
   def taxon_ids
-    args[:q]&.dig("variants_primary_taxon_id_in_any")
+    args[:q]&.dig(TAXON_FILTER)
   end
 
   def paginate(results)
