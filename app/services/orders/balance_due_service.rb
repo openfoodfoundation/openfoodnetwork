@@ -47,7 +47,7 @@ module Orders
     end
 
     def adjustment
-      order.all_adjustments.find_by(originator_type: "Customer")
+      order.all_adjustments.balance_due.take
     end
 
     # The orders carried over since the customer's balance was last zero or in credit.
