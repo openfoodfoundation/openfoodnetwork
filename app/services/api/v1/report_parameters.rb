@@ -3,35 +3,6 @@
 module Api
   module V1
     class ReportParameters
-      ID_KEYS = {
-        "xero_invoices" => [:order_cycle_id_eq, :distributor_id_eq],
-        "payments" => [:order_cycle_id_in, :distributor_id_eq],
-        "sales_tax" => [:order_cycle_id_in, :distributor_id_eq],
-        "packing" => [:order_cycle_id_in, :order_distributor_id_in]
-      }.freeze
-
-      SUBTYPE_ID_KEYS = {
-        ["enterprise_fee_summary", "fee_summary"] =>
-          [:order_cycle_ids, :distributor_ids]
-      }.freeze
-
-      DEFAULT_ID_KEYS = [:order_cycle_id_in, :distributor_id_in].freeze
-
-      DATE_KEYS = {
-        "packing" => {
-          completed_at_gt: :order_completed_at_gt,
-          completed_at_lt: :order_completed_at_lt
-        }
-      }.freeze
-
-      DEFAULT_DATE_KEYS = {
-        completed_at_gt: :completed_at_gt,
-        completed_at_lt: :completed_at_lt
-      }.freeze
-
-      private_constant :ID_KEYS, :SUBTYPE_ID_KEYS, :DEFAULT_ID_KEYS,
-                       :DATE_KEYS, :DEFAULT_DATE_KEYS
-
       def initialize(report_type, report_subtype, params)
         @report_type = report_type
         @report_subtype = report_subtype
@@ -39,78 +10,108 @@ module Api
       end
 
       def to_h
-        translated_params.merge(
-          report_format: "json",
-          report_subtype: @report_subtype
-        )
+        translated_params.merge(report_format: "json", report_subtype: @report_subtype)
       end
 
       private
 
       def translated_params
         case @report_type
-        when "customers"
-          top_level_ids.merge(q: permitted_query_filters)
-        when "products_and_inventory"
-          top_level_ids
+        when "packing"
+          packing_params
+        when "customers", "products_and_inventory"
+          top_level_params
         when "order_cycle_management"
-          { order_cycle_id: @params[:order_cycle_id] }.
-            merge(translated_filter_params(nil, :distributor_id_in))
+          order_cycle_management_params
+        when "xero_invoices"
+          xero_params
+        when "payments", "sales_tax"
+          payment_params
+        when "enterprise_fee_summary"
+          enterprise_fee_params
         else
-          translated_filter_params(*query_id_keys)
+          order_params
         end
+      end
+
+      def top_level_params
+        return top_level_ids.merge(q: query_filters) if @report_type == "customers"
+
+        top_level_ids
+      end
+
+      def enterprise_fee_params
+        @report_subtype == "fee_summary" ? fee_summary_params : order_params
       end
 
       def top_level_ids
-        {
-          order_cycle_id: @params[:order_cycle_id],
-          distributor_id: @params[:distributor_id]
-        }
+        { order_cycle_id: @params[:order_cycle_id], distributor_id: @params[:distributor_id] }
       end
 
-      def query_id_keys
-        SUBTYPE_ID_KEYS.fetch([@report_type, @report_subtype]) do
-          ID_KEYS.fetch(@report_type, DEFAULT_ID_KEYS)
-        end
-      end
-
-      def translated_filter_params(cycle_key, distributor_key)
-        filters = permitted_query_filters
-        dates = filters.extract!(:completed_at_gt, :completed_at_lt)
-        filters.merge!(id_filters(cycle_key, distributor_key))
-        filters.merge!(translated_dates(dates))
-
+      def packing_params
+        filters = {
+          order_cycle_id_in: id_array(@params[:order_cycle_id]),
+          order_distributor_id_in: id_array(@params[:distributor_id])
+        }.compact
+        filters.merge!(
+          order_completed_at_gt: query_filters[:completed_at_gt].presence,
+          order_completed_at_lt: query_filters[:completed_at_lt].presence
+        )
         { q: filters }
       end
 
-      def id_filters(cycle_key, distributor_key)
-        filters = {}
-
-        if cycle_key && @params[:order_cycle_id].present?
-          filters[cycle_key] = id_filter_value(cycle_key, @params[:order_cycle_id])
-        end
-
-        if distributor_key && @params[:distributor_id].present?
-          filters[distributor_key] = id_filter_value(distributor_key, @params[:distributor_id])
-        end
-
-        filters
+      def order_cycle_management_params
+        filters = { distributor_id_in: id_array(@params[:distributor_id]) }.compact
+        { order_cycle_id: @params[:order_cycle_id], q: filters.merge(date_filters) }
       end
 
-      def id_filter_value(key, value)
-        key.to_s.end_with?("_eq") ? value : [value]
+      def xero_params
+        filters = {
+          order_cycle_id_eq: @params[:order_cycle_id].presence,
+          distributor_id_eq: @params[:distributor_id].presence
+        }.compact
+        { q: filters.merge(date_filters) }
       end
 
-      def permitted_query_filters
+      def payment_params
+        filters = {
+          order_cycle_id_in: id_array(@params[:order_cycle_id]),
+          distributor_id_eq: @params[:distributor_id].presence
+        }.compact
+        { q: filters.merge(date_filters) }
+      end
+
+      def fee_summary_params
+        filters = {
+          order_cycle_ids: id_array(@params[:order_cycle_id]),
+          distributor_ids: id_array(@params[:distributor_id])
+        }.compact
+        { q: filters.merge(date_filters) }
+      end
+
+      def order_params
+        filters = {
+          order_cycle_id_in: id_array(@params[:order_cycle_id]),
+          distributor_id_in: id_array(@params[:distributor_id])
+        }.compact
+        { q: filters.merge(date_filters) }
+      end
+
+      def id_array(value)
+        [value] if value.present?
+      end
+
+      def query_filters
         filters = @params[:q]
         filters.respond_to?(:to_h) ? filters.to_h.symbolize_keys : {}
       end
 
       # Explicit nil bounds prevent report defaults from adding a date window.
-      def translated_dates(dates)
-        DATE_KEYS.fetch(@report_type, DEFAULT_DATE_KEYS).to_h do |source, target|
-          [target, dates[source].presence]
-        end
+      def date_filters
+        {
+          completed_at_gt: query_filters[:completed_at_gt].presence,
+          completed_at_lt: query_filters[:completed_at_lt].presence
+        }
       end
     end
   end

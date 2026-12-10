@@ -84,4 +84,25 @@ RSpec.describe "Customer reports", swagger_doc: "v1.yaml" do
     expect(response).to have_http_status(:ok)
     expect(json_response[:data]).to eq([])
   end
+  it "filters orders using both completion-date bounds" do
+    order.update_columns(completed_at: Time.zone.parse("2026-10-15 12:00:00"))
+    other_cycle_order.update_columns(completed_at: Time.zone.parse("2026-10-10 12:00:00"))
+    later_order = create(
+      :completed_order_with_totals,
+      distributor:,
+      order_cycle:
+    ).tap(&:finalize!)
+    later_order.update_columns(completed_at: Time.zone.parse("2026-10-20 12:00:00"))
+
+    get "/api/v1/reports/customers", params: {
+      distributor_id: distributor.id,
+      q: {
+        completed_at_gt: "2026-10-14",
+        completed_at_lt: "2026-10-16"
+      }
+    }
+
+    expect(response).to have_http_status(:ok)
+    expect(returned_emails).to eq([order.email])
+  end
 end

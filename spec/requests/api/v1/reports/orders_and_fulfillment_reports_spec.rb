@@ -3,7 +3,33 @@
 require "swagger_helper"
 
 RSpec.describe "Orders and fulfillment reports", swagger_doc: "v1.yaml" do
-  include_context "API report orders"
+  let(:distributor) { create(:distributor_enterprise) }
+  let(:other_distributor) { create(:distributor_enterprise) }
+  let(:coordinator) { create(:distributor_enterprise) }
+  let(:order_cycle) { create(:simple_order_cycle, coordinator:) }
+  let(:other_order_cycle) { create(:simple_order_cycle, coordinator:) }
+
+  let!(:order) { completed_order(distributor, order_cycle) }
+  let(:other_hub_order) { completed_order(other_distributor, order_cycle) }
+  let(:other_cycle_order) { completed_order(distributor, other_order_cycle) }
+
+  before do
+    login_as distributor.owner
+  end
+
+  def completed_order(hub, cycle)
+    create(
+      :completed_order_with_totals,
+      distributor: hub,
+      order_cycle: cycle
+    ).tap(&:finalize!)
+  end
+
+  def returned_values(field)
+    json_response[:data].
+      filter_map { |row| row[field].presence&.to_s }.
+      uniq
+  end
 
   {
     "orders_and_fulfillment" => "order_cycle_customer_totals"

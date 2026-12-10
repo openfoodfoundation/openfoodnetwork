@@ -122,6 +122,29 @@ RSpec.describe "Enterprise fee tax reports", swagger_doc: "v1.yaml" do
         expect(returned_fee_names).not_to include("Other hub fee")
       end
 
+      it "filters fee rows using both completion-date bounds" do
+        Spree::Order.where(distributor:, order_cycle:).
+          update_all(completed_at: Time.zone.parse("2026-10-15 12:00:00"))
+        Spree::Order.where(distributor:, order_cycle: other_order_cycle).
+          update_all(completed_at: Time.zone.parse("2026-10-10 12:00:00"))
+        later_cycle = create(:simple_order_cycle, coordinator: distributor)
+        later_order = create_fee_order(distributor, later_cycle, "Later fee")
+        later_order.update_columns(completed_at: Time.zone.parse("2026-10-20 12:00:00"))
+
+        get "/api/v1/reports/enterprise_fee_summary", params: {
+          report_subtype: subtype,
+          distributor_id: distributor.id,
+          q: {
+            completed_at_gt: "2026-10-14",
+            completed_at_lt: "2026-10-16"
+          }
+        }
+
+        expect(response).to have_http_status(:ok)
+        expect(returned_fee_names).to include("Selected fee")
+        expect(returned_fee_names).not_to include("Other cycle fee", "Later fee", "Other hub fee")
+      end
+
       it "excludes fees from an unrelated hub and order cycle" do
         unrelated_hub = create(
           :distributor_enterprise,
