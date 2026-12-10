@@ -57,6 +57,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130157) do
     t.index ["enterprise_id"], name: "index_adjustment_metadata_on_enterprise_id"
   end
 
+  create_table "api_logs", force: :cascade do |t|
+    t.string "path", limit: 255, null: false
+    t.string "request_method", limit: 10, null: false
+    t.integer "status", null: false
+    t.bigint "user_id"
+    t.string "user_agent", limit: 512
+    t.boolean "internal", default: false, null: false
+    t.datetime "created_at", null: false
+    t.string "api_client", limit: 255
+    t.index ["created_at"], name: "index_api_logs_on_created_at"
+    t.index ["path"], name: "index_api_logs_on_path"
+    t.index ["user_id"], name: "index_api_logs_on_user_id"
+  end
+
   create_table "column_preferences", id: :serial, force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "action_name", limit: 255, null: false
@@ -1179,6 +1193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130157) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "adjustment_metadata", "enterprises", name: "adjustment_metadata_enterprise_id_fk"
   add_foreign_key "adjustment_metadata", "spree_adjustments", column: "adjustment_id", name: "adjustment_metadata_adjustment_id_fk", on_delete: :cascade
+  add_foreign_key "api_logs", "spree_users", column: "user_id", on_delete: :nullify
   add_foreign_key "connected_apps", "enterprises"
   add_foreign_key "coordinator_fees", "enterprise_fees", name: "coordinator_fees_enterprise_fee_id_fk"
   add_foreign_key "coordinator_fees", "order_cycles", name: "coordinator_fees_order_cycle_id_fk"

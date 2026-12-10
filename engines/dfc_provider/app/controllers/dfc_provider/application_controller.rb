@@ -6,6 +6,7 @@ module DfcProvider
     class Unauthorized < StandardError; end
 
     include ActiveStorage::SetCurrent
+    include ApiLogging
 
     protect_from_forgery with: :null_session
 
@@ -18,6 +19,15 @@ module DfcProvider
     respond_to :json
 
     private
+
+    # Log only a user that has already been resolved, without starting authentication: the
+    # controllers which skip authorization are public, and resolving a user there would parse
+    # whatever bearer token the caller sent. Authenticated controllers have already set
+    # @current_user in check_authorization. It is an ApiUser for a DFC platform client, which
+    # has no Spree::User record to point at and is logged by client id instead.
+    def api_user_for_logging
+      @current_user
+    end
 
     def require_permission(scope)
       return if current_user.is_a? Spree::User
