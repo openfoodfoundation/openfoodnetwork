@@ -43,4 +43,28 @@ RSpec.describe Spree::Preferences::Store do
   it "should return nil when key can't be found and fallback value is not supplied" do
     expect(@store.get(:random_key)).to be_nil
   end
+
+  context "when the stored value is a legacy raw string that isn't valid YAML" do
+    let(:raw) { "<div>Hours: Tues 9-5. Pickup: at the barn</div>" }
+
+    before do
+      @store.set :legacy, "seed", :text
+      connection = Spree::Preference.connection
+      connection.exec_update(
+        "UPDATE spree_preferences SET value = #{connection.quote(raw)} WHERE key = 'legacy'"
+      )
+      Rails.cache.clear
+    end
+
+    it "gets the raw string" do
+      expect(@store.get(:legacy)).to eq raw
+    end
+
+    it "sets a new value" do
+      @store.set :legacy, "new value", :text
+
+      Rails.cache.clear
+      expect(@store.get(:legacy)).to eq "new value"
+    end
+  end
 end
