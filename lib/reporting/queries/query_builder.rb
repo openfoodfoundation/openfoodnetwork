@@ -71,6 +71,18 @@ module Reporting
           else(display_name)
       end
 
+      # Weight of the whole line. Products sold by weight use the final weight, which can be
+      # changed in Bulk Order Management, converted to the variant's unit (e.g. g or kg).
+      def line_item_total_weight
+        final_weight_volume = line_item_table[:final_weight_volume]
+        variant_unit_scale = cast(variant_table[:variant_unit_scale], "numeric")
+
+        Case.new.
+          when(variant_table[:variant_unit].eq("weight").and(final_weight_volume.not_eq(nil))).
+          then(round(final_weight_volume / variant_unit_scale, places: 3)).
+          else(line_item_table[:weight] * line_item_table[:quantity])
+      end
+
       private
 
       def summary_row_title

@@ -204,6 +204,49 @@ RSpec.describe "Packing Reports" do
       end
     end
 
+    describe "weight" do
+      let(:line_item) { build(:line_item_with_shipment, variant:, quantity: 2) }
+
+      context "with a variant sold by weight in grams" do
+        let(:variant) {
+          create(:variant, variant_unit: "weight", variant_unit_scale: 1, unit_value: 500)
+        }
+
+        it "shows the weight of the whole line" do
+          expect(report_data.first["weight"]).to eq "1000.0"
+        end
+
+        it "shows the weight changed in Bulk Order Management" do
+          line_item.update!(final_weight_volume: 900)
+
+          expect(report_data.first["weight"]).to eq "900.0"
+        end
+      end
+
+      context "with a variant sold by the kilogram" do
+        let(:variant) {
+          create(:variant, variant_unit: "weight", variant_unit_scale: 1000, unit_value: 1000)
+        }
+
+        it "shows the weight in kilograms" do
+          line_item.update!(final_weight_volume: 1500)
+
+          expect(report_data.first["weight"]).to eq "1.5"
+        end
+      end
+
+      context "with a variant sold by item" do
+        let(:variant) {
+          create(:variant, variant_unit: "items", variant_unit_name: "bunch",
+                           variant_unit_scale: nil, weight: 0.3)
+        }
+
+        it "shows the variant's weight times the quantity" do
+          expect(report_data.first["weight"]).to eq "0.6"
+        end
+      end
+    end
+
     context "shipping method and shipment state" do
       it "includes shipping method and shipment state" do
         expect(report_data.first["shipping_method"]).to eq order.shipping_method.name
