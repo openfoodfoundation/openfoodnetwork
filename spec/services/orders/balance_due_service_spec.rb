@@ -37,6 +37,16 @@ RSpec.describe Orders::BalanceDueService do
         )
       end
 
+      it "isn't discounted by a voucher" do
+        subject.apply
+        voucher = create(:voucher_percentage_rate, amount: 100, enterprise: distributor)
+        voucher.create_adjustment(voucher.code, order)
+        VoucherAdjustmentsService.new(order).update
+        order.update_order!
+
+        expect(order.total).to eq(0.57)
+      end
+
       it "doesn't add tax to the balance due" do
         subject.apply
 
