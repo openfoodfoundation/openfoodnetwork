@@ -1,0 +1,39 @@
+<%
+  host   = ENV["S3_BACKUPS_HOST"].presence
+  scheme = ENV["S3_BACKUPS_SCHEME"].presence || "https"
+  region = ENV["S3_BACKUPS_REGION"].presence || ENV["S3_REGION"].presence
+
+  if host
+    access_key = ENV["S3_BACKUPS_ACCESS_KEY"]
+    secret     = ENV["S3_BACKUPS_SECRET"]
+  else
+    # Same as db2fog: AWS backups reuse the image-storage keys.
+    access_key = Spree::Config[:s3_access_key]
+    secret     = Spree::Config[:s3_secret]
+  end
+%>
+default: &default
+  bucket: <%= ENV["S3_BACKUPS_BUCKET"].to_s.to_json %>
+  retention:
+    keep_last: 6       # backups run every 4 hours: the last 24 h
+    keep_daily: 7
+    keep_weekly: 520   # db2fog kept one per week forever
+  rclone:
+    type: s3
+    provider: <%= host ? "Other" : "AWS" %>
+<% if host %>
+    endpoint: <%= "#{scheme}://#{host}".to_json %>
+<% end %>
+<% if region %>
+    region: <%= region.to_json %>
+<% end %>
+    access_key_id: <%= access_key.to_s.to_json %>
+    secret_access_key: <%= secret.to_s.to_json %>
+    # Don't try to create/check the bucket: needs fewer permissions.
+    no_check_bucket: true
+
+production:
+  <<: *default
+
+staging:
+  <<: *default
