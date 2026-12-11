@@ -465,6 +465,124 @@ RSpec.describe Spree::Admin::PaymentsController do
     end
   end
 
+  describe "POST /admin/orders/:order_number/payments/pay_with_credit" do
+    let(:customer_credit_service) { instance_double(Orders::CustomerCreditService) }
+
+    context "with a mocked service" do
+      before do
+        allow(Orders::CustomerCreditService).to receive(:new).and_return(customer_credit_service)
+      end
+
+      it "pays the order with credit, on behalf of the current user" do
+        success_response = Orders::CustomerCreditService::Response.new(
+          success: true, message: "$10.00 of customer credit used to pay this order"
+        )
+        expect(customer_credit_service).to receive(:pay_order).with(user:)
+          .and_return(success_response)
+
+        post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+        expect(response).to redirect_to(admin_order_payments_path(order))
+        expect(flash[:success]).to eq "$10.00 of customer credit used to pay this order"
+      end
+
+      context "when the payment fails" do
+        it "redirects to payments page with the error" do
+          failure_response = Orders::CustomerCreditService::Response.new(
+            success: false, message: "Some error"
+          )
+          expect(customer_credit_service).to receive(:pay_order).and_return(failure_response)
+
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          expect(response).to redirect_to(admin_order_payments_path(order))
+          expect(flash[:error]).to eq "Some error"
+        end
+      end
+
+      context "when the user doesn't manage the order's shop" do
+        # Created after the order, so the order's products don't use its enterprise as producer
+        let(:other_user) { create(:enterprise_user) }
+
+        it "doesn't pay the order" do
+          sign_in other_user
+          expect(customer_credit_service).not_to receive(:pay_order)
+
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          expect(response).to redirect_to(unauthorized_path)
+        end
+      end
+    end
+
+    # Order total is 36.00, including a 10.00 fee for the pending cash payment
+    context "when the credit covers part of the balance due" do
+      let(:cash_payment) { order.payments.first }
+
+      before { create(:customer_account_transaction, amount: 20, customer: order.customer) }
+
+      it "adds a payment for the remaining amount, " \
+         "with the payment method of the voided payment" do
+        post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+        expect(cash_payment.reload.state).to eq "void"
+        remainder = order.payments.reload.incomplete.sole
+        expect(remainder.payment_method).to eq cash_payment.payment_method
+        # The cash payment fee applies again to the remaining amount
+        expect(order.reload.total).to eq 36.00
+        expect(remainder.amount).to eq 16.00
+        expect(order.outstanding_balance.amount).to eq 16.00
+      end
+
+      context "when the order is resumed" do
+        before { order.update_columns(state: "resumed") }
+
+        it "includes the payment fee in the remaining amount" do
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          remainder = order.payments.reload.incomplete.sole
+          expect(remainder.amount).to eq 16.00
+          expect(order.reload.outstanding_balance.amount).to eq 16.00
+        end
+      end
+
+      context "when the remaining payment can't be added" do
+        before do
+          allow_any_instance_of(Spree::Admin::PaymentsController)
+            .to receive(:add_remaining_payment).and_raise(StandardError, "Remainder error")
+        end
+
+        it "doesn't change anything" do
+          expect(Alert).to receive(:raise).with(StandardError)
+
+          post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+          expect(response).to redirect_to(admin_order_payments_path(order))
+          expect(flash[:error]).to eq "The payment for the remaining amount could not be " \
+                                      "added, so the order wasn't paid with credit. " \
+                                      "Nothing has been changed."
+          expect(order.payments.reload.customer_credit).to be_empty
+          expect(cash_payment.reload.state).to eq "checkout"
+          expect(order.customer.credit_balance).to eq 20.00
+        end
+      end
+    end
+
+    context "when the credit covers the balance due" do
+      before { create(:customer_account_transaction, amount: 100, customer: order.customer) }
+
+      it "pays with credit and doesn't add another payment" do
+        post("/admin/orders/#{order.number}/payments/pay_with_credit")
+
+        credit_payment = order.payments.reload.customer_credit.sole
+        expect(credit_payment.state).to eq "completed"
+        expect(credit_payment.amount).to eq 26.00
+        expect(order.payments.incomplete).to be_empty
+        expect(order.reload.payment_state).to eq "paid"
+      end
+    end
+  end
+
   def add_voucher_to_order(voucher, order)
     voucher.create_adjustment(voucher.code, order)
     OrderManagement::Order::Updater.new(order).update_voucher

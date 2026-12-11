@@ -5,7 +5,7 @@ module Spree
     class PaymentsController < Spree::Admin::BaseController
       before_action :load_order
       before_action :load_payment, only: [:fire, :show]
-      before_action :load_data, except: [:credit_customer]
+      before_action :load_data, except: [:credit_customer, :pay_with_credit]
       before_action :can_transition_to_payment
       # We ensure that items are in stock before all screens if the order is in the Payment state.
       # This way, we don't allow someone to enter credit card details for an order only to be told
@@ -16,7 +16,9 @@ module Spree
 
       def index
         @payments = @order.payments
-        redirect_to new_admin_order_payment_url(@order) if @payments.empty?
+        return redirect_to new_admin_order_payment_url(@order) if @payments.empty?
+
+        load_customer_credit
       end
 
       def new
@@ -104,7 +106,60 @@ module Spree
         redirect_to admin_order_payments_path(@order)
       end
 
+      def pay_with_credit
+        response = nil
+        # Locking the order stops other requests from adding a payment to it in the meantime.
+        # It also makes it all or nothing: if the remaining payment fails, the credit payment is
+        # rolled back too.
+        OrderLocker.lock_order_and_variants(@order) do
+          # Pending payments are voided when paying with credit, we reuse their payment method
+          # for the remaining amount
+          payment_method = ::Orders::FindPaymentService.new(@order)
+            .last_pending_payment_excluding_credit&.payment_method
+          response = customer_credit_service.pay_order(user: spree_current_user)
+          add_remaining_payment(payment_method) if response.success?
+        end
+
+        if response.success?
+          flash[:success] = response.message
+        else
+          flash[:error] = response.message
+        end
+
+        redirect_to admin_order_payments_path(@order)
+      rescue StandardError => e
+        Alert.raise(e)
+        flash[:error] = t(".remaining_payment_failed")
+        redirect_to admin_order_payments_path(@order)
+      end
+
       private
+
+      def customer_credit_service
+        @customer_credit_service ||= ::Orders::CustomerCreditService.new(@order)
+      end
+
+      def load_customer_credit
+        @available_credit = @order.customer&.credit_balance
+        @can_pay_with_credit = customer_credit_service.can_pay?
+        return unless customer_credit_service.cannot_pay_reason == :pending_gateway_payment
+
+        @pay_with_credit_hint = customer_credit_service.can_pay_message
+      end
+
+      def add_remaining_payment(payment_method)
+        @order.reload
+        return if payment_method.nil? || @order.outstanding_balance.zero?
+
+        payment = @order.payments.create!(
+          payment_method:, amount: @order.outstanding_balance.amount, state: "checkout"
+        )
+        # The new payment may come with a fee, which adds to the amount to pay
+        @order.update_order!
+        # update_order! sets the pending payment amount for complete orders, but not for resumed
+        # ones (OrderManagement::Order::Updater#update_pending_payment)
+        payment.update!(amount: @order.outstanding_balance.amount)
+      end
 
       def load_payment_source
         if @payment.payment_method.is_a?(Gateway::StripeSCA) &&
