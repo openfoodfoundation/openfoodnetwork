@@ -56,7 +56,9 @@ class ProductsRenderer
   def variants_view(product)
     simple_product = ViewData::SimpleProduct.new(**product.slice(*ViewData::SimpleProduct.members))
 
-    variants_for_shop_by_id[product.id].map do |variant|
+    # A product with no variant for this shop would otherwise raise here before the response
+    # is finished, which leaves the shopfront spinner running (see #15104).
+    variants_for_shop_by_id.fetch(product.id, []).map do |variant|
       presenter = VariantPresenter.new(
         variant:, distributor:, order_cycle:, enterprise_fee_calculator:
       )

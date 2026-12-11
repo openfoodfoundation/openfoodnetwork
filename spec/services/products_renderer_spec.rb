@@ -70,6 +70,21 @@ RSpec.describe ProductsRenderer do
         expect(products_renderer.pagination.count).to eq(2)
       end
 
+      it "renders a product with no variant for this shop instead of raising" do
+        # Defence in depth for #15104: the taxon filter now keeps such products out, but a
+        # product that still comes back without a variant must not raise in the middle of the
+        # response, which is what left the shopfront spinner running.
+        products_renderer = described_class.new(distributor, order_cycle, customer, {})
+        allow(products_renderer).to receive(:variants_for_shop).and_return([])
+
+        products = products_renderer.products_view
+
+        expect(products.map(&:id)).to match_array(
+          [product_apples.id, product_banana_bread.id, product_cherries.id, product_doughnuts.id]
+        )
+        expect(products.map(&:variants)).to all(be_empty)
+      end
+
       it "filters products by name_or_meta_keywords_or_variants_display_as_or_" \
          "variants_display_name_or_variants_enterprise_name_cont" do
         params = [:name, :meta_keywords, :variants_display_as, :variants_display_name,
