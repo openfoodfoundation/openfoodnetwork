@@ -26,8 +26,8 @@ module Api
       end
 
       def validate_filter_records
-        OrderCycle.find(params[:order_cycle_id]) if params[:order_cycle_id].present?
-        Enterprise.find(params[:distributor_id]) if params[:distributor_id].present?
+        OrderCycle.find(params.expect(:order_cycle_id)) if params[:order_cycle_id].present?
+        Enterprise.find(params.expect(:distributor_id)) if params[:distributor_id].present?
       end
 
       def validate_dates
