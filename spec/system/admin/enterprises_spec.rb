@@ -597,6 +597,30 @@ RSpec.describe '
         expect(page).to have_field "Allow guest checkout"
         expect(page).to have_content recommendation
       end
+
+      it "displays products as a grid or as a list" do
+        expect(page).to have_checked_field "As list"
+
+        choose "As grid (BETA)"
+        click_button 'Update'
+
+        expect(flash_message)
+          .to eq('Enterprise "First Distributor" has been successfully updated!')
+        expect(distributor1.reload.preferred_shopfront_product_display).to eq "grid"
+        expect(distributor1).to be_shopfront_grid_view
+
+        visit edit_admin_enterprise_path(distributor1)
+        within(".side_menu") { find(:link, "Shop Preferences").trigger("click") }
+        expect(page).to have_checked_field "As grid (BETA)"
+
+        choose "As list"
+        click_button 'Update'
+
+        expect(flash_message)
+          .to eq('Enterprise "First Distributor" has been successfully updated!')
+        expect(distributor1.reload.preferred_shopfront_product_display).to eq "list"
+        expect(distributor1).not_to be_shopfront_grid_view
+      end
     end
 
     describe "setting ordering preferences" do

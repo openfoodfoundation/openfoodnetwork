@@ -22,6 +22,14 @@
       %trix-editor{ input: "enterprise_preferred_shopfront_closed_message", "data-controller": "trixeditor", placeholder: t('.shopfront_closed_message.placeholder'), "aria-labelledby": "shopfront_closed_message_title" }
 
   = render SettingsSectionComponent.new(id: "shop_preferences_product_display", title: t('.sections.product_display')) do
+    = render SettingsRowComponent.new(id: "product_display", title: t('.product_display.title'), description: t_without_fallback('.product_display.description')) do
+      .settings-row-option
+        = f.radio_button :preferred_shopfront_product_display, :list
+        = f.label :preferred_shopfront_product_display, t('.product_display.as_list'), value: :list
+      .settings-row-option
+        = f.radio_button :preferred_shopfront_product_display, :grid
+        = f.label :preferred_shopfront_product_display, t('.product_display.as_grid'), value: :grid
+
     = render SettingsRowComponent.new(id: "product_order", title: t('.product_order.title'), description: t_without_fallback('.product_order.description'), class: "settings-row-with-preview") do
       - sorting_method = @enterprise.preferred_shopfront_product_sorting_method
       .settings-row-option
