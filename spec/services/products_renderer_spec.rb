@@ -70,6 +70,25 @@ RSpec.describe ProductsRenderer do
         expect(product_ids).to eq([product_apples.id])
       end
 
+      context "when search filter out all variants of a product" do
+        it "returns the product with no variants" do
+          # Out of stock variant
+          product_cherries.variants.first.update(on_hand: 0, on_demand: false)
+          # Variant that will be filtered out
+          cherry_cake = create(:variant, product: product_cherries, primary_taxon_id: cakes.id)
+          exchange.variants << cherry_cake
+
+          products_renderer = described_class.new(
+            distributor, order_cycle, customer,
+            { q: { "variants_primary_taxon_id_in_any" => [fruits.id] } }
+          )
+
+          products = products_renderer.products_view
+          expect(products.map(&:id)).to eq([product_apples.id, product_cherries.id])
+          expect(products.last.variants).to be_empty
+        end
+      end
+
       context "when property is set" do
         let(:property_organic) { Spree::Property.create! name: 'Organic', presentation: 'Organic' }
         let(:property_conventional) {
@@ -362,6 +381,19 @@ RSpec.describe ProductsRenderer do
         expect(pagination.count).to eq 3
         expect(pagination.page).to eq 2
         expect(pagination.last).to eq 2
+      end
+
+      it "keeps a permitted search in page links" do
+        args[:per_page] = 1
+        args[:q] = { search_param => "a" }
+
+        url = CGI.unescape(products_renderer.pagination.page_url(:next))
+        expect(url).to eq "?q[#{search_param}]=a&page=2&per_page=1"
+      end
+
+      def search_param
+        "name_or_meta_keywords_or_variants_display_as_or_variants_display_name_or_" \
+          "variants_enterprise_name_cont"
       end
     end
 

@@ -5,6 +5,13 @@ class ProductsController < BaseController
 
   PER_PAGE = 30
   MOBILE_PER_PAGE = 15
+  SEARCH_PARAM = "name_or_meta_keywords_or_variants_display_as_or_variants_display_name_or_" \
+                 "variants_enterprise_name_cont"
+  # The shop's search and filters, see ProductsCtrl in Darkswarm
+  SEARCH_FILTERS = [
+    SEARCH_PARAM,
+    { with_properties: [], variants_primary_taxon_id_in_any: [] }
+  ].freeze
 
   before_action :order_cycle, only: :index
   helper_method :use_turbo_cart?
@@ -127,7 +134,7 @@ class ProductsController < BaseController
 
   def search_params
     { page: 1, per_page: per_page }.merge(
-      params.permit(:page, :per_page, q: [{ with_properties: [] }])
+      params.permit(:page, :per_page, q: SEARCH_FILTERS)
     ).with_indifferent_access
   end
 

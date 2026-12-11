@@ -53,6 +53,8 @@ class ProductsRenderer
   attr_reader :order_cycle, :distributor, :customer, :args, :options
 
   def variants_view(product)
+    return [] if variants_for_shop_by_id[product.id].nil?
+
     simple_product = ViewData::SimpleProduct.new(**product.slice(*ViewData::SimpleProduct.members))
 
     variants_for_shop_by_id[product.id].map do |variant|
