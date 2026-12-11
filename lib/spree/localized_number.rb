@@ -58,20 +58,12 @@ module Spree
       # Replace all Currency Symbols, Letters and -- from the string
       number = number.gsub(/[^\d.,-]/, '')
 
-      add_trailing_zeros(number)
+      decimal_mark = CurrentConfig.get(:currency_decimal_mark)
+      thousands_separator = CurrentConfig.get(:currency_thousands_separator)
 
-      # Replace all (.) and (,) so the string result becomes in "cents"
-      number = number.gsub(/[.,]/, '')
-      number.to_d / 100 # Let to_decimal do the rest
-    end
-
-    def self.add_trailing_zeros(number)
-      # If string ends in a single digit (e.g. ,2), make it
-      # ,20 in order for the result to be in "cents"
-      number << "0" if number =~ /^.*[.,]\d{1}$/
-
-      # If does not end in ,00 / .00 then add trailing 00 to turn it into cents
-      number << "00" unless number =~ /^.*[.,]\d{2}$/
+      number = number.gsub(thousands_separator, '') if thousands_separator.present?
+      number = number.sub(decimal_mark, '.') if decimal_mark.present?
+      number.to_d
     end
 
     private
