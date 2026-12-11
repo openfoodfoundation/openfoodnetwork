@@ -420,6 +420,17 @@ RSpec.describe Spree::Order do
       expect(order.pre_discount_total).to eq(12.00)
     end
 
+    it "excludes a balance carried over from previous orders" do
+      order.adjustments.create!(
+        amount: 3.00, label: "Balance due", originator: create(:customer), order:,
+        state: "closed"
+      )
+      order.update_order!
+
+      # order total (10.00), without the balance due (3.00)
+      expect(order.pre_discount_total).to eq(10.00)
+    end
+
     context "with customer credit pending payment" do
       it "deducts any pending payment" do
         order.payments.create!(payment_method: Spree::PaymentMethod.customer_credit, amount: 5.00,

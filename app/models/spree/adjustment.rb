@@ -73,6 +73,8 @@ module Spree
       voucher.joins(:metadata).where(metadata: { fee_name: "Tax", fee_type: "Voucher" })
     }
     scope :non_voucher, -> { where.not(originator_type: "Voucher") }
+    # A balance carried over from the customer's previous orders, see Orders::BalanceDueService
+    scope :balance_due, -> { where(originator_type: "Customer") }
     scope :inclusive, -> { where(included: true) }
     scope :additional, -> { where(included: false) }
     scope :legacy_tax, -> { additional.tax.where(adjustable_type: "Spree::Order") }

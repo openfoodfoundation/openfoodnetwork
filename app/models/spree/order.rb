@@ -202,10 +202,12 @@ module Spree
       line_items.inject(0.0) { |sum, li| sum + li.amount }
     end
 
-    # Order total without pending payment or any applied discounts from vouchers
+    # Order total without pending payment or any applied discounts from vouchers.
+    # A balance carried over from previous orders isn't part of it: vouchers don't discount debt.
     def pre_discount_total
       item_total +
-        all_adjustments.additional.eligible.non_voucher.sum(:amount) -
+        all_adjustments.additional.eligible.non_voucher
+          .where.not(id: all_adjustments.balance_due).sum(:amount) -
         payments.customer_credit.incomplete.sum(:amount)
     end
 
@@ -735,6 +737,18 @@ module Spree
 
     def apply_customer_credit
       Orders::CustomerCreditService.new(self).apply
+    end
+
+    def apply_balance_due
+      Orders::BalanceDueService.new(self).apply
+    end
+
+    def settle_balance_due
+      Orders::BalanceDueService.new(self).settle
+    end
+
+    def restore_balance_due
+      Orders::BalanceDueService.new(self).restore
     end
   end
 end
