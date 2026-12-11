@@ -25,7 +25,8 @@
         %td.user_email= link_to user.email, edit_object_url(user)
         %td.user_enterprise_limit= user.enterprise_limit
         %td.actions
-          = deprecated_link_to_delete user, no_text: true
+          - if user.can_be_deleted?
+            = deprecated_link_to_delete user, no_text: true
 
 = render partial: 'admin/shared/pagy_links', locals: { pagy: @pagy }
 
