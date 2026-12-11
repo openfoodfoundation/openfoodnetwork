@@ -7,6 +7,7 @@ class ProductsRenderer
 
   class NoProducts < RuntimeError; end
   DEFAULT_PER_PAGE = 10
+  TAXON_FILTER = "variants_primary_taxon_id_in_any"
 
   def initialize(distributor, order_cycle, customer, args = {}, **options)
     @distributor = distributor
@@ -55,7 +56,9 @@ class ProductsRenderer
   def variants_view(product)
     simple_product = ViewData::SimpleProduct.new(**product.slice(*ViewData::SimpleProduct.members))
 
-    variants_for_shop_by_id[product.id].map do |variant|
+    # A product with no variant for this shop would otherwise raise here before the response
+    # is finished, which leaves the shopfront spinner running (see #15104).
+    variants_for_shop_by_id.fetch(product.id, []).map do |variant|
       presenter = VariantPresenter.new(
         variant:, distributor:, order_cycle:, enterprise_fee_calculator:
       )
@@ -113,11 +116,22 @@ class ProductsRenderer
   end
 
   def filter(query)
-    query.ransack(args[:q]).result.to_a
+    # Ransack would match the taxon against all variants of a product, including the ones that
+    # aren't distributed. Match it against the distributed variants instead, the same ones that
+    # are rendered, so that a returned product always has a variant to show.
+    if taxon_ids.present?
+      distributed_variant_products = distributed_products.variants_relation.
+        where(primary_taxon_id: taxon_ids).
+        reselect(:product_id)
+
+      query = query.where(id: distributed_variant_products)
+    end
+
+    query.ransack(args[:q]&.except(TAXON_FILTER)).result.to_a
   end
 
   def taxon_ids
-    args[:q]&.dig("variants_primary_taxon_id_in_any")
+    args[:q]&.dig(TAXON_FILTER)
   end
 
   def paginate(results)
@@ -146,9 +160,9 @@ class ProductsRenderer
                  source_variants: :enterprise).
         where(product_id: products)
 
-      # The taxon filter is applied to products via ransack, but a product is matched as soon
-      # as any of its variants has the taxon. Apply the same filter to the variants so that
-      # only the variants in the requested categories are rendered.
+      # Products are filtered by the taxons of their distributed variants (see #filter). Apply the
+      # same filter to the variants so that only the variants in the requested categories are
+      # rendered.
       variants = variants.where(primary_taxon_id: taxon_ids) if taxon_ids.present?
 
       if inventory_enabled?
