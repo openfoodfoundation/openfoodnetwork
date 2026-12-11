@@ -158,9 +158,9 @@ class ProductsRenderer
                  source_variants: :enterprise).
         where(product_id: products)
 
-      # The taxon filter is applied to products via ransack, but a product is matched as soon
-      # as any of its variants has the taxon. Apply the same filter to the variants so that
-      # only the variants in the requested categories are rendered.
+      # Products are filtered by the taxons of their distributed variants (see #filter). Apply the
+      # same filter to the variants so that only the variants in the requested categories are
+      # rendered.
       variants = variants.where(primary_taxon_id: taxon_ids) if taxon_ids.present?
 
       if inventory_enabled?
