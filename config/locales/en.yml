@@ -3384,7 +3384,7 @@ en:
   report_customers_csv: "Download as csv"
   report_customers: Customer
   report_producers: "Producers"
-  report_type: "Report Type"validation_msg_relationship_already_established: "^That relationship is already established."
+  report_type: "Report Type"
   report_hubs: "Hubs"
   report_payment: "Payment Methods"
   report_distributor: "Distributor"
