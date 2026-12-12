@@ -130,7 +130,7 @@ RSpec.describe ShopVariantListComponent, type: :component do
       it "can't add to the cart" do
         render_list
 
-        expect(page).to have_button "Add", disabled: true
+        expect(page).to have_selector "button[aria-disabled='true']", text: "Add"
         expect(page).not_to have_selector "#variant-7"
         expect(page).not_to have_selector "[data-controller='add-to-cart']"
       end

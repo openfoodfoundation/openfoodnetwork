@@ -582,6 +582,52 @@ RSpec.describe 'As an enterprise user, I can perform actions on the products scr
         expect(page).not_to have_content("Product preview")
       end
 
+      context "when the user's shop displays products as a grid" do
+        before do
+          create(:distributor_enterprise, owner: user, preferred_shopfront_product_display: "grid")
+        end
+
+        it "shows the product as a tile of the shop grid" do
+          visit admin_products_url
+
+          within row_containing_name("Apples") do
+            open_action_menu
+            click_link "Preview"
+          end
+
+          within "#product-preview-modal" do
+            expect(page).to have_content "Apples | multiple options"
+            expect(page).to have_content "from $19.99"
+            expect(page).not_to have_link "Apples"
+
+            click_button "Select"
+            within ".variant-modal" do
+              expect(page).to have_content "Apples"
+              expect(page).to have_button "Add", count: 2
+
+              # Nothing is added to the cart
+              click_button "Add", match: :first
+              expect(page).to have_button "Add", count: 2
+
+              click_button "Close"
+            end
+            expect(page).not_to have_button "Add"
+
+            # The preview itself is still open
+            expect(page).to have_content "Product preview"
+
+            # Escape closes the overlay, but not the preview around it
+            click_button "Select"
+            find(".variant-modal").send_keys(:escape)
+            expect(page).not_to have_button "Add"
+            expect(page).to have_content "Product preview"
+
+            find("a", text: "Product details").click
+            expect(page).to have_selector "h3", text: "Apples"
+          end
+        end
+      end
+
       context "with product pages", feature: "product-pages" do
         it "shows the product's page as its details" do
           variant.update!(display_name: "Big box")
@@ -607,7 +653,7 @@ RSpec.describe 'As an enterprise user, I can perform actions on the products scr
               expect(page).to have_selector(".product-images")
               expect(page).to have_selector(".variant-list li", count: 2)
               expect(page).to have_selector(".variant-name", text: "Big box")
-              expect(page).to have_button("Add", disabled: true, count: 2)
+              expect(page).to have_button("Add", count: 2)
             end
 
             click_button "Close"
