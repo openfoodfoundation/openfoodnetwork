@@ -1397,8 +1397,7 @@ en:
           enterprise_relationships: Enterprise Relationships
         images:
           legend: "Images"
-          logo: Logounauthenticated_access_only
-
+          logo: Logo
           logo_size: "300 x 300 pixels"
         inventory_settings:
           legend: "Inventory Settings"
@@ -3385,7 +3384,7 @@ en:
   report_customers_csv: "Download as csv"
   report_customers: Customer
   report_producers: "Producers"
-  report_type: "Report Type"
+  report_type: "Report Type"validation_msg_relationship_already_established: "^That relationship is already established."
   report_hubs: "Hubs"
   report_payment: "Payment Methods"
   report_distributor: "Distributor"
