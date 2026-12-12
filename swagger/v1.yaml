@@ -496,6 +496,11 @@ paths:
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
                         terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags:
                         - long-term
                         billing_address:
@@ -549,6 +554,11 @@ paths:
                         email: alissa@hintz.info
                         allow_charges: false
                         terms_and_conditions_accepted_at:
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags: []
                         billing_address:
                           phone: 123-456-7890
@@ -615,6 +625,11 @@ paths:
                         email: test@example.com
                         allow_charges: false
                         terms_and_conditions_accepted_at:
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags: []
                         billing_address:
                         shipping_address:
@@ -639,6 +654,11 @@ paths:
                         email: alice@example.com
                         allow_charges: false
                         terms_and_conditions_accepted_at:
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags:
                         - staff
                         - discount
@@ -773,6 +793,11 @@ paths:
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
                         terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags:
                         - long-term
                         billing_address:
@@ -985,6 +1010,11 @@ paths:
                         email: test@example.com
                         allow_charges: false
                         terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags:
                         - long-term
                         billing_address:
@@ -1125,6 +1155,11 @@ paths:
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
                         terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags: []
                         billing_address:
                           phone: 123-456-7890
@@ -1200,6 +1235,11 @@ paths:
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
                         terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags:
                         - long-term
                         billing_address:
@@ -1252,6 +1292,11 @@ paths:
                         email: alissa@hintz.info
                         allow_charges: false
                         terms_and_conditions_accepted_at:
+                        customer_type: individual
+                        enterprise_name:
+                        enterprise_acn:
+                        enterprise_abn:
+                        enterprise_charges_sales_tax: false
                         tags: []
                         billing_address:
                           phone: 123-456-7890
