@@ -13,9 +13,12 @@ RSpec.describe "API v1 documentation" do
   it "is up to date" do
     committed_docs = docs.read
 
-    # Coverage is reported by this run, not the nested one.
+    # Coverage is reported by this run, not the nested one. On CI, Knapsack Pro
+    # sets KNAPSACK_PRO_* variables for this run. The nested run would inherit
+    # them and add Knapsack's hooks, which then fail.
+    env = ENV.keys.grep(/\AKNAPSACK_PRO_/).index_with(nil).merge("COVERAGE" => nil)
     output, status = Open3.capture2e(
-      { "COVERAGE" => nil },
+      env,
       "./script/rswag", "spec/requests/api/v1/",
       chdir: Rails.root.to_s,
     )
