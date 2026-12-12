@@ -495,7 +495,7 @@ paths:
                         code: CUSTOMER1
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
-                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000Z'
                         customer_type: individual
                         enterprise_name:
                         enterprise_acn:
@@ -792,7 +792,7 @@ paths:
                         code: CUSTOMER1
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
-                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000Z'
                         customer_type: individual
                         enterprise_name:
                         enterprise_acn:
@@ -1009,7 +1009,7 @@ paths:
                         code: CUSTOMER1
                         email: test@example.com
                         allow_charges: false
-                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000Z'
                         customer_type: individual
                         enterprise_name:
                         enterprise_acn:
@@ -1154,7 +1154,7 @@ paths:
                         code: CUSTOMER1
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
-                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000Z'
                         customer_type: individual
                         enterprise_name:
                         enterprise_acn:
@@ -1234,7 +1234,7 @@ paths:
                         code: CUSTOMER1
                         email: nga@beckerprosacco.co.uk
                         allow_charges: false
-                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000+11:00'
+                        terms_and_conditions_accepted_at: '2000-01-01T00:00:00.000Z'
                         customer_type: individual
                         enterprise_name:
                         enterprise_acn:

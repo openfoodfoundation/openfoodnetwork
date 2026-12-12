@@ -16,7 +16,16 @@ RSpec.describe "API v1 documentation" do
     # Coverage is reported by this run, not the nested one. On CI, Knapsack Pro
     # sets KNAPSACK_PRO_* variables for this run. The nested run would inherit
     # them and add Knapsack's hooks, which then fail.
-    env = ENV.keys.grep(/\AKNAPSACK_PRO_/).index_with(nil).merge("COVERAGE" => nil)
+    #
+    # Spring could serve an app loaded before the database schema, as on CI
+    # where `bin/rails db:schema:load` starts it. Boot a fresh app instead.
+    #
+    # Times in the examples depend on the time zone. Use the one CI uses.
+    env = ENV.keys.grep(/\AKNAPSACK_PRO_/).index_with(nil).merge(
+      "COVERAGE" => nil,
+      "DISABLE_SPRING" => "1",
+      "TIMEZONE" => "UTC",
+    )
     output, status = Open3.capture2e(
       env,
       "./script/rswag", "spec/requests/api/v1/",
