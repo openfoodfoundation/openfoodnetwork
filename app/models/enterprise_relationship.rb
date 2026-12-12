@@ -7,7 +7,7 @@ class EnterpriseRelationship < ApplicationRecord
 
   validates :child_id, uniqueness: {
     scope: :parent_id,
-    message: I18n.t('validation_msg_relationship_already_established')
+    message: I18n.t('validation_msg_relationship_already_exists')
   }
   validate :validate_permissions_list
 
