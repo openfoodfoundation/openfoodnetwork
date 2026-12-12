@@ -1397,7 +1397,8 @@ en:
           enterprise_relationships: Enterprise Relationships
         images:
           legend: "Images"
-          logo: Logo
+          logo: Logounauthenticated_access_only
+
           logo_size: "300 x 300 pixels"
         inventory_settings:
           legend: "Inventory Settings"
@@ -3634,7 +3635,7 @@ en:
   tag_rules: "Tag Rules"
   enterprise_fee_whole_order: Whole order
   enterprise_fee_by_name: "%{name} fee by %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^That relationship is already established."
+  validation_msg_relationship_already_exists: "^That relationship already exists. To change its permissions, delete it and create it again with all the permissions you need."
   validation_msg_at_least_one_hub: "^At least one hub must be selected"
   validation_msg_tax_category_cant_be_blank: "^Tax Category can't be blank"
   validation_msg_is_associated_with_an_exising_customer: "is associated with an existing customer"
