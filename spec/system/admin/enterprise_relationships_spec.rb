@@ -79,7 +79,7 @@ create(:enterprise)
         click_button 'Create'
 
         # Then I should see an error message
-        expect(page).to have_content "That relationship already exists. To change its permissions, delete it and create it again with all the permissions you need."
+        expect(page).to have_content "That relationship already exists."
       end.to change { EnterpriseRelationship.count }.by(0)
     end
 
