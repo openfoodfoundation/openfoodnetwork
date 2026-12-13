@@ -3368,6 +3368,7 @@ hu:
   no_orders_found: "Nem található rendelés"
   order_information: "Rendelési információ"
   new_payment: "Új fizetés"
+  credit_customer: Jóváírás a vásárlónak
   create_or_update_invoice: "Számla Létrehozása vagy Frissítése"
   date_completed: "Megrendelés dátuma"
   amount: "Összeg"

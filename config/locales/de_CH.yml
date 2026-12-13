@@ -3660,6 +3660,7 @@ de_CH:
       heading1: "Überschrift"
       hr: "Horizontale Linie"
       italic: "Kursiv"
+      url: "URL"
       urlPlaceholder: "Bitte geben Sie die einzufügende URL ein:"
   inflections:
     each:
@@ -4006,6 +4007,7 @@ de_CH:
     minimal_amount: "Mengenrabatt ab (CHF)"
     normal_amount: "Gebühr unterhalb (CHF)"
     discount_amount: "Gebühr oberhalb (CHF)"
+    instance_url: "Instanz URL"
     email: E-Mail-Adresse
     account_updated: "Konto aktualisiert!"
     email_updated: "Das Konto wird aktualisiert, sobald die neue E-Mail-Adresse bestätigt wurde."

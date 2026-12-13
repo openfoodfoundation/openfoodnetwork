@@ -114,6 +114,10 @@ en_GB:
         connected_apps:
           vine:
             api_request_error: "An error occured when connecting to Vine API"
+        customer_account_transaction:
+          attributes:
+            amount:
+              exceeds_available_credit: "Cannot deduct more than the available credit (%{available_credit})"
       messages:
         confirmation: "doesn't match %{attribute}"
         blank: "can't be blank"
@@ -251,6 +255,7 @@ en_GB:
     success_code:
       disconnected: "Stripe account disconnected."
   taler:
+    amount_mismatch: "The order changed after you started paying. Please contact the shop about your payment and try again."
     order_status:
       claimed: "The payment request expired. Please try again."
   activemodel:
@@ -331,6 +336,7 @@ en_GB:
     oidc:
       failure: "Could not sign in: %{error}"
       record_not_unique: "%{uid}is already associated with another account"
+  home_page_url: "Home page URL (leave blank to use the built-in home page)"
   home_page_alert_html: "Home page alert HTML"
   hub_signup_case_studies_html: "Hub signup case studies HTML"
   hub_signup_detail_html: "Hub signup detail HTML"
@@ -354,6 +360,8 @@ en_GB:
   open_street_map_enabled: "Open Street Map enabled"
   open_street_map_default_latitude: "Open Street Map default latitude"
   open_street_map_default_longitude: "Open Street Map default longitude"
+  open_street_map_default_zoom: "Open Street Map default zoom (1 = whole world, 18 = street level; only used when the box above is unticked)"
+  open_street_map_fit_to_enterprises: "Open the map zoomed to show all enterprises (when unticked, the map opens at the default latitude, longitude and zoom)"
   open_street_map_provider_name: "Open Street Map provider name"
   open_street_map_provider_options: "Open Street Map provider options"
   producer_signup_case_studies_html: "Producer signup case studies HTML"
@@ -624,6 +632,10 @@ en_GB:
     paste: "Paste"
     destroy: "Destroy"
     rename: "Rename"
+  cart_sidebar_component:
+    items_in_cart:
+      one: "%{count} item in your cart"
+      other: "%{count} items in your cart"
   admin:
     products_page:
       title: Products
@@ -767,6 +779,8 @@ en_GB:
     number_localization:
       number_localization_settings: "Number Localisation Settings"
       enable_localized_number: "Use the international thousand/decimal separator logic"
+    address_display:
+      address_display_settings: "Address Display Settings"
     invoice_settings:
       edit:
         title: "Invoice Settings"
@@ -836,7 +850,12 @@ en_GB:
         balance_due: "Balance Due"
         id: Id
         customer_type: "Type"
+        individual: "Individual"
         enterprise: "Enterprise"
+        enterprise_name: "Business name"
+        enterprise_acn: "Company number"
+        enterprise_abn: "VAT Number"
+        enterprise_charges_sales_tax: "VAT registered?"
       destroy:
         has_associated_subscriptions: "Delete failed: This customer has active subscriptions. Cancel them first."
         has_outstanding_credit: "Delete failed: This customer has an outstanding credit balance. Please refund before deleting."
@@ -848,10 +867,15 @@ en_GB:
         amount: Amount
         created_by: Created by
         running_balance: Running balance
+        add_credit: "Add Credit"
       form:
         amount: Amount
         description: Description
+        submit: "Add Credit"
         cancel: Cancel
+        confirm: "Are you sure you want to apply %{currency}%{amount} of credit?"
+        confirm_deduct: "Are you sure you want to deduct %{currency}%{amount} of credit?"
+        negative_amount_hint: "As a super admin, you can enter a negative amount to deduct credit."
     column_preferences:
       bulk_update:
         success: "Column preferences saved"
@@ -877,6 +901,13 @@ en_GB:
       index:
         title: "DFC product catalogue"
         catalog_url: "%{count}products to be imported from:%{catalog_url}"
+        absent_products:
+          one: |
+              One product is no longer in the catalog.
+              It will be marked as unavailable by resetting stock to zero.
+          other: |
+              %{count} products are no longer in the catalog.
+              They will be marked as unavailable by resetting stock to zero.
         enterprise: "Import to enterprise: %{enterprise_name}"
         select_all: "Select/deselect all"
         update: Update
@@ -1156,6 +1187,7 @@ en_GB:
         on_demand: Unlimited
         shipping_category: Shipping Category
         tax_category: Tax Category
+        group_buy: Group Buy
         group_buy_unit_size: Bulk Unit Size
     variant_overrides:
       loading_flash:
@@ -1190,6 +1222,7 @@ en_GB:
         tax_on_fees: "Tax on fees"
       invoice_email_sent: 'Invoice email has been sent'
       order_email_resent: 'Order email has been resent'
+      nothing_to_capture: 'There are no payments that can be captured for this order.'
       bulk_management:
         tip: "Use this page to alter product quantities across multiple orders. Products may also be removed from orders entirely, if required."
         shared: "Shared Resource?"
@@ -1356,8 +1389,12 @@ en_GB:
           enabled: "Enabled"
           disabled: "Disabled"
           sections:
+            shopfront: "Shopfront"
+            product_display: "Product display"
+            order_cycles: "Order cycles"
             filters: "Filters"
             orders: "Orders"
+            supplier_access: "Supplier access"
           shopfront_visibility:
             title: "Publicly visible shopfront?"
             description: "Choose whether customers must be added to your Customers list before they can place an order"
@@ -1378,17 +1415,21 @@ en_GB:
                 cycles (ie. shop is closed).
           product_order:
             title: "Display ordering in shopfront"
+            description: "Sets the order products appear in your shop, from top to bottom. When ordering by category, the category filters follow the same order."
             by_category: "By category"
             by_producer: "By producer"
             category_placeholder: "Category"
             producer_placeholder: "Producer"
           property_order:
+            title: "Property filter order"
+            description: "Properties you add here appear first in your shop's filters, in this order. This doesn't change the order of products."
             placeholder: "Property"
           low_stock_warning:
             title: "Display remaining number of items in shopfront if stock is low"
             description: "Let shoppers know when there are only 3 or less items left."
           order_cycle_order:
             title: "Sort Order Cycles On Shopfront By"
+            description: "Sets the order of order cycles in the dropdown shoppers use to pick when they'll receive their order."
             open_date: "Open Date"
             close_date: "Close date"
           guest_orders:
@@ -1535,6 +1576,7 @@ en_GB:
         enterprise_fees: Enterprise Fees
         enterprise_fees_tip: This enterprise has no fees
       admin_index:
+        search_legend: Search Enterprises
         name: Name
         role: Role
         sells: Sells
@@ -1543,6 +1585,8 @@ en_GB:
         producer: Producer
         search: Search
         clear: Clear
+        owner_email: Owner Email
+        manager_email: Manager Email
         sells_options:
           unspecified: unspecified
           none: none
@@ -2503,8 +2547,14 @@ en_GB:
   unsaved_changes_error: "Fields with red borders contain errors."
   products_title: "Products"
   products:
+    show:
+      title: "%{product} from %{enterprise}"
     product_details:
+      order_product: "Order product"
       product_details: "Product details"
+      unavailable_title: "Product unavailable"
+      unavailable: "This product might be sold out, or not available in the current active order cycles."
+      choose_order_cycle_html: "Please <strong>choose when you want your order</strong> to see if this product is available."
   products_in: "in %{oc}"
   products_at: "at %{distributor}"
   products_elsewhere: "Products found elsewhere"
@@ -2607,6 +2657,7 @@ en_GB:
   shopping_groups_part_of: "is part of:"
   shopping_producers_of_hub: "%{hub}'s producers:"
   enterprises_next_closing: "Next order closing"
+  enterprises_next_closing_html: "Next order closing <strong>in %{distance_of_time}</strong>"
   enterprises_currently_open: "Orders are currently open"
   enterprises_ready_for: "Ready for"
   enterprises_choose: "Choose when you want your order:"
@@ -2653,6 +2704,7 @@ en_GB:
   products_cart_empty: "Cart empty"
   products_edit_cart: "Edit your cart"
   products_from: from
+  products_multiple_producers: "Multiple producers"
   products_change: "No changes to save."
   products_update_error: "Saving failed with the following error(s):"
   products_update_error_msg: "Saving failed."
@@ -2663,6 +2715,7 @@ en_GB:
   products_pagination:
     previous: Previous
     next: Next
+    info_tag: "%{from}-%{to} of %{count} products"
   search_no_results_html: "No open shops found for %{query}. Click the 'Show Closed Shops' button to see shops opening at a later date."
   components_profiles_popover: "Profiles do not have a shopfront on the Open Food Network, but may have their own physical or online shop elsewhere"
   components_profiles_show: "Show profiles"
@@ -2844,6 +2897,7 @@ en_GB:
   october: "October"
   november: "November"
   december: "December"
+  password_reset_requested: "If an account with that email address exists, you will receive a password reset email"
   email_unconfirmed: "You must confirm your email address before you can reset your password."
   email_required: "You must provide an email address"
   logging_in: "Hold on a moment, we're logging you in"
@@ -3419,6 +3473,7 @@ en_GB:
   payment_updated: "Payment Updated"
   payment_method_taler:
     order_summary: "Open Food Network order"
+    order_creation_failed: "The Taler payment backend could not create the order. Please try again or contact the shop."
   cannot_perform_operation: "Could not update the payment"
   action_required: "Action required"
   tag_rules: "Tag Rules"
@@ -3545,6 +3600,7 @@ en_GB:
           message: "Company Legal Name, Legal Address and Legal Phone Number are used for businesses that invoice from a legal entity registered with different details to their public trading information. These details will ONLY be used on invoices. If these details are blank your Public Name, Address and Phone Number will be used on invoices."
         available_credit_info:
           title: "Available Credit"
+          message: "Clicking the available credit amount displays a popup record of credits applied and/or deducted from the customer's credit balance. Enterprise managers can also add credits to a customer's account using the 'add credit' button which displays above the credit record"
       panels:
         save: SAVE
         saved: SAVED
@@ -3697,6 +3753,7 @@ en_GB:
           invalid: "Invalid"
         quantity_unavailable: "Insufficient stock available. Line item unsaved!"
         quantity_unchanged: "Quantity unchanged from previous amount."
+        could_not_add_item: "Could not update order. Please try again."
         cancel_the_order_html: "This will cancel the current order.<br />Are you sure you want to proceed?"
         cancel_the_order_send_cancelation_email: "Send a cancellation email to the customer"
         restock_item: "Restock Items: return this item to stock"
@@ -3731,6 +3788,7 @@ en_GB:
           add_a_new_customer_for: "Add a new customer for %{shop_name}"
           customer_placeholder: "customer@example.org"
           valid_email_error: "Please enter a valid email address"
+          customer_already_exists: "%{email} is already a customer of %{shop_name}. You can find them in the customer list."
       subscriptions:
         error_saving: "Error saving subscription"
         new:
@@ -4046,6 +4104,7 @@ en_GB:
       error: Webhook endpoint failed to delete
     test:
       success: Some test data will be sent to the webhook url
+      unsupported: There is no test data for this webhook type
   spree:
     order_updated: "Order Updated"
     cannot_perform_operation: "Can not perform this operation"
@@ -4098,6 +4157,7 @@ en_GB:
     back_to_payments_list: "Back To Payments List"
     back_to_states_list: "Back To Counties List"
     return_authorizations: "Return Authorisations"
+    return_authorization_updated: "Return authorization updated"
     cannot_create_returns: "Cannot create returns as this order has no shipped units."
     select_stock: "Select stock"
     location: "Location"
@@ -4169,6 +4229,9 @@ en_GB:
     hide_cents: "Hide pence"
     display_currency: "Display currency"
     choose_currency: "Choose Currency"
+    address_display_format: "Address display format"
+    address_display_format_default: "Default"
+    address_display_format_postal_code_first: "Postal code first"
     mail_method_settings: "Mail Method Settings"
     mail_settings_notice_html: "<b>Changes made here will be temporary</b> for debugging only, and may get reverted in the future. <br>Permanent changes can be made by updating the instance's secrets and provisioning them using <a href='https://github.com/openfoodfoundation/ofn-install'>ofn-install</a>. Reach out to the OFN global team for further details."
     general: "General"
@@ -4239,6 +4302,11 @@ en_GB:
     minimal_amount: "Minimal Amount"
     normal_amount: "Normal Amount"
     discount_amount: "Discount Amount"
+    filename: "File name"
+    caption: "Caption"
+    replace_image: "Replace image"
+    delete_permanently: "Delete permanently"
+    alt_text: "Alternative text"
     instance_url: "Instance URL"
     email: Email
     account_updated: "Account updated!"
@@ -4297,9 +4365,12 @@ en_GB:
     admin:
       images:
         edit:
+          title: 'Edit image for "%{resource_name}"'
           subtitle: A square size starting from 440px by 440px is recommended.
           close: Back
           upload: Upload photo
+        new:
+          use_uploader: "Please use the image uploader on this page to add an image."
       mail_methods:
         send_testmail: "Send test email"
         testmail:
@@ -4576,6 +4647,7 @@ en_GB:
         image:
           label: "Image"
           subtitle: "A square size starting from 440px by 440px is recommended."
+          upload: "Upload image"
           edit: "Edit"
         image_upload_error: "Please upload the image in JPG, PNG, GIF, SVG or WEBP format."
         image_not_processable: "Image attachment is not a valid image."
@@ -4890,7 +4962,7 @@ en_GB:
           orders: Orders
           cards: Credit Cards
           transactions: Transactions
-          customer_account_transactions: Customer Transactions
+          customer_account_transactions: Customer Credit
           settings: Account Settings
         unconfirmed_email: "Pending email confirmation for: %{unconfirmed_email}. Your email address will be updated once the new email is confirmed."
       orders:
@@ -4901,7 +4973,7 @@ en_GB:
         authorisation_required: Authorisation Required
         authorise: Authorise
       customer_account_transactions:
-        title: Customer Transactions
+        title: Customer Credit
         credit_available: "Credit available: %{credit}"
         transaction_date: Transaction Date
         description: Description
@@ -5033,6 +5105,14 @@ en_GB:
       for_customers_tagged: 'For customers tagged:'
       add_new_rule: '+ Add A New Rule'
       no_rules_yet: No rules apply to this tag yet
+    add_to_cart:
+      add: "Add %{name} to cart"
+      decrease: "Decrease quantity of %{name}"
+      increase: "Increase quantity of %{name}"
+      quantity: "Quantity of %{name}"
+      decrease_max: "Decrease maximum quantity of %{name}"
+      increase_max: "Increase maximum quantity of %{name}"
+      max_quantity: "Maximum quantity of %{name}"
     add_tag_rule_modal:
       select_rule_type: "Select a rule type:"
       add_rule: "Add Rule"
@@ -5042,8 +5122,16 @@ en_GB:
       event_types:
         order_cycle_opened: Order Cycle Opened
         payment_status_changed: Post webhook on Payment status change
+        order_balance_due: Post webhook on Order placed with balance due
       test_endpoint: Test webhook endpoint
+    shop_variant_list:
+      from_producer_html: "from %{name}"
+      price_breakdown: "Price breakdown of %{name}"
+      unit_price_info: "About the unit price of %{name}"
+    shop_variant_modal:
+      select: Select
     product_tile:
+      multiple_options: "multiple options"
       from_price: "from"
       bulk: "Bulk"
   invisible_captcha:
@@ -5065,5 +5153,6 @@ en_GB:
       not_enough_credit_available: Not enough credit available
   customer_credit_service:
     no_credit_owed: No credit owed
+    customer_missing: No customer is assigned to this order
     credit_payment_method_missing: Customer credit payment method is missing, please check configuration
     refund_sucessful: Refund successful!

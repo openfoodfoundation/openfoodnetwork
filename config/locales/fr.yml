@@ -257,6 +257,7 @@ fr:
     success_code:
       disconnected: "Le compte Stripe est déconnecté."
   taler:
+    amount_mismatch: "Votre commande a été modifiée après le début du paiement. Veuillez contacter la boutique concernant votre paiement et réessayer."
     order_status:
       claimed: "La demande de paiement a expiré. Merci d'essayer à nouveau."
   activemodel:
@@ -1421,6 +1422,11 @@ fr:
                 Vous pouvez expliquer ici à vos acheteurs pourquoi vos ventes sont
                 fermées et/ou quand débuteront les prochaines commandes. Ce texte
                 s'affiche uniquement quand il n'y a pas de cycle de vente en cours.
+          product_display:
+            title: "Afficher les produits"
+            description: "Présentation des produits aux clients en boutique"
+            as_list: "En liste"
+            as_grid: "En grille (BETA)"
           product_order:
             title: "Ordre d'affichage sur la boutique en ligne"
             description: "Définit l'ordre d'affichage des produits dans votre boutique, de haut en bas. Lors d'un tri par catégorie, les filtres de catégorie suivent le même ordre."
@@ -2722,6 +2728,7 @@ fr:
   products_update_error_msg: "Échec de l'enregistrement."
   products_update_error_data: "Échec de l'enregistrement dû à des données non valides."
   products_changes_saved: "Modifications enregistrées."
+  products_no_results: "Désolé, aucun résultat trouvé"
   products_no_results_html: "Nous sommes navrés, mais aucun résultat n'a été trouvé pour %{query}"
   products_clear_search: "Annuler la recherche"
   products_pagination:
