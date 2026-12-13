@@ -88,7 +88,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                            })
             end
@@ -132,7 +135,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                            })
             end
@@ -163,7 +169,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                              customer: customer.id,
                                              setup_future_usage: "off_session"
@@ -216,7 +225,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                              customer: customer.id,
                                              setup_future_usage: "off_session"

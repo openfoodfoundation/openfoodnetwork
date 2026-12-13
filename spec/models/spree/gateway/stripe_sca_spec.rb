@@ -31,7 +31,10 @@ RSpec.describe Spree::Gateway::StripeSCA, :vcr, :stripe_version do
                                    amount: 1000, # given in AUD cents
                                    currency: 'aud', # AUD to match order currency
                                    payment_method: pm_card,
-                                   payment_method_types: ['card'],
+                                   automatic_payment_methods: {
+                                     enabled: true,
+                                     allow_redirects: 'never',
+                                   },
                                    capture_method: 'manual',
                                  })
   end
@@ -100,7 +103,7 @@ RSpec.describe Spree::Gateway::StripeSCA, :vcr, :stripe_version do
             amount: 1000, # given in AUD cents
             currency: 'aud', # AUD to match order currency
             payment_method: 'pm_card_mastercard',
-            payment_method_types: ['card'],
+            automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
             capture_method: 'automatic',
             confirm: true,
           },
@@ -123,7 +126,7 @@ RSpec.describe Spree::Gateway::StripeSCA, :vcr, :stripe_version do
             amount: 1000, # given in AUD cents
             currency: 'aud', # AUD to match order currency
             payment_method: 'pm_card_mastercard',
-            payment_method_types: ['card'],
+            automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
             capture_method: 'manual'
           },
           stripe_account: stripe_test_account
@@ -155,7 +158,7 @@ RSpec.describe Spree::Gateway::StripeSCA, :vcr, :stripe_version do
           amount: 1000, # given in AUD cents
           currency: 'aud', # AUD to match order currency
           payment_method: 'pm_card_mastercard',
-          payment_method_types: ['card'],
+          automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
           capture_method: 'automatic',
           confirm: true,
         },
