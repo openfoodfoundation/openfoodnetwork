@@ -3685,6 +3685,8 @@ en:
     shipped: Shipped
   business_name: Business Name
   js:
+    flashes:
+      dismiss: Dismiss
     saving: 'Saving...'
     changes_saved: 'Changes saved.'
     authorising: "Authorising..."
