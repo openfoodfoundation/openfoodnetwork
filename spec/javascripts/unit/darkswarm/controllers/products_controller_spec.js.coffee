@@ -108,3 +108,16 @@ describe 'ProductsCtrl', ->
       scope.$digest()
       expect(frame.getAttribute("src")).toEqual "/order_cycles/1/products"
 
+    it "reloads the frame only once when clearing everything", ->
+      scope.query = "apple"
+      scope.activeTaxons.push(1)
+      scope.activeProperties.push(3)
+      scope.$digest()
+      spyOn(scope, 'clearFilters').and.callFake ->
+        scope.activeTaxons.length = 0
+        scope.activeProperties.length = 0
+      spyOn(frame, 'setAttribute').and.callThrough()
+      scope.clearAll()
+      scope.$digest()
+      expect(frame.setAttribute.calls.count()).toEqual 1
+      expect(frame.getAttribute("src")).toEqual "/order_cycles/1/products"
