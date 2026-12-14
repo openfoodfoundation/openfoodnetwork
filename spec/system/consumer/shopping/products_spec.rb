@@ -172,6 +172,83 @@ RSpec.describe "As a consumer I want to view products" do
       end
     end
 
+    describe "the overlay about a producer" do
+      before do
+        producer.update!(long_description: "<p>Onions since 1901</p>")
+      end
+
+      it "opens from the producer's name and closes again" do
+        visit enterprise_product_path(enterprise, product)
+
+        within ".variant-list li", text: "Neighbour's bag" do
+          click_button "About Onion Orchard"
+        end
+        within "[role=dialog]", text: "Onion Orchard" do
+          expect(page).to have_content "Onions since 1901"
+          click_button "Close"
+        end
+        expect(page).not_to have_content "Onions since 1901"
+
+        click_button "About Onion Orchard"
+        expect(page).to have_content "Onions since 1901"
+        page.driver.browser.keyboard.type(:escape)
+        expect(page).not_to have_content "Onions since 1901"
+
+        click_button "About Onion Orchard"
+        expect(page).to have_content "Onions since 1901"
+        find(".reveal-modal-bg").click(x: 10, y: 10)
+        expect(page).not_to have_content "Onions since 1901"
+
+        # Each producer has their own.
+        within ".variant-list li", text: "Big bag" do
+          click_button "About The Garlic Guru"
+        end
+        expect(page).to have_selector "[role=dialog] h3", text: "The Garlic Guru"
+      end
+
+      it "names a hidden producer only" do
+        producer.update!(visible: "hidden")
+
+        visit enterprise_product_path(enterprise, product)
+
+        expect(page).to have_selector ".variant-producer", text: "from Onion Orchard"
+        expect(page).not_to have_button "About Onion Orchard"
+      end
+
+      it "asks before emptying the cart to change shop" do
+        other_shop = create(:distributor_enterprise, name: "The Onion Outlet",
+                                                     with_payment_and_shipping: true)
+        create(:enterprise_relationship, parent: producer, child: other_shop)
+        create(:simple_order_cycle, distributors: [other_shop], coordinator: other_shop)
+
+        visit enterprise_product_path(enterprise, product)
+        within ".variant-list li", text: "Big bag" do
+          click_button "Add"
+          expect(page).to have_content "1 in cart"
+        end
+        expect(page).to have_selector ".cart-span", text: "1"
+
+        click_button "About Onion Orchard"
+        within "[role=dialog]" do
+          expect(page).to have_content "Shop for Onion Orchard products at"
+
+          dismiss_confirm "This will change your selected hub" do
+            click_link "The Onion Outlet (Open)"
+          end
+        end
+        expect(page).to have_current_path enterprise_product_path(enterprise, product)
+
+        within "[role=dialog]" do
+          accept_confirm "This will change your selected hub" do
+            click_link "The Onion Outlet (Open)"
+          end
+        end
+        expect(page).to have_current_path enterprise_shop_path(other_shop)
+        expect(Spree::Order.last.distributor).to eq other_shop
+        expect(Spree::Order.last.line_items).to be_empty
+      end
+    end
+
     context "when the shop has no open order cycle" do
       before { order_cycle.update!(orders_close_at: 1.day.ago) }
 
@@ -254,6 +331,23 @@ RSpec.describe "As a consumer I want to view products" do
       page.driver.browser.keyboard.type(:escape)
       expect(page).not_to have_selector "dialog.product-page-overlay[open]"
       expect(page).to have_current_path enterprise_shop_path(enterprise), ignore_query: true
+    end
+
+    it "tells about the producer over the product's page" do
+      enterprise.update!(long_description: "<p>Garlic since 1901</p>")
+      visit enterprise_shop_path(enterprise)
+      find("#product-#{product.id} h3 a").click
+
+      within("dialog.product-page-overlay") { click_button "About The Garlic Guru" }
+      expect(page).to have_content "Garlic since 1901"
+
+      # Escape closes the overlay about the producer before the product's page.
+      page.driver.browser.keyboard.type(:escape)
+      expect(page).not_to have_content "Garlic since 1901"
+      expect(page).to have_selector "dialog.product-page-overlay[open]"
+
+      page.driver.browser.keyboard.type(:escape)
+      expect(page).not_to have_selector "dialog.product-page-overlay[open]"
     end
 
     it "shows the shop's other tabs from the product's page" do

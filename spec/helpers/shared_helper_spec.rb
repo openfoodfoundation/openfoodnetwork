@@ -11,6 +11,29 @@ RSpec.describe SharedHelper do
         'from <span class="producer-name">Fred&#39;s &lt;b&gt;Farm&lt;/b&gt;</span>'
       )
     end
+
+    it "opens the overlay about the producer" do
+      producer = build_stubbed(:enterprise, name: "Fred's Farm", permalink: "freds-farm")
+
+      html = Capybara::Node::Simple.new(helper.from_producer(producer, overlay: true))
+
+      expect(html).to have_content "from Fred's Farm"
+      expect(html).to have_css(
+        "button.producer-name[aria-label=\"About Fred's Farm\"]" \
+        "[data-enterprise-overlay-url-value='/enterprises/freds-farm/overlay']",
+        text: "Fred's Farm"
+      )
+    end
+  end
+
+  describe "#producer_name_opening_overlay" do
+    it "only names hidden producers" do
+      producer = build_stubbed(:enterprise, name: "Fred's Farm", visible: "hidden")
+
+      expect(helper.producer_name_opening_overlay(producer)).to eq(
+        '<span class="producer-name">Fred&#39;s Farm</span>'
+      )
+    end
   end
 
   describe '#product_carousel_images_data' do
