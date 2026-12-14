@@ -34,6 +34,11 @@ RSpec.describe "API v1 documentation" do
     )
 
     expect(status).to be_success, output
+
+    # Older libyaml versions, like the one on CI, write a space after keys
+    # without a value. Newer ones don't. Remove it so that both give the same.
+    docs.write(docs.read.gsub(/ +$/, ""))
+
     expect(docs.read == committed_docs).to be(true), <<~MESSAGE
       The API documentation changed. Review it with `git diff swagger/v1.yaml`
       and commit it if the changes are intended.
