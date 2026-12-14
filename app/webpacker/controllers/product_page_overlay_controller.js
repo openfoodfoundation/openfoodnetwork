@@ -48,10 +48,11 @@ export default class extends Controller {
     this.show();
   }
 
-  // Escape closes a popover open on the page first, like a price breakdown, and leaves the
-  // page open.
+  // Escape closes a popover or modal open on the page first, like a price breakdown or the
+  // overlay about a producer, and leaves the page open.
   closeOnEscape() {
     if (this.dialogTarget.querySelector(":popover-open")) return;
+    if (document.querySelector(".modal-component.in")) return;
 
     this.close();
   }
@@ -162,6 +163,8 @@ export default class extends Controller {
     if (!dialog.open) return;
 
     dialog.close();
+    // Like the overlay about a producer, opened from the page.
+    window.dispatchEvent(new Event("modal:close"));
     document.title = this.listTitle;
     this.contentTarget.replaceChildren();
     this.showTab();
