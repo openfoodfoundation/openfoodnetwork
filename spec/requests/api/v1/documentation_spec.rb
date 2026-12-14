@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "open3"
+require "tempfile"
 
 # The documentation in swagger/v1.yaml is generated from the request specs in
 # this folder. This spec generates it again and fails if it changed. The
@@ -36,6 +37,18 @@ RSpec.describe "API v1 documentation" do
     expect(docs.read == committed_docs).to be(true), <<~MESSAGE
       The API documentation changed. Review it with `git diff swagger/v1.yaml`
       and commit it if the changes are intended.
+
+      #{changes(committed_docs)}
     MESSAGE
+  end
+
+  # On CI, nobody can look at the generated file afterwards. Show the changes.
+  def changes(committed_docs)
+    Tempfile.create("v1.yaml") do |file|
+      file.write(committed_docs)
+      file.flush
+      diff, _status = Open3.capture2e("diff", "-u", file.path, docs.to_s)
+      diff
+    end
   end
 end
