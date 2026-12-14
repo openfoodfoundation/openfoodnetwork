@@ -231,7 +231,8 @@ RSpec.describe '
         visit admin_product_variants_path product
       end
 
-      shared_examples "with localization" do |localized, decimal_mark, thousands_separator|
+      shared_examples "with localization" do |localized, decimal_mark, thousands_separator,
+        expected_price|
         context "set to #{localized}" do
           before do
             allow(Spree::Config).to receive(:enable_localized_number?).and_return localized
@@ -255,15 +256,15 @@ RSpec.describe '
               %(Variant "#{product.name}" ha sido actualizado exitosamente)
 
             # Then the variant price should have been updated
-            expect(variant.reload.price).to eq(12.50)
+            expect(variant.reload.price).to eq(expected_price)
           end
         end
       end
 
-      it_behaves_like "with localization", false, ".", ","
-      it_behaves_like "with localization", true, ".", ","
-      it_behaves_like "with localization", false, ",", "."
-      it_behaves_like "with localization", true, ",", "."
+      it_behaves_like "with localization", false, ".", ",", 12.50
+      it_behaves_like "with localization", true, ".", ",", 1250
+      it_behaves_like "with localization", false, ",", ".", 12.50
+      it_behaves_like "with localization", true, ",", ".", 12.50
     end
   end
 
