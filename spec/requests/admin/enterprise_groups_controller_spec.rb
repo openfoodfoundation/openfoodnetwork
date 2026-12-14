@@ -68,9 +68,8 @@ RSpec.describe Admin::EnterpriseGroupsController do
 
         group.reload
         expect(response).to render_template :edit
-        expect_error_summary(
-          /Logo has an invalid content type/, /Promo image has an invalid content type/
-        )
+        message = "— Please upload the image in JPG, PNG, GIF, SVG or WEBP format."
+        expect_error_summary("Logo #{message}", "Promo image #{message}")
         expect(response.body).to match field_error(:logo)
         expect(response.body).to match field_error(:promo_image)
         expect(response.body).to include rails_blob_path(group.logo)

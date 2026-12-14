@@ -28,12 +28,16 @@ class EnterpriseGroup < ApplicationRecord
   has_one_attached :logo, service: image_service
   has_one_attached :promo_image, service: image_service
 
+  image_content_type = {
+    in: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+    message: ->(*) { "— #{I18n.t('spree.admin.products.image_upload_error')}" }
+  }
   validates :logo,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES
+            content_type: image_content_type
   validates :promo_image,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES
+            content_type: image_content_type
 
   scope :by_position, -> { order('position ASC') }
   scope :on_front_page, -> { where(on_front_page: true) }
