@@ -130,6 +130,33 @@ RSpec.describe OrderManagement::Order::Updater do
 
           expect { updater.update }.to change { payment.reload.amount }.from(10).to(20)
         end
+
+        context "when the order is resumed" do
+          before { order.update_columns(state: "resumed") }
+
+          it "updates pending payments" do
+            payment = create(:payment, order:, amount: order.total)
+
+            # update order so the order total will change
+            update_order_quantity(order)
+
+            order.payments.reload
+
+            expect { updater.update }.to change { payment.reload.amount }.from(10).to(20)
+          end
+        end
+
+        context "when the order is canceled" do
+          before { order.update_columns(state: "canceled") }
+
+          it "doesn't update pending payments" do
+            # An amount that doesn't match the order total
+            payment = create(:payment, order:, amount: 1)
+            order.payments.reload
+
+            expect { updater.update }.not_to change { payment.reload.amount }
+          end
+        end
       end
     end
 

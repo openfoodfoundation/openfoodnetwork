@@ -151,14 +151,12 @@ module Spree
         @order.reload
         return if payment_method.nil? || @order.outstanding_balance.zero?
 
-        payment = @order.payments.create!(
+        @order.payments.create!(
           payment_method:, amount: @order.outstanding_balance.amount, state: "checkout"
         )
-        # The new payment may come with a fee, which adds to the amount to pay
+        # The new payment may come with a fee: update_order! adds it to the order and sets the
+        # payment amount to the new balance due
         @order.update_order!
-        # update_order! sets the pending payment amount for complete orders, but not for resumed
-        # ones (OrderManagement::Order::Updater#update_pending_payment)
-        payment.update!(amount: @order.outstanding_balance.amount)
       end
 
       def load_payment_source
