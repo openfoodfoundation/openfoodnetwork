@@ -20,5 +20,12 @@ RSpec.describe "Mail Methods" do
       click_button 'Update'
       expect(page).to have_content('successfully updated!')
     end
+
+    it "sends a test email" do
+      expect {
+        click_button "Send test email"
+        expect(page).to have_content "Test email sent."
+      }.to change { ActionMailer::Base.deliveries.count }.by(1)
+    end
   end
 end
