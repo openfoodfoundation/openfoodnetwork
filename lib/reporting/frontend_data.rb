@@ -46,7 +46,15 @@ module Reporting
     end
 
     def order_customers
-      Customer.where(id: visible_order_customer_ids_query).select("customers.id, customers.email")
+      visible_customers = Customer.where(id: visible_order_customer_ids_query)
+
+      # A customer is stored once per enterprise, so the same person can have
+      # several customer records (one for each shop they ordered from). Present
+      # them once per email address, using one of the visible records as the
+      # representative for the filter.
+      Customer.where(
+        id: visible_customers.select("MIN(customers.id)").group("customers.email")
+      ).select("customers.id, customers.email").order(:email)
     end
 
     private

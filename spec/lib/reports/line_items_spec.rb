@@ -76,4 +76,34 @@ RSpec.describe Reporting::LineItems do
       end
     end
   end
+
+  describe "#orders with customer filters" do
+    subject(:orders) { described_class.new(order_permissions, params).orders.result }
+
+    let(:distributor) { create(:distributor_enterprise) }
+    let(:distributor2) { create(:distributor_enterprise) }
+    let(:user) { create(:user, enterprises: [distributor, distributor2]) }
+    let(:order_cycle) {
+      create(:simple_order_cycle, coordinator: distributor, distributors: [distributor])
+    }
+    let(:order_cycle2) {
+      create(:simple_order_cycle, coordinator: distributor2, distributors: [distributor2])
+    }
+    let(:email) { "customer@example.com" }
+    let!(:customer1) { create(:customer, enterprise: distributor, email:) }
+    let!(:customer2) { create(:customer, enterprise: distributor2, email:) }
+    let!(:order1) {
+      create(:completed_order_with_totals, order_cycle:, distributor:, customer: customer1)
+    }
+    let!(:order2) {
+      create(:completed_order_with_totals, order_cycle: order_cycle2, distributor: distributor2,
+                                           customer: customer2)
+    }
+    let(:params) { { q: { customer_id_in: [customer1.id.to_s] } } }
+    let(:order_permissions) { Permissions::Order.new(user, params[:q]) }
+
+    it "includes orders from every customer record with the same email" do
+      expect(orders).to include(order1, order2)
+    end
+  end
 end
