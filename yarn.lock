@@ -6786,9 +6786,9 @@ tree-dump@^1.0.3, tree-dump@^1.1.0:
   integrity sha512-rMuvhU4MCDbcbnleZTFezWsaZXRFemSqAM+7jPnzUl1fo9w3YEKOxAeui0fz3OI4EU4hf23iyA7uQRVko+UaBA==
 
 trix@*:
-  version "2.1.19"
-  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.19.tgz#1eb5dfd44a41e6179df5b0c17fdea13d10ae805d"
-  integrity sha512-E7RA3EOeUiUwNJlrF5onIOkqCA06xUU6GmHOVxXyMnGMValrDK3Ce7uaMVgiVUOvVt4mzUERAHAzD10mxoLpOg==
+  version "2.1.20"
+  resolved "https://registry.yarnpkg.com/trix/-/trix-2.1.20.tgz#06d63dec50880be22e0331ea9273a3b93d3fd075"
+  integrity sha512-0eMlrJeXyyTYODf1ObkJDr0Rk1SXKDbjvGWos8SGblKylUhuQy5j3hF8is01tBBkAag5lHtMai2juwqL4DdaIQ==
   dependencies:
     dompurify "^3.2.5"
 
