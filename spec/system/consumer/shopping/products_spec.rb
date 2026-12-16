@@ -577,11 +577,10 @@ RSpec.describe "As a consumer I want to view products" do
         add_variant_to_order_cycle(exchange1, variant)
         add_variant_to_order_cycle(exchange1, variant2)
         visit shop_path
+        expect(page).to have_selector(".product-item", count: 2)
       end
 
       it "searches products" do
-        expect(page).to have_selector(".product-item", count: 2)
-
         fill_in "search", with: "Chick"
 
         expect(page).to have_selector(".product-item", count: 1)
@@ -610,6 +609,9 @@ RSpec.describe "As a consumer I want to view products" do
         within "#shop-tabs .sticky-shop-filters-container .taxon-selectors" do
           toggle_filter taxon.name
         end
+
+        expect(page).to have_selector(".product-item", count: 2)
+
         within "#shop-tabs .sticky-shop-filters-container .property-selectors" do
           toggle_filter property2.presentation
         end
