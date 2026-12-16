@@ -40,8 +40,8 @@
     .alpha.four.columns
       = label(:payment_method, :tags, t('.tags'))
     .omega.twelve.columns
-      = hidden_field(:payment_method, :tag_list, "ng-value" => "paymentMethod.tag_list")
-      %tags-with-translation#something{ object: "paymentMethod" }
+      .form-tags
+        = render TagListInputComponent.new(name: "payment_method[tag_list]", tags: @payment_method.tag_list, aria_label: t('.tags'))
 
   = render 'providers'
 
