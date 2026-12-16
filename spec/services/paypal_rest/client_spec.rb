@@ -34,6 +34,30 @@ RSpec.describe PaypalRest::Client do
     end
   end
 
+  describe "missing credentials" do
+    it "fails API calls when the client ID is missing" do
+      missing_client = described_class.new(
+        client_id: nil, client_secret: 'secret', environment: 'sandbox'
+      )
+
+      result = missing_client.create_order(:order_request)
+
+      expect(result).to be_failure
+      expect(result.error_message).to eq('PayPal REST credentials are not configured')
+    end
+
+    it "fails API calls when the client secret is missing" do
+      missing_client = described_class.new(
+        client_id: 'id', client_secret: '', environment: 'sandbox'
+      )
+
+      result = missing_client.create_order(:order_request)
+
+      expect(result).to be_failure
+      expect(result.error_message).to eq('PayPal REST credentials are not configured')
+    end
+  end
+
   describe "#create_order" do
     let(:approval_link) {
       instance_double(PaypalServerSdk::LinkDescription, rel: 'approve',
@@ -85,6 +109,20 @@ RSpec.describe PaypalRest::Client do
 
       expect(result).to be_failure
       expect(result.error_message).to eq('connection refused')
+    end
+
+    it "converts authentication validation errors into failures" do
+      allow(orders).to receive(:create_order).and_raise(
+        CoreLibrary::AuthValidationException,
+        '[ClientCredentialsAuth: OAuthToken is undefined or expired.]'
+      )
+
+      result = client.create_order(:order_request)
+
+      expect(result).to be_failure
+      expect(result.error_message).to eq(
+        '[ClientCredentialsAuth: OAuthToken is undefined or expired.]'
+      )
     end
 
     it "handles Faraday errors carrying a response object" do

@@ -4,8 +4,22 @@ RSpec.describe Spree::Gateway::PayPalRest do
   subject(:gateway) { create(:paypal_rest_payment_method) }
 
   describe "preference validation" do
-    it "accepts the supported solution and server values" do
+    it "accepts valid credentials, solution and server values" do
       expect(gateway).to be_valid
+    end
+
+    it "requires a client ID" do
+      gateway.preferred_client_id = ''
+
+      expect(gateway).not_to be_valid
+      expect(gateway.errors[:preferred_client_id]).to be_present
+    end
+
+    it "requires a client secret" do
+      gateway.preferred_client_secret = ''
+
+      expect(gateway).not_to be_valid
+      expect(gateway.errors[:preferred_client_secret]).to be_present
     end
 
     it "rejects an unsupported solution" do
