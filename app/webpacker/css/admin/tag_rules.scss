@@ -13,6 +13,13 @@ tags-input {
   }
 }
 
+.form-tags .tags-input .tags {
+  border: $border-input;
+  border-radius: $border-radius;
+  box-shadow: none;
+  padding: 4px;
+}
+
 .no_tags {
   margin-bottom: 40px;
   color: #aeaeae;
