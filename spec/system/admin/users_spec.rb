@@ -29,18 +29,19 @@ RSpec.describe "Managing users" do
     end
 
     context "deleting users" do
-      let!(:owner) { create(:user) }
       let!(:enterprise) { create(:enterprise, owner: user_b) }
+
       it "shows the delete icon for a user without enterprises, orders or groups" do
         visit admin_users_path
-        within("#spree_user_#{user_a.id}") do
-          expect(page).to have_css("a.delete-resource")
+        within("tr", text: "a@example.com") do
+          expect(page).to have_link "Delete"
         end
       end
+
       it "hides the delete icon for a user with an enterprise" do
         visit admin_users_path
-        within("#spree_user_#{user_b.id}") do
-          expect(page).not_to have_css("a.delete-resource")
+        within("tr", text: "b@example.com") do
+          expect(page).not_to have_link "Delete"
         end
       end
     end
