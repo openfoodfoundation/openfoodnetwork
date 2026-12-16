@@ -19,6 +19,7 @@ RSpec.describe PaypalRest::Provider do
 
   describe "#purchase" do
     let(:source) { Spree::PaypalRestCheckout.create!(order_id: 'ORDER-123') }
+    let(:options) { { currency: 'AUD' } }
     let(:paypal_order) do
       PaypalRest::Result.new(success: true, amount: '10.00', currency_code: 'AUD')
     end
@@ -38,7 +39,7 @@ RSpec.describe PaypalRest::Provider do
         .with('ORDER-123', {}, request_id: 'ofn-capture-ORDER-123')
         .and_return(result)
 
-      response = provider.purchase(1000, source)
+      response = provider.purchase(1000, source, options)
 
       expect(response).to be_success
       expect(response.authorization).to eq('CAPTURE-1')
@@ -52,10 +53,23 @@ RSpec.describe PaypalRest::Provider do
 
       expect(client).not_to receive(:capture_order)
 
-      response = provider.purchase(1000, source)
+      response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
       expect(response.message).to include('does not match payment amount')
+    end
+
+    it "fails when the PayPal order currency differs from the payment currency" do
+      allow(paypal_order).to receive(:currency_code).and_return('USD')
+
+      expect(client).not_to receive(:capture_order)
+
+      response = provider.purchase(1000, source, options)
+
+      expect(response).not_to be_success
+      expect(response.message).to eq(
+        "PayPal order amount 10.00 USD does not match payment amount 10.00 AUD"
+      )
     end
 
     it "fails when the order lookup fails" do
@@ -65,7 +79,7 @@ RSpec.describe PaypalRest::Provider do
 
       expect(client).not_to receive(:capture_order)
 
-      response = provider.purchase(1000, source)
+      response = provider.purchase(1000, source, options)
 
       expect(response.message).to eq('Order not found')
     end
@@ -76,7 +90,7 @@ RSpec.describe PaypalRest::Provider do
       expect(client).not_to receive(:order_amount)
       expect(client).not_to receive(:capture_order)
 
-      response = provider.purchase(1000, source)
+      response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
       expect(response.message).to eq('Missing PayPal order ID')
@@ -86,7 +100,7 @@ RSpec.describe PaypalRest::Provider do
       result = PaypalRest::Result.new(success: false, error_message: 'Order expired')
       allow(client).to receive(:capture_order).and_return(result)
 
-      response = provider.purchase(1000, source)
+      response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
       expect(response.message).to eq('Order expired')
