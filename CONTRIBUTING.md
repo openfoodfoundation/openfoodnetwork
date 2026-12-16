@@ -69,7 +69,7 @@ TL;DR:
 * You MUST add or update tests, including system specs for user journeys you change
 * The whole test suite MUST pass. Failing tests MUST be fixed before review
 * You MUST run the Testing Handbook tests for the journeys your change touches and add the evidence (skip for technical-only changes)
-* If CI fails on a known flaky test, you MUST name it in a comment on the PR (see [Automated Testing Gotchas][gotchas])
+* If CI fails on a known flaky test, you MUST name it in a comment on the PR and confirm it passes locally (see [Automated Testing Gotchas][gotchas])
 * You MUST fill in every section of the PR template that applies
 * Keep your PR small, with a single focus
 * Maintain a clean commit history

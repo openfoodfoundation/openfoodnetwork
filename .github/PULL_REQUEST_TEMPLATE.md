@@ -9,32 +9,36 @@
 
 - Closes #
 
-<!-- Use "Relates to #" instead if this PR doesn't fully fix the issue.
+<!-- Use "Relates to #" if this PR doesn't fully fix the issue.
      If the issue is thin, update it first. -->
 
 ## What changed and why (MUST)
 
-<!-- In 2-4 sentences: the problem, the solution you chose, and anything
-     you ruled out. Give enough context for others to understand it. -->
+<!-- 2-4 sentences: the problem, the solution you chose, and anything
+     you ruled out. Provide context for others to understand it. -->
 
 ## What should we test? (MUST)
 
-<!-- Tell the reviewer or tester what to check and how. Name journeys from
-     the User journeys list below where they apply. For bug fixes, include
-     the steps to reproduce the bug and to confirm it's fixed.
-     Follow these steps yourself before requesting review. -->
+<!-- Tell the reviewer what to check and how. This can be similar to the
+     Steps to Reproduce in the issue. For bug fixes, include how to confirm
+     the fix. Follow these steps yourself before requesting review. -->
 
 - Visit ... page.
 -
 
-## User journeys touched (SHOULD)
+**Screenshots or recording:**
 
-<!-- If using AI, list every user journey this change could affect, using the names in the
-     OFN Testing Handbook: https://ofn-user-guide.gitbook.io/ofn-testing-handbook
-     Example:
-     - Shopfront > customer checkout with Stripe
-     - Admin > enterprise manager captures payment; check transaction fees
-     If a journey isn't in the handbook, describe it here and flag it for adding. -->
+<!-- Show the change working. For bug fixes, show before and after.
+     Use test data only, never real customer details.
+     Skip for technical-only changes with no user-facing effect. -->
+
+## User journeys touched (MUST)
+
+<!-- Which user flows could this affect? (e.g. shopfront checkout, product
+     editing in /admin/products, order cycle setup, reports)
+     Use names from the OFN Testing Handbook where they fit:
+     https://ofn-user-guide.gitbook.io/ofn-testing-handbook
+     Note any you could not test yourself. -->
 
 -
 
@@ -44,27 +48,20 @@
 
 - [ ] The relevant specs (unit and system specs for the journeys above) pass locally, or I linked a passing CI run on my fork or a community workspace run
 - [ ] I added or updated specs for this change, or I explain below why none are needed
-- [ ] All CI checks pass. If a known flaky test failed, I named it in a comment
+- [ ] All CI checks pass. If a known flaky test failed, I named it in a comment and confirmed it passes locally
 
 <!-- Failing tests MUST be fixed before review: PRs with failing checks
      are treated as work in progress. -->
 
 ### 2. Journey tests (MUST)
 
-<!-- Run the handbook test for each journey listed above, end to end.
-     You SHOULD use an AI assistant (point it at AGENTS.md in the repository
-     root); running a test yourself is fine too. Fill in one row per test.
-
-     Evidence: a screenshot or recording of the end state. For bug fixes,
-     show before and after. Use test data only, never real customer details.
-     Skip this section for technical-only changes with no user-facing effect.
-
-     How many tests to run:
-     - Payments, checkout, fees, permissions or personal data: you MUST run
-       every listed test.
-     - Minor (S3) bugs, copy or UI changes and small enhancements: you MAY run
-       one representative test per group of near-identical journeys instead.
-       List what you skipped and why. -->
+<!-- Run the handbook test for each journey above, end to end. You SHOULD use
+     an AI assistant; running it yourself is fine. Evidence: a screenshot of
+     the end state.
+     Payments, checkout, fees, permissions or personal data: run every test.
+     Minor (S3) bugs, copy or UI changes, small enhancements: you MAY run one
+     test per group of near-identical journeys.
+     Skip for technical-only changes with no user-facing effect. -->
 
 | Journey | Handbook test | Run by (AI / me) | Result | Evidence |
 |---|---|---|---|---|
@@ -74,16 +71,16 @@
 
 ### 3. Human check (MUST)
 
+- [ ] I followed the "What should we test?" steps myself and walked through at least one journey (name it):
 - [ ] I reviewed the journey results and evidence above and they match what I expect
-- [ ] I personally walked through at least one journey (name it):
 - [ ] Security- or payment-sensitive change: I ran these extra manual tests (or write N/A):
 
 ## AI use (MUST)
 
 - [ ] This PR includes code written by AI
 
-<!-- Tick if any of the code was written by AI. Who ran each journey test
-     is recorded in the table above. -->
+<!-- This helps us understand how AI is used in contributions.
+     Using AI tools? Point your agent at AGENTS.md in the repository root. -->
 
 ## Release notes (MUST)
 
