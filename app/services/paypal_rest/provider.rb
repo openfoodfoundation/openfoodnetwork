@@ -14,10 +14,10 @@ module PaypalRest
       @client.create_order(order_request, request_id:)
     end
 
-    def purchase(amount, source, _options = {})
+    def purchase(amount, source, options = {})
       return failed_response("Missing PayPal order ID") if source&.order_id.blank?
 
-      error = amount_mismatch(source.order_id, amount)
+      error = amount_mismatch(source.order_id, amount, options[:currency])
       return failed_response(error) if error
 
       result = @client.capture_order(
@@ -84,15 +84,17 @@ module PaypalRest
 
     private
 
-    def amount_mismatch(order_id, amount)
+    def amount_mismatch(order_id, amount, currency)
       order = @client.order_amount(order_id)
       return order.error_message unless order.success?
 
       expected = BigDecimal(amount.to_s) / 100
-      return nil if BigDecimal(order.amount.to_s) == expected
+      actual = BigDecimal(order.amount.to_s)
+      return nil if actual == expected && order.currency_code == currency
 
+      payment_amount = [format('%.2f', expected), currency].compact.join(" ")
       "PayPal order amount #{order.amount} #{order.currency_code} " \
-        "does not match payment amount #{format('%.2f', expected)}"
+        "does not match payment amount #{payment_amount}"
     end
 
     def refund_request(amount, currency)
