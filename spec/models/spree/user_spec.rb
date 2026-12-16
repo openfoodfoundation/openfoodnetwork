@@ -346,12 +346,24 @@ RSpec.describe Spree::User do
       before { create(:enterprise, owner: user) }
       it { is_expected.to be_falsey }
     end
+
     context "when the user has completed orders" do
       before { create(:completed_order_with_totals, user:) }
       it { is_expected.to be_falsey }
     end
+
     context "when the user owns a group" do
       before { create(:enterprise_group, owner: user) }
+      it { is_expected.to be_falsey }
+    end
+
+    context "when the user has an incomplete order (a cart)" do
+      before { create(:order, user:) }
+      it { is_expected.to be_falsey }
+    end
+
+    context "when the user created an order for a customer" do
+      before { create(:order, created_by: user) }
       it { is_expected.to be_falsey }
     end
   end
