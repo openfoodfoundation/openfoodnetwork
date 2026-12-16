@@ -11,6 +11,7 @@ module Spree
       preference :solution, :string, default: "Mark"
       preference :server, :string, default: "sandbox"
 
+      validates :preferred_client_id, :preferred_client_secret, presence: true
       validates :preferred_solution, inclusion: { in: SOLUTIONS }
       validates :preferred_server, inclusion: { in: SERVERS }
 

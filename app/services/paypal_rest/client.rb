@@ -5,6 +5,8 @@ module PaypalRest
     include ResponseNormalizers
 
     def initialize(client_id:, client_secret:, environment:)
+      return unless client_id.present? && client_secret.present?
+
       @sdk = PaypalServerSdk::Client.new(
         client_credentials_auth_credentials:
           PaypalServerSdk::ClientCredentialsAuthCredentials.new(
@@ -55,9 +57,11 @@ module PaypalRest
     private
 
     def with_error_handling
+      return failure("PayPal REST credentials are not configured") unless @sdk
+
       yield
-    rescue PaypalServerSdk::APIException, Faraday::Error, Timeout::Error,
-           Net::HTTP::Persistent::Error => e
+    rescue PaypalServerSdk::APIException, CoreLibrary::AuthValidationException,
+           Faraday::Error, Timeout::Error, Net::HTTP::Persistent::Error => e
       failure(exception_message(e))
     end
   end
