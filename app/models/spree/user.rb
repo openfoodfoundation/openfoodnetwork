@@ -161,7 +161,10 @@ module Spree
     end
 
     def can_be_deleted?
-      owned_enterprises.none? && orders.complete.none? && owned_groups.none?
+      owned_enterprises.none? &&
+        orders.none? &&
+        owned_groups.none? &&
+        Spree::Order.where(created_by: self).none?
     end
 
     protected
