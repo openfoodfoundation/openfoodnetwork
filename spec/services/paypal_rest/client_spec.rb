@@ -77,13 +77,25 @@ RSpec.describe PaypalRest::Client do
       expect(result.approval_url).to be_nil
     end
 
-    it "converts SDK exceptions into failures" do
-      allow(orders).to receive(:create_order).and_raise(SocketError, 'connection refused')
+    it "converts Faraday connection failures into failures" do
+      allow(orders).to receive(:create_order)
+        .and_raise(Faraday::ConnectionFailed, 'connection refused')
 
       result = client.create_order(:order_request)
 
       expect(result).to be_failure
       expect(result.error_message).to eq('connection refused')
+    end
+
+    it "handles Faraday errors carrying a response object" do
+      response = Faraday::Response.new
+      error = Faraday::ParsingError.new('unexpected token', response)
+      allow(orders).to receive(:create_order).and_raise(error)
+
+      result = client.create_order(:order_request)
+
+      expect(result).to be_failure
+      expect(result.error_message).to eq('unexpected token')
     end
   end
 
@@ -120,6 +132,12 @@ RSpec.describe PaypalRest::Client do
       allow(orders).to receive(:get_order).and_raise(sdk_exception)
 
       expect(client.order_amount('ORDER-1').error_message).to eq('bad request')
+    end
+
+    it "converts Faraday timeouts into failures" do
+      allow(orders).to receive(:get_order).and_raise(Faraday::TimeoutError, 'execution expired')
+
+      expect(client.order_amount('ORDER-1').error_message).to eq('execution expired')
     end
   end
 
@@ -173,6 +191,12 @@ RSpec.describe PaypalRest::Client do
 
       expect(client.capture_order('ORDER-1').error_message).to eq('bad request')
     end
+
+    it "converts socket timeouts into failures" do
+      allow(orders).to receive(:capture_order).and_raise(Net::OpenTimeout, 'open timed out')
+
+      expect(client.capture_order('ORDER-1').error_message).to eq('open timed out')
+    end
   end
 
   describe "#refund_capture" do
@@ -207,6 +231,16 @@ RSpec.describe PaypalRest::Client do
       allow(payments).to receive(:refund_captured_payment).and_raise(sdk_exception)
 
       expect(client.refund_capture('CAPTURE-1', {}).error_message).to eq('bad request')
+    end
+
+    it "converts persistent connection errors into failures" do
+      allow(payments).to receive(:refund_captured_payment)
+        .and_raise(Net::HTTP::Persistent::Error, 'end of file reached')
+
+      result = client.refund_capture('CAPTURE-1', {})
+
+      expect(result).to be_failure
+      expect(result.error_message).to eq('end of file reached')
     end
   end
 
