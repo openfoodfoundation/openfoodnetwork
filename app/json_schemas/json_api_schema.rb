@@ -31,7 +31,7 @@ class JsonApiSchema
     def data_properties(require_all: false, extra_fields: nil)
       extra_fields_result = get_extra_fields(extra_fields)
       attributes = get_attributes(extra_fields_result)
-      required = get_required(require_all, extra_fields, extra_fields_result)
+      required = get_required(require_all, extra_fields)
 
       Structure.data_properties(object_name, attributes, required, relationship_properties)
     end
@@ -74,11 +74,11 @@ class JsonApiSchema
       end
     end
 
-    def get_required(require_all, extra_fields, extra_fields_result)
+    def get_required(require_all, extra_fields)
       required = require_all ? all_attributes : required_attributes
 
-      if extra_fields.is_a?(Hash) && extra_fields[:required] == true && extra_fields_result.present?
-        required += extra_fields_result.keys
+      Array.wrap(extra_fields).each do |field|
+        required += get_extra_fields(field).keys if field.is_a?(Hash) && field[:required]
       end
 
       required
