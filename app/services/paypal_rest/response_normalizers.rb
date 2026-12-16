@@ -103,9 +103,9 @@ module PaypalRest
 
     def exception_message(error)
       response = error.respond_to?(:response) ? error.response : nil
-      parsed_error_details(response&.raw_body) ||
-        response&.reason_phrase.presence ||
-        error.message
+      raw_body = response.raw_body if response.respond_to?(:raw_body)
+      reason_phrase = response.reason_phrase if response.respond_to?(:reason_phrase)
+      parsed_error_details(raw_body) || reason_phrase.presence || error.message
     end
 
     def parsed_error_details(raw_body)
