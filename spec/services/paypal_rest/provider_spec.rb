@@ -48,6 +48,21 @@ RSpec.describe PaypalRest::Provider do
       )
     end
 
+    it "keeps the stored payer ID when the capture response omits it" do
+      source.update!(payer_id: 'PAYER-SAVED')
+      result = PaypalRest::Result.new(
+        success: true, capture_id: 'CAPTURE-1', payer_id: nil, status: 'COMPLETED'
+      )
+      allow(client).to receive(:capture_order).and_return(result)
+
+      response = provider.purchase(1000, source, options)
+
+      expect(response).to be_success
+      expect(source.reload).to have_attributes(
+        capture_id: 'CAPTURE-1', payer_id: 'PAYER-SAVED', status: 'COMPLETED'
+      )
+    end
+
     it "fails when the PayPal order amount differs from the payment amount" do
       allow(paypal_order).to receive(:amount).and_return('12.00')
 

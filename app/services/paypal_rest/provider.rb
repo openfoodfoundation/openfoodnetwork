@@ -27,7 +27,7 @@ module PaypalRest
       if result.success? && result.capture_id.present?
         source.update!(
           capture_id: result.capture_id,
-          payer_id: result.payer_id,
+          payer_id: result.payer_id.presence || source.payer_id,
           status: result.status
         )
         ActiveMerchant::Billing::Response.new(
