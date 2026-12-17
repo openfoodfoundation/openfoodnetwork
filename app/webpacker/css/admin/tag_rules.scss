@@ -18,6 +18,18 @@ tags-input {
   border-radius: $border-radius;
   box-shadow: none;
   padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  .tag-list {
+    display: contents; // let the chips sit in the same row as the input
+  }
+
+  .input {
+    flex: 1;          // take all the space left after the chips
+    min-width: 10em;  // wrap to a new line when the row is full
+  }
 
   &:focus-within {
     box-shadow: 0 0 3px 1px rgba(5, 139, 242, 0.6);
