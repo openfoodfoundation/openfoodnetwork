@@ -18,6 +18,14 @@ tags-input {
   border-radius: $border-radius;
   box-shadow: none;
   padding: 4px;
+
+  &:focus-within {
+    box-shadow: 0 0 3px 1px rgba(5, 139, 242, 0.6);
+  }
+
+  .input.tag-error {
+    color: red;
+  }
 }
 
 .no_tags {
