@@ -50,9 +50,10 @@ class JsonApiSchema
     # => attributes = attributes.merge(extra_fields_result)
     # => required += extra_fields_result.keys
     #
-    # MySchema.schema(extra_fields: [:my_method, :another_method])
-    # => extra_fields_result = MySchema.my_method.merge(another_method)
-    # => attributes = attribtues.merge(extra_fields_result)
+    # MySchema.schema(extra_fields: [{ name: :my_method, required: true }, :another_method])
+    # => extra_fields_result = MySchema.my_method.merge(MySchema.another_method)
+    # => attributes = attributes.merge(extra_fields_result)
+    # => required += MySchema.my_method.keys
     #
     # To test use eg:
     # MySchema.schema(extra_fields: :my_method)

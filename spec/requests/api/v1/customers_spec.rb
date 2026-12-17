@@ -26,18 +26,14 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
     login_as enterprise1.owner
   end
 
-  shared_context "customer list fields" do
-    parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
-              example: "balance,credit",
-              description: "Request the outstanding order balance (balance), the customer " \
-                           "account balance (credit), or both as a comma-separated list."
-  end
-
   path "/api/v1/customers" do
     get "List customers" do
       tags "Customers"
       parameter name: :enterprise_id, in: :query, type: :string
-      include_context "customer list fields"
+      parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
+                example: "balance,credit",
+                description: "Request the outstanding order balance (balance), the customer " \
+                             "account balance (credit), or both as a comma-separated list."
       produces "application/json"
 
       response "200", "Customers list" do
@@ -571,7 +567,10 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
     get "List customers of an enterprise" do
       tags "Customers", "Enterprises"
       parameter name: :enterprise_id, in: :path, type: :string, required: true
-      include_context "customer list fields"
+      parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
+                example: "balance,credit",
+                description: "Request the outstanding order balance (balance), the customer " \
+                             "account balance (credit), or both as a comma-separated list."
       produces "application/json"
 
       response "200", "Customers list" do
