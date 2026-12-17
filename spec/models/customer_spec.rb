@@ -209,6 +209,49 @@ RSpec.describe Customer do
     end
   end
 
+  describe "#outstanding_carry_over_transactions" do
+    subject(:customer) { create(:customer) }
+
+    def add_transaction(amount)
+      create(:customer_account_transaction, customer:, amount:)
+    end
+
+    it "returns every debt, newest first, when the balance has never been zero or in credit" do
+      first_debt = add_transaction(-1.00)
+      second_debt = add_transaction(-2.00)
+
+      expect(customer.outstanding_carry_over_transactions.to_a).to eq([second_debt, first_debt])
+    end
+
+    it "only returns the debts recorded since the balance was last zero" do
+      add_transaction(-1.00)
+      add_transaction(1.00) # paid off: balance is 0
+      latest_debt = add_transaction(-2.00)
+
+      expect(customer.outstanding_carry_over_transactions.to_a).to eq([latest_debt])
+    end
+
+    it "only returns the debts recorded since the balance was last in credit" do
+      add_transaction(5.00)
+      first_debt = add_transaction(-6.00) # balance is -1
+      add_transaction(0.50) # partly paid: balance is -0.5
+      second_debt = add_transaction(-1.00)
+
+      expect(customer.outstanding_carry_over_transactions.to_a).to eq([second_debt, first_debt])
+    end
+
+    it "is empty when the customer doesn't owe anything" do
+      add_transaction(-1.00)
+      add_transaction(1.00)
+
+      expect(customer.outstanding_carry_over_transactions).to be_empty
+    end
+
+    it "is empty when the customer has no transactions" do
+      expect(customer.outstanding_carry_over_transactions).to be_empty
+    end
+  end
+
   describe "#guest?" do
     subject(:customer) { create(:customer, user: nil) }
 
