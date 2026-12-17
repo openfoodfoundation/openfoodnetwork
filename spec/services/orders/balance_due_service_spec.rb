@@ -126,10 +126,17 @@ RSpec.describe Orders::BalanceDueService do
       )
     end
 
+    it "marks the balance due as settled" do
+      subject.settle
+
+      expect(balance_due_adjustments.first.state).to eq("finalized")
+    end
+
     it "only settles once" do
       subject.settle
       subject.settle
 
+      # The carried-over balance, then the payment recorded when it's settled
       expect(customer.customer_account_transactions.count).to eq(2)
       expect(customer.reload.credit_balance).to eq(0.00)
     end
@@ -139,6 +146,23 @@ RSpec.describe Orders::BalanceDueService do
         balance_due_adjustments.destroy_all
 
         expect { subject.settle }.not_to change { CustomerAccountTransaction.count }
+      end
+    end
+
+    context "when another order has already settled the same balance" do
+      let(:other_order) {
+        create(:order_with_line_items, line_items_count: 1, distributor:, order_cycle:, customer:)
+      }
+
+      it "keeps what the customer paid as credit" do
+        other_service = described_class.new(other_order)
+        other_service.apply
+        other_service.settle
+
+        # The customer paid the balance on both orders
+        subject.settle
+
+        expect(customer.reload.credit_balance).to eq(0.57)
       end
     end
   end
@@ -218,6 +242,13 @@ RSpec.describe Orders::BalanceDueService do
 
     it "only restores a balance that was settled" do
       expect { subject.restore }.not_to change { CustomerAccountTransaction.count }
+    end
+
+    it "reopens the balance due so it can be settled again" do
+      subject.settle
+      subject.restore
+
+      expect(balance_due_adjustments.first.state).to eq("closed")
     end
 
     it "only restores once" do

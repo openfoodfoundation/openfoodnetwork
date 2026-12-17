@@ -49,17 +49,13 @@ module Spree
     after_create :update_adjustable_adjustment_total
 
     state_machine :state, initial: :open do
-      event :close do
-        transition from: :open, to: :closed
-      end
-
-      event :open do
-        transition from: :closed, to: :open
-      end
-
-      event :finalize do
-        transition from: [:open, :closed], to: :finalized
-      end
+      event(:close) { transition from: :open, to: :closed }
+      event(:open) { transition from: :closed, to: :open }
+      event(:finalize) { transition from: [:open, :closed], to: :finalized }
+      # Only used to restore a carried-over balance due when its order is cancelled (see
+      # Orders::BalanceDueService#restore). `close` doesn't allow it: shipping fee adjustments are
+      # finalized once shipped and must stay that way.
+      event(:unfinalize) { transition from: :finalized, to: :closed }
     end
 
     scope :tax, -> { where(originator_type: 'Spree::TaxRate') }

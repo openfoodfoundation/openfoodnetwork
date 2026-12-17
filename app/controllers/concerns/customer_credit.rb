@@ -13,7 +13,7 @@ module CustomerCredit
     @paid_with_credit = calculate_credit(order)
 
     balance_due_service = Orders::BalanceDueService.new(order)
-    @balance_due_adjustment = balance_due_service.adjustment
+    @balance_due_adjustment = balance_due_service.customer_adjustment
     @carried_over_orders = @balance_due_adjustment ? balance_due_service.carried_over_orders : []
   end
 end
