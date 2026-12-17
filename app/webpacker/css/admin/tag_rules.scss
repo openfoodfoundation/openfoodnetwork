@@ -27,8 +27,8 @@ tags-input {
   }
 
   .input {
-    flex: 1;          // take all the space left after the chips
-    min-width: 10em;  // wrap to a new line when the row is full
+    flex: 1; // take all the space left after the chips
+    min-width: 10em; // wrap to a new line when the row is full
   }
 
   &:focus-within {
