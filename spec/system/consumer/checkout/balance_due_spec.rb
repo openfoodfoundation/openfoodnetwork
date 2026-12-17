@@ -13,19 +13,30 @@ RSpec.describe "As a consumer, I pay a balance carried over from a previous orde
   let!(:payment_method) {
     create(:payment_method, distributors: [distributor], name: "Pay at pickup")
   }
-  let(:previous_order) { create(:completed_order_with_totals, distributor:, user:, customer:) }
+  let(:previous_order) { create(:completed_order_with_fees, distributor:, user:, customer:) }
+  # Created once the balance has been carried over: it's added when the order reaches payment
   let(:order) { create(:order_ready_for_payment, distributor:, user:, customer:) }
 
   before do
-    # What Orders::CustomerCreditService#carry_balance records for the previous order
-    payment = create(:payment, order: previous_order, amount: 0.57, state: "completed",
-                               payment_method: Spree::PaymentMethod.customer_credit)
-    create(:customer_account_transaction, customer:, payment:, amount: -0.57,
-                                          description: "Balance due carried over from order " \
-                                                       "#{previous_order.number}")
+    # Underpay by 0.57 to put the previous order in "balance_due"
+    payment = previous_order.payments.first
+    payment.complete!
+    payment.update!(amount: previous_order.total - 0.57)
+    previous_order.update_order!
   end
 
   it "settles the balance on completion, restores it on cancel and settles it again on resume" do
+    # The hub carries the previous order's balance over to the customer's next order
+    login_as distributor.owner
+    visit admin_order_payments_path(previous_order)
+    click_on "Carry balance to next order"
+
+    expect(page).to have_content "Balance carried over to next order"
+    expect(previous_order.reload.payment_state).to eq("paid")
+    expect(customer.reload.credit_balance).to eq(-0.57)
+
+    # The customer shops again at the same hub
+    logout
     login_as user
     pick_order order
     visit checkout_step_path(:payment)
