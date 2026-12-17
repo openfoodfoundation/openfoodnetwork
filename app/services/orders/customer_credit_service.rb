@@ -38,21 +38,20 @@ module Orders
     # Settles an underpaid order by moving its balance due to the customer's account: the order is
     # paid with a customer credit payment, and a negative account transaction records the debt,
     # which is added to the customer's next order (see Orders::BalanceDueService).
+    #
+    # Lock the order before calling this (see OrderLocker): locking reloads the order, so a second
+    # request for the same order (a double-click, or a bulk action overlapping the Payments page)
+    # waits for the first one, then sees the order already paid.
     def carry_balance(user: nil)
-      # `with_lock` reloads the order, so a second request for the same order (a double-click, or
-      # a bulk action overlapping the Payments page) waits here, then sees the order already paid.
-      order.with_lock do
-        error_key = carry_balance_error_key
-        next failure(error_key) if error_key
+      error_key = carry_balance_error_key
+      return failure(error_key) if error_key
 
-        order.customer.with_lock do
-          create_carry_balance_records(order.new_outstanding_balance, user)
-        end
-        # Updated inside the lock, so the order is marked as paid before another request checks it
-        order.update_totals_and_states
-        message = I18n.t(:carry_over_successful, scope: translation_scope)
-        Response.new(success: true, message:)
+      # The order is already locked, so the customer lock needs its own transaction
+      order.customer.with_lock(requires_new: true) do
+        create_carry_balance_records(order.outstanding_balance.amount, user)
       end
+      order.update_totals_and_states
+      Response.new(success: true, message: I18n.t(:carry_over_successful, scope: translation_scope))
     rescue StandardError => e
       order.payments.reload
       log_error(e)

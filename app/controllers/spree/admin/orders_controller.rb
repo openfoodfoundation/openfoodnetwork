@@ -172,9 +172,9 @@ module Spree
         )
 
         streams = orders.map do |order|
-          carry_over_response = ::Orders::CustomerCreditService.new(order).carry_balance(
-            user: spree_current_user
-          )
+          carry_over_response = OrderLocker.lock_order_and_variants(order) do
+            ::Orders::CustomerCreditService.new(order).carry_balance(user: spree_current_user)
+          end
 
           if carry_over_response.failure?
             flash[:error] = t(".could_not_carry_over", order_number: order.number,

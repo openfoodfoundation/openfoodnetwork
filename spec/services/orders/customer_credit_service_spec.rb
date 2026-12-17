@@ -271,11 +271,14 @@ RSpec.describe Orders::CustomerCreditService do
         expect(order.customer.reload.credit_balance).to eq(-0.57)
       end
 
-      it "fails the second call even with a stale copy of the order" do
+      it "fails the second call with a stale copy of the order, once it's locked" do
         stale_order = Spree::Order.find(order.id)
-        subject.carry_balance(user:)
+        OrderLocker.lock_order_and_variants(order) { subject.carry_balance(user:) }
 
-        response = described_class.new(stale_order).carry_balance(user:)
+        # Controllers lock the order before calling the service, which reloads it
+        response = OrderLocker.lock_order_and_variants(stale_order) do
+          described_class.new(stale_order).carry_balance(user:)
+        end
 
         expect(response.failure?).to eq(true)
         expect(response.message).to eq("No balance due")

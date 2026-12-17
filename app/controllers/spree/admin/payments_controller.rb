@@ -106,8 +106,9 @@ module Spree
       end
 
       def carry_over_balance
-        response = ::Orders::CustomerCreditService.new(@order)
-          .carry_balance(user: spree_current_user)
+        response = OrderLocker.lock_order_and_variants(@order) do
+          ::Orders::CustomerCreditService.new(@order).carry_balance(user: spree_current_user)
+        end
 
         if response.success?
           flash[:success] = response.message
