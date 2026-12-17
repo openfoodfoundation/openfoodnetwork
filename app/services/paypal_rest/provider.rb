@@ -24,20 +24,7 @@ module PaypalRest
         source.order_id, {}, request_id: "ofn-capture-#{source.order_id}"
       )
 
-      if result.success? && result.capture_id.present?
-        source.update!(
-          capture_id: result.capture_id,
-          payer_id: result.payer_id.presence || source.payer_id,
-          status: result.status
-        )
-        ActiveMerchant::Billing::Response.new(
-          true, "PayPal capture #{result.status}", {}, authorization: result.capture_id
-        )
-      else
-        failed_response(
-          result.error_message.presence || "PayPal did not return a capture ID"
-        )
-      end
+      capture_response(result, source)
     end
 
     def refund(money, capture_id, options = {})
@@ -83,6 +70,22 @@ module PaypalRest
     end
 
     private
+
+    def capture_response(result, source)
+      unless result.success? && result.capture_id.present?
+        message = result.error_message.presence || "PayPal did not return a capture ID"
+        return failed_response(message)
+      end
+
+      source.update!(
+        capture_id: result.capture_id,
+        payer_id: result.payer_id.presence || source.payer_id,
+        status: result.status
+      )
+      ActiveMerchant::Billing::Response.new(
+        true, "PayPal capture #{result.status}", {}, authorization: result.capture_id
+      )
+    end
 
     def amount_mismatch(order_id, amount, currency)
       order = @client.order_amount(order_id)
