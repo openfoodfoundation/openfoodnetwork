@@ -81,11 +81,17 @@ class Customer < ApplicationRecord
   end
 
   # The balances carried over from previous orders that the customer still owes: the debts recorded
-  # since their account was last zero or in credit (see Orders::CustomerCreditService#carry_balance)
+  # since their account was last zero or in credit, newest first
+  # (see Orders::CustomerCreditService#carry_balance)
   def outstanding_carry_over_transactions
-    customer_account_transactions.includes(payment: :order).order(id: :desc)
-      .take_while { |transaction| transaction.balance.negative? }
-      .select { |transaction| transaction.amount.negative? }
+    # COALESCE: when the balance has never been zero or in credit, every transaction counts
+    last_settled_id = customer_account_transactions.where(balance: 0..)
+      .select(Arel.sql("COALESCE(MAX(id), 0)"))
+
+    customer_account_transactions.includes(payment: :order)
+      .where(amount: ...0)
+      .where(CustomerAccountTransaction.arel_table[:id].gt(last_settled_id.arel))
+      .order(id: :desc)
   end
 
   def guest?
