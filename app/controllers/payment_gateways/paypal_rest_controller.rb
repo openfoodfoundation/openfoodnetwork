@@ -10,7 +10,6 @@ module PaymentGateways
     before_action -> { check_order_cycle_expiry(should_empty_order: false) }, only: [
       :create, :confirm
     ]
-    before_action :permit_parameters!, only: [:create, :confirm]
 
     def create
       return redirect_to order_failed_route if @any_out_of_stock == true
@@ -50,10 +49,6 @@ module PaymentGateways
     end
 
     private
-
-    def permit_parameters!
-      params.permit(:token, :payment_method_id, :PayerID)
-    end
 
     def order_request
       PaypalRest::OrderRequestBuilderService.new(
