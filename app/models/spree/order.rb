@@ -206,8 +206,7 @@ module Spree
     # A balance carried over from previous orders isn't part of it: vouchers don't discount debt.
     def pre_discount_total
       item_total +
-        all_adjustments.additional.eligible.non_voucher
-          .where.not(id: all_adjustments.balance_due).sum(:amount) -
+        all_adjustments.additional.eligible.non_voucher.non_balance_due.sum(:amount) -
         payments.customer_credit.incomplete.sum(:amount)
     end
 

@@ -71,6 +71,7 @@ module Spree
     scope :non_voucher, -> { where.not(originator_type: "Voucher") }
     # A balance carried over from the customer's previous orders, see Orders::BalanceDueService
     scope :balance_due, -> { where(originator_type: "Customer") }
+    scope :non_balance_due, -> { where(arel_table[:originator_type].is_distinct_from("Customer")) }
     scope :inclusive, -> { where(included: true) }
     scope :additional, -> { where(included: false) }
     scope :legacy_tax, -> { additional.tax.where(adjustable_type: "Spree::Order") }
