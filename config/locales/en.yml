@@ -5347,6 +5347,7 @@ en:
     refund_sucessful: Refund successful!
     no_balance_due: No balance due
     no_completed_payment: Only orders with at least one completed payment can be carried over
+    pending_payments: "This order has payments that aren't complete yet. Capture or void them before carrying the balance over."
     guest_customer: Balances can't be carried over for guest customers
     carry_over_description: "Balance due carried over from order %{order_number}"
     carry_over_successful: Balance carried over to next order

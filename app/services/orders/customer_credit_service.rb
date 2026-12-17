@@ -70,6 +70,9 @@ module Orders
       return :customer_missing if order.customer.nil?
       return :no_balance_due if order.payment_state != "balance_due"
       return :no_completed_payment if order.payments.completed.none?
+      # Carrying the balance over would invalidate these payments (Spree::Payment
+      # #invalidate_old_payments), and the customer could end up paying twice.
+      return :pending_payments if order.payments.incomplete.any?
       return :guest_customer if order.customer.guest?
 
       :credit_payment_method_missing if credit_payment_method.nil?

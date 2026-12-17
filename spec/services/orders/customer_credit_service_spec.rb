@@ -355,6 +355,23 @@ RSpec.describe Orders::CustomerCreditService do
       end
     end
 
+    context "when the order has a payment that isn't complete" do
+      let!(:pending_payment) { create(:payment, order:, amount: 0.57, state: "pending") }
+
+      it "does nothing and returns a failed response" do
+        response = nil
+        expect { response = subject.carry_balance(user:) }
+          .not_to change { [order.payments.count, CustomerAccountTransaction.count] }
+
+        expect(response.failure?).to eq(true)
+        expect(response.message).to eq(
+          "This order has payments that aren't complete yet. " \
+          "Capture or void them before carrying the balance over."
+        )
+        expect(pending_payment.reload.state).to eq("pending")
+      end
+    end
+
     context "when the customer is a guest" do
       before { order.customer.update_column(:user_id, nil) }
 
@@ -437,14 +454,39 @@ RSpec.describe Orders::CustomerCreditService do
       expect(subject.can_carry_balance?).to eq(true)
     end
 
-    it "is false when the customer credit payment method is missing" do
-      allow(Spree::PaymentMethod).to receive(:customer_credit).and_return(nil)
+    it "is false when the order has no customer" do
+      order.update_column(:customer_id, nil)
+      order.reload
 
       expect(subject.can_carry_balance?).to eq(false)
     end
 
     it "is false once the balance has been carried over" do
       subject.carry_balance(user:)
+
+      expect(subject.can_carry_balance?).to eq(false)
+    end
+
+    it "is false when the order has no completed payment" do
+      order.payments.each { |payment| payment.update_column(:state, "pending") }
+
+      expect(subject.can_carry_balance?).to eq(false)
+    end
+
+    it "is false when the order has a payment that isn't complete" do
+      create(:payment, order:, amount: 0.57, state: "checkout")
+
+      expect(subject.can_carry_balance?).to eq(false)
+    end
+
+    it "is false when the customer is a guest" do
+      order.customer.update_column(:user_id, nil)
+
+      expect(subject.can_carry_balance?).to eq(false)
+    end
+
+    it "is false when the customer credit payment method is missing" do
+      allow(Spree::PaymentMethod).to receive(:customer_credit).and_return(nil)
 
       expect(subject.can_carry_balance?).to eq(false)
     end
