@@ -14,43 +14,47 @@ module Orders
       return if customer.nil? || customer.guest?
 
       balance_due = -customer.credit_balance
-      existing = adjustment
+      existing_adjustment = customer_adjustment
       if balance_due.positive?
-        add_or_update_adjustment(existing, balance_due)
-      elsif existing
-        existing.destroy
+        add_or_update_adjustment(existing_adjustment, balance_due)
+      elsif existing_adjustment
+        existing_adjustment.destroy
       else
         return
       end
 
-      order.all_adjustments.reset
       order.update_order!
     end
 
     # Called when the order completes, or is resumed after being cancelled.
     # `finalize!` only closes adjustments, so a finalized balance due adjustment means it's settled.
     def settle
-      existing = adjustment
-      return if existing.nil? || existing.finalized?
+      existing_adjustment = customer_adjustment
+      return if existing_adjustment.nil? || existing_adjustment.finalized?
 
-      existing.update_columns(state: "finalized")
-      record_transaction(existing.amount, paid_description)
+      # The order is already locked, so the customer lock needs its own transaction
+      customer.with_lock(requires_new: true) do
+        existing_adjustment.finalize!
+        record_transaction(existing_adjustment.amount, paid_description)
+      end
     end
 
     # Called when the order is cancelled: the customer owes the balance again
     def restore
-      existing = adjustment
-      return unless existing&.finalized?
+      existing_adjustment = customer_adjustment
+      return unless existing_adjustment&.finalized?
 
-      existing.update_columns(state: "closed")
-      record_transaction(-existing.amount, restored_description)
+      customer.with_lock(requires_new: true) do
+        existing_adjustment.unfinalize!
+        record_transaction(-existing_adjustment.amount, restored_description)
+      end
     end
 
-    def adjustment
+    def customer_adjustment
       order.all_adjustments.balance_due.take
     end
 
-    # The orders carried over since the customer's balance was last zero or in credit.
+    # The orders carried over since the customer's balance was last zero or in credit, oldest first
     def carried_over_orders
       customer.outstanding_carry_over_transactions
         .filter_map(&:payment).map(&:order).uniq.reverse
@@ -62,9 +66,9 @@ module Orders
 
     delegate :customer, to: :order
 
-    def add_or_update_adjustment(existing, balance_due)
-      if existing
-        existing.update_columns(amount: balance_due, label:)
+    def add_or_update_adjustment(existing_adjustment, balance_due)
+      if existing_adjustment
+        existing_adjustment.update_columns(amount: balance_due, label:)
       else
         # A closed adjustment keeps its amount: the order updater won't try to recalculate it.
         order.adjustments.create!(
@@ -85,12 +89,11 @@ module Orders
       t(:restored_description, order_number: order.number)
     end
 
+    # Callers hold the customer lock
     def record_transaction(amount, description)
-      customer.with_lock do
-        customer.customer_account_transactions.create!(
-          amount:, currency: CurrentConfig.get(:currency), description:
-        )
-      end
+      customer.customer_account_transactions.create!(
+        amount:, currency: CurrentConfig.get(:currency), description:
+      )
     end
 
     def t(key, **)
