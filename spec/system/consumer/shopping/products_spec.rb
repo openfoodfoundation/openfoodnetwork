@@ -350,6 +350,22 @@ RSpec.describe "As a consumer I want to view products" do
       expect(page).not_to have_selector "dialog.product-page-overlay[open]"
     end
 
+    it "tells about the producer over the list" do
+      farm = create(:supplier_enterprise, name: "Garlic Farm",
+                                          long_description: "<p>Garlic since 1901</p>")
+      variant.update!(enterprise: farm)
+      order_cycle.exchanges.create!(sender: farm, receiver: enterprise, incoming: true)
+      visit enterprise_shop_path(enterprise)
+
+      within("#product-#{product.id}") { click_button "About Garlic Farm" }
+
+      within ".enterprise-overlay" do
+        expect(page).to have_content "Garlic since 1901"
+        click_button "Close"
+      end
+      expect(page).not_to have_content "Garlic since 1901"
+    end
+
     it "shows the shop's other tabs from the product's page" do
       visit enterprise_shop_path(enterprise)
       find("#product-#{product.id} h3 a").click
@@ -455,10 +471,8 @@ RSpec.describe "As a consumer I want to view products" do
       it "shows enterprise name" do
         visit shop_path
         expect(page).to have_content "from Test Farm"
-        page.find("span", text: "Test Farm").click
-        assert_selector ".reveal-modal"
-        expect(page).to have_content "ABOUT"
-        expect(page).to have_content "Long Dsc"
+        click_button "About Test Farm"
+        within(".enterprise-overlay") { expect(page).to have_content "Long Dsc" }
       end
 
       it "shows enterprise name even when visibility is hidden" do
@@ -466,9 +480,9 @@ RSpec.describe "As a consumer I want to view products" do
         supplier.save
         visit shop_path
         expect(page).to have_content "from Test Farm"
-        # Does not open the modal though
+        # Does not open the overlay though
+        expect(page).not_to have_button "About Test Farm"
         page.find("span", text: "Test Farm").click
-        assert_no_selector ".reveal-modal"
         expect(page).not_to have_content "Long Dsc"
       end
 
@@ -485,9 +499,8 @@ RSpec.describe "As a consumer I want to view products" do
         it "shows source enterprise name" do
           visit shop_path
           expect(page).to have_content "from Test Farm"
-          page.find("span", text: "Test Farm").click
-          assert_selector ".reveal-modal"
-          expect(page).to have_content "Long Dsc"
+          click_button "About Test Farm"
+          within(".enterprise-overlay") { expect(page).to have_content "Long Dsc" }
         end
       end
     end

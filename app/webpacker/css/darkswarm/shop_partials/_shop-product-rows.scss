@@ -115,13 +115,24 @@
       text-overflow: ellipsis;
       font-style: italic;
 
-      a {
+      a,
+      button.producer-name {
         color: $teal-500;
 
         &:hover, &:focus, &:active {
           color: $teal-600;
           text-decoration: underline;
         }
+      }
+
+      // Opens the overlay about the producer, looking like the link it used to be.
+      button.producer-name {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        cursor: pointer;
       }
     }
 
