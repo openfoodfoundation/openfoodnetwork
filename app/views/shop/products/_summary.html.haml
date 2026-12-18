@@ -40,8 +40,12 @@
         .product-producer
           = t :products_from
           %span{ "ng-switch-when": "hidden", "ng-bind" => "::enterprise.name"}
-          %span{ "ng-switch-default": true }
-            %enterprise-modal{"ng-bind" => "::enterprise.name"}
+          -# Like producer_name_opening_overlay, with the producer filled in by AngularJS.
+          %button.producer-name{ "ng-switch-default": true, type: "button",
+            "ng-bind": "::enterprise.name",
+            "ng-attr-aria-label": t("components.enterprise_overlay.open", name: "{{::enterprise.name}}"),
+            "data-controller": "enterprise-overlay", "data-action": "enterprise-overlay#open",
+            "ng-attr-data-enterprise-overlay-url-value": main_app.overlay_enterprise_path("ENTERPRISE").sub("ENTERPRISE", "{{::enterprise.id}}") }
 
       .product-properties.filter-shopfront.property-selectors
         %filter-selector{ 'selector-set' => "productPropertySelectors", objects: "[product] | propertiesWithValuesOf" }
