@@ -976,6 +976,7 @@ paths:
                       dfc-b:manages: http://test.host/api/dfc/enterprises/10000/catalog_items/10001
                       dfc-b:supplies: http://test.host/api/dfc/enterprises/10000/supplied_products/10001
                       dfc-b:hasMainContact: http://test.host/api/dfc/enterprises/10000#mainContact
+                      dfc-b:isCertifiedBy: "#certification-30000"
                       ofn:long_description: "<p>Hello, world!</p><p>This is a paragraph.</p>"
                       ofn:contact_name: Fred Farmer
                       ofn:logo_url: http://test.host/rails/active_storage/url/logo.png
@@ -1019,6 +1020,9 @@ paths:
                       "@type": dfc-b:SocialMedia
                       dfc-b:name: facebook
                       dfc-b:URL: https://facebook.com/user
+                    - "@id": "#certification-30000"
+                      "@type": dfc-b:Certfication
+                      dfc-b:name: Organic
         '404':
           description: not found
   "/api/dfc/events":
