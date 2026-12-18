@@ -4,7 +4,7 @@
     .enterprise-overlay-hero{ class: ("no-image" unless promo_image_url) }
       - if promo_image_url
         %img.enterprise-overlay-promo{ src: promo_image_url, alt: "" }
-      %button.enterprise-overlay-close{ type: "button", "data-action": "modal#close" }
+      %button.tiny.enterprise-overlay-close{ type: "button", "data-action": "modal#close" }
         = t("components.enterprise_overlay.close")
 
     .enterprise-overlay-header{ class: ("with-logo" if logo_url) }

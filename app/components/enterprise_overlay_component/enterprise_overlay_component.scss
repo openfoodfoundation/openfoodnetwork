@@ -71,29 +71,13 @@
   }
 }
 
-.enterprise-overlay-close {
+// Like the close button of the variants' dialog.
+button.tiny.enterprise-overlay-close {
+  @include m.dialog-close-button;
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
   margin: 0;
-  padding: 0.35rem 0.85rem;
-  border-radius: $radius;
-  background: b.$white;
-  color: b.$grey-800;
-  font-size: 0.875rem;
-  font-weight: 600;
-  opacity: 0.9;
-
-  &:hover,
-  &:focus {
-    background: b.$grey-100;
-    color: b.$grey-800;
-    opacity: 1;
-  }
-
-  .no-image & {
-    background: b.$grey-100;
-  }
 }
 
 .enterprise-overlay-header {
