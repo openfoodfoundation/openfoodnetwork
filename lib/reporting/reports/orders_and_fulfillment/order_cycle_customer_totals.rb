@@ -181,7 +181,7 @@ module Reporting
         def voucher_amount(order)
           return '' unless voucher_applicable?(order)
 
-          order.pre_discount_total - order.total
+          order.pre_discount_total + order.all_adjustments.balance_due.sum(:amount) - order.total
         end
 
         def voucher_applicable?(order)

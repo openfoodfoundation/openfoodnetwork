@@ -169,5 +169,70 @@ RSpec.describe Spree::PaymentMethod::CustomerCredit do
         expect(response.message).to eq("Missing payment")
       end
     end
+
+    context "when the payment carried a balance due over to the customer's account" do
+      before do
+        create(:customer_account_transaction, customer:, payment:, amount: -15.00,
+                                              description: "Balance due carried over from order " \
+                                                           "R023075164")
+      end
+
+      it "returns an error, without crediting the customer" do
+        expect { response }.not_to change { CustomerAccountTransaction.count }
+
+        expect(response.success?).to be(false)
+        expect(response.message).to match(/carried the order's balance over/)
+      end
+    end
+  end
+
+  describe "#can_internal_void?" do
+    let(:order) { create(:order) }
+    let(:customer) { create(:customer) }
+    let(:payment) {
+      create(:payment, order:, state: "completed",
+                       payment_method: Spree::PaymentMethod.customer_credit)
+    }
+
+    it "is true for a completed payment" do
+      expect(subject.can_internal_void?(payment)).to be(true)
+    end
+
+    it "is false for an incomplete payment" do
+      payment.update_column(:state, "pending")
+
+      expect(subject.can_internal_void?(payment)).to be(false)
+    end
+
+    it "is true for a payment with customer credit" do
+      create(:customer_account_transaction, customer:, payment:, amount: -10.00,
+                                            description: "Customer credit: Payment for order: " \
+                                                         "#{order.number}")
+
+      expect(subject.can_internal_void?(payment)).to be(true)
+    end
+
+    context "when the payment carried a balance due over to the customer's account" do
+      it "is false" do
+        create(:customer_account_transaction, customer:, payment:, amount: -10.00,
+                                              description: "Balance due carried over from " \
+                                                           "order #{order.number}")
+
+        expect(subject.can_internal_void?(payment)).to be(false)
+      end
+
+      it "is false when the carry-over was recorded in another language" do
+        I18n.backend.store_translations(
+          :es,
+          customer_credit_service: { carry_over_description: "Saldo del pedido %{order_number}" }
+        )
+        create(:customer_account_transaction, customer:, payment:, amount: -10.00,
+                                              description: "Saldo del pedido #{order.number}")
+
+        expect(subject.can_internal_void?(payment)).to be(false)
+      ensure
+        I18n.reload!
+      end
+    end
   end
 end
