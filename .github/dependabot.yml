@@ -5,9 +5,6 @@
 
 version: 2
 
-# Double the default pull request limit, default: 5
-open-pull-requests-limit: 10 
-
 multi-ecosystem-groups:
   turbo_power:
     schedule:
@@ -55,6 +52,9 @@ updates:
       default-days: 7
     # Only specific requirements are specified in Gemfile, so don't let Dependabot touch it.
     versioning-strategy: lockfile-only
+    # Double the default pull request limit, default: 5
+    open-pull-requests-limit: 10 
+
 
   - package-ecosystem: "npm"
     directory: "/"
