@@ -28,6 +28,24 @@ RSpec.describe "Managing users" do
       end
     end
 
+    context "deleting users" do
+      let!(:enterprise) { create(:enterprise, owner: user_b) }
+
+      it "shows the delete icon for a user without enterprises, orders or groups" do
+        visit admin_users_path
+        within("tr", text: "a@example.com") do
+          expect(page).to have_link "Delete"
+        end
+      end
+
+      it "hides the delete icon for a user with an enterprise" do
+        visit admin_users_path
+        within("tr", text: "b@example.com") do
+          expect(page).not_to have_link "Delete"
+        end
+      end
+    end
+
     context "editing users" do
       it "should allow editing the user password" do
         visit admin_users_path

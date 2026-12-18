@@ -160,6 +160,13 @@ module Spree
       !can_manage_orders? && can_manage_line_items_in_orders?
     end
 
+    def can_be_deleted?
+      owned_enterprises.none? &&
+        orders.none? &&
+        owned_groups.none? &&
+        Spree::Order.where(created_by: self).none?
+    end
+
     protected
 
     def password_required?
