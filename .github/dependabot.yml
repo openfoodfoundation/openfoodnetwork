@@ -5,6 +5,9 @@
 
 version: 2
 
+# Double the default pull request limit, default: 5
+open-pull-requests-limit: 10 
+
 multi-ecosystem-groups:
   turbo_power:
     schedule:
