@@ -22,10 +22,33 @@ module SharedHelper
     product.producers.first.name
   end
 
-  # "from {producer}", with the name marked up for styling.
-  def from_producer(producer)
-    t("components.shop_variant_list.from_producer_html",
-      name: tag.span(producer.name, class: "producer-name"))
+  # "from {producer}", with the name marked up for styling. With `overlay`, the name opens the
+  # overlay about the producer.
+  def from_producer(producer, overlay: false)
+    name = if overlay
+             producer_name_opening_overlay(producer)
+           else
+             tag.span(producer.name, class: "producer-name")
+           end
+    t("components.shop_variant_list.from_producer_html", name:)
+  end
+
+  # The producer's name, opening the overlay about the producer. See EnterpriseOverlayComponent.
+  # Hidden producers are only named.
+  def producer_name_opening_overlay(producer)
+    return tag.span(producer.name, class: "producer-name") if producer.visible == "hidden"
+
+    tag.button(
+      producer.name,
+      type: "button",
+      class: "producer-name",
+      'aria-label': t("components.enterprise_overlay.open", name: producer.name),
+      data: {
+        controller: "enterprise-overlay",
+        action: "enterprise-overlay#open",
+        enterprise_overlay_url_value: main_app.overlay_enterprise_path(producer.id),
+      }
+    )
   end
 
   # Names a variant on buttons which act on it but only say "Add" or show an icon, like

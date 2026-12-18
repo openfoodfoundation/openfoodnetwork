@@ -34,5 +34,8 @@
   - if product_pages
     %dialog.product-page-overlay{ "product-page-overlay-cart": true, "data-product-page-overlay-target": "dialog", "data-action": "keydown.esc@window->product-page-overlay#closeOnEscape click->product-page-overlay#followLink" }
       %div{ "data-product-page-overlay-target": "content" }
+    -# The product list and the product's page open the overlay about a producer here, above the
+    -# page and the top menu. See enterprise_overlay_controller.js.
+    #enterprise-overlay-container
 
 = render partial: "shared/footer"

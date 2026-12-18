@@ -8,7 +8,10 @@
     - if product_view&.single_producer?
       %p.product-producer
         = t("products_from")
-        %span= product_producer_name(product_view)
+        - if preview
+          %span= product_producer_name(product_view)
+        - else
+          = producer_name_opening_overlay(product_view.producers.first)
 
   .product-body
     .product-images
@@ -24,7 +27,7 @@
       - elsif product_view
         %section.product-variants
           %h4= t(".order_product")
-          = render ShopVariantListComponent.new(product: product_view, variants_in_cart: @variants_in_cart, low_stock_display: @low_stock_display, cart_params: { enterprise_permalink: @enterprise.permalink, order_cycle_id: @order_cycle.id })
+          = render ShopVariantListComponent.new(product: product_view, variants_in_cart: @variants_in_cart, low_stock_display: @low_stock_display, cart_params: { enterprise_permalink: @enterprise.permalink, order_cycle_id: @order_cycle.id }, producer_overlay: true)
       - elsif @order_cycles.many?
         %section.product-variants
           %h4= t(".order_product")
