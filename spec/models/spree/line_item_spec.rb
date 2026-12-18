@@ -62,6 +62,48 @@ RSpec.describe Spree::LineItem do
     end
   end
 
+  describe "#copy_dimensions" do
+    # Variants are reloaded so that, like in production, their product doesn't carry the unit
+    # attributes the factory set on it.
+    it "copies the weight of a variant sold by weight in the variant's unit" do
+      variant = create(:variant, variant_unit: "weight", variant_unit_scale: 1, unit_value: 500)
+      line_item = build(:line_item, variant: variant.reload)
+
+      line_item.copy_dimensions
+
+      expect(line_item.weight).to eq 500
+    end
+
+    it "copies the weight of a variant sold by the kilogram in kilograms" do
+      variant = create(:variant, variant_unit: "weight", variant_unit_scale: 1000,
+                                 unit_value: 2000)
+      line_item = build(:line_item, variant: variant.reload)
+
+      line_item.copy_dimensions
+
+      expect(line_item.weight).to eq 2
+    end
+
+    it "copies the weight of a variant sold by item" do
+      variant = create(:variant, variant_unit: "items", variant_unit_name: "bunch",
+                                 variant_unit_scale: nil, weight: 0.3)
+      line_item = build(:line_item, variant: variant.reload)
+
+      line_item.copy_dimensions
+
+      expect(line_item.weight).to eq 0.3
+    end
+
+    it "keeps a weight that is already set" do
+      variant = create(:variant, variant_unit: "weight", variant_unit_scale: 1, unit_value: 500)
+      line_item = build(:line_item, variant: variant.reload, weight: 450)
+
+      line_item.copy_dimensions
+
+      expect(line_item.weight).to eq 450
+    end
+  end
+
   describe '#full_variant_name' do
     it "returns variant's full name" do
       expect(line_item.full_variant_name).to eq(line_item.variant.full_name)
