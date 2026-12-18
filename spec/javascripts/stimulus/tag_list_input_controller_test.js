@@ -135,6 +135,25 @@ describe("TagListInputController", () => {
       expect(variant_add_tag.value).toBe("");
     });
 
+    // checks that MeMbEr immediately appears and is submitted as member and entering TAG-2 doesn’t duplicate the existing tag-2
+    it("adds mixed-case tags as lowercase in the hidden input and display", () => {
+      variant_add_tag.value = "MeMbEr";
+      variant_add_tag.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+
+      expect(variant_tag_list.value).toBe("tag-1,tag-2,tag-3,new_tag,member");
+
+      const spans = document.querySelectorAll(".tag-list .tag-item span");
+      expect(spans[spans.length - 1].innerText).toBe("member");
+    });
+
+    it("rejects an existing tag entered with different capitalization", () => {
+      variant_add_tag.value = "TAG-2";
+      variant_add_tag.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+
+      expect(variant_tag_list.value).toBe("tag-1,tag-2,tag-3,new_tag");
+      expect(variant_add_tag.classList).toContain("tag-error");
+    });
+
     describe("with a tag with spaces", () => {
       it("replaces spaces by -", () => {
         variant_add_tag.value = "tag other";
