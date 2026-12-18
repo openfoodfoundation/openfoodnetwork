@@ -350,6 +350,22 @@ RSpec.describe "As a consumer I want to view products" do
       expect(page).not_to have_selector "dialog.product-page-overlay[open]"
     end
 
+    it "tells about the producer over the list" do
+      farm = create(:supplier_enterprise, name: "Garlic Farm",
+                                          long_description: "<p>Garlic since 1901</p>")
+      variant.update!(enterprise: farm)
+      order_cycle.exchanges.create!(sender: farm, receiver: enterprise, incoming: true)
+      visit enterprise_shop_path(enterprise)
+
+      within("#product-#{product.id}") { click_button "About Garlic Farm" }
+
+      within ".enterprise-overlay" do
+        expect(page).to have_content "Garlic since 1901"
+        click_button "Close"
+      end
+      expect(page).not_to have_content "Garlic since 1901"
+    end
+
     it "shows the shop's other tabs from the product's page" do
       visit enterprise_shop_path(enterprise)
       find("#product-#{product.id} h3 a").click
