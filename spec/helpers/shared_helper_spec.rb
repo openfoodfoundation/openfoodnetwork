@@ -13,14 +13,14 @@ RSpec.describe SharedHelper do
     end
 
     it "opens the overlay about the producer" do
-      producer = build_stubbed(:enterprise, name: "Fred's Farm", permalink: "freds-farm")
+      producer = build_stubbed(:enterprise, id: 7, name: "Fred's Farm")
 
       html = Capybara::Node::Simple.new(helper.from_producer(producer, overlay: true))
 
       expect(html).to have_content "from Fred's Farm"
       expect(html).to have_css(
         "button.producer-name[aria-label=\"About Fred's Farm\"]" \
-        "[data-enterprise-overlay-url-value='/enterprises/freds-farm/overlay']",
+        "[data-enterprise-overlay-url-value='/enterprises/7/overlay']",
         text: "Fred's Farm"
       )
     end

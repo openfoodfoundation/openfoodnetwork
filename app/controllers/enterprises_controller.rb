@@ -44,7 +44,7 @@ class EnterprisesController < BaseController
 
   # About an enterprise, for shoppers. Product pages show it over themselves.
   def overlay
-    enterprise = Enterprise.not_hidden.find_by(permalink: params[:id])
+    enterprise = Enterprise.not_hidden.find_by(id: params[:id])
     return head :not_found unless enterprise
 
     # Links to other shops ask before emptying the cart.

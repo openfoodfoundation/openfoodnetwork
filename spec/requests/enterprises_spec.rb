@@ -11,14 +11,14 @@ RSpec.describe EnterprisesController do
     end
   end
 
-  describe "GET /enterprises/:permalink/overlay" do
+  describe "GET /enterprises/:id/overlay" do
     let(:page) { Capybara::Node::Simple.new(response.body) }
     let(:producer) {
       create(:supplier_enterprise, name: "Fred's Farm", long_description: "<p>Fine veg</p>")
     }
 
     it "tells about the enterprise, without the page layout" do
-      get overlay_enterprise_path(producer)
+      get overlay_enterprise_path(producer.id)
 
       expect(response).to have_http_status :ok
       expect(response.body).not_to include "<html"
@@ -29,7 +29,7 @@ RSpec.describe EnterprisesController do
     it "doesn't tell about hidden enterprises" do
       producer.update!(visible: "hidden")
 
-      get overlay_enterprise_path(producer)
+      get overlay_enterprise_path(producer.id)
 
       expect(response).to have_http_status :not_found
     end
@@ -43,7 +43,7 @@ RSpec.describe EnterprisesController do
     it "opens shops in a new tab within an embedded shopfront" do
       hub = create(:distributor_enterprise)
 
-      get overlay_enterprise_path(hub, embedded_shopfront: true)
+      get overlay_enterprise_path(hub.id, embedded_shopfront: true)
 
       expect(page).to have_link hub.name, href: "/#{hub.permalink}/shop#/shop_panel"
       expect(page).to have_css "a[target=_blank]", text: hub.name
@@ -65,7 +65,7 @@ RSpec.describe EnterprisesController do
       end
 
       it "go there directly while the cart is empty" do
-        get overlay_enterprise_path(other_shop)
+        get overlay_enterprise_path(other_shop.id)
 
         expect(page).to have_content "Change shop to"
         expect(page).not_to have_css "a[data-confirm]"
@@ -74,7 +74,7 @@ RSpec.describe EnterprisesController do
       it "ask before emptying the cart at another shop" do
         Spree::Order.last.contents.add(product.variants.first)
 
-        get overlay_enterprise_path(other_shop)
+        get overlay_enterprise_path(other_shop.id)
 
         # The name and the shop link
         expect(page).to have_css "a[data-confirm]", count: 2
@@ -88,7 +88,7 @@ RSpec.describe EnterprisesController do
       it "don't ask about the shop of the cart" do
         Spree::Order.last.contents.add(product.variants.first)
 
-        get overlay_enterprise_path(shop)
+        get overlay_enterprise_path(shop.id)
 
         expect(page).to have_content "Shop now at"
         expect(page).not_to have_css "a[data-confirm]"

@@ -46,7 +46,7 @@ module SharedHelper
       data: {
         controller: "enterprise-overlay",
         action: "enterprise-overlay#open",
-        enterprise_overlay_url_value: main_app.overlay_enterprise_path(producer),
+        enterprise_overlay_url_value: main_app.overlay_enterprise_path(producer.id),
       }
     )
   end
