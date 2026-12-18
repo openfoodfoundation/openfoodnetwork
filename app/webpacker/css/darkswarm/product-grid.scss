@@ -1,7 +1,6 @@
 @use "modern-variables" as *;
 @use "../shared/variables/variables" as shared;
 @use "branding" as b;
-@use "shop_partials/spinner";
 @use "mixins";
 
 @mixin hidden-navigation-text {
@@ -11,20 +10,16 @@
   padding-right: 0.5rem;
 }
 
-.loading {
-  .spinner-summary {
-    @include spinner.summary;
-  }
-
-  .spinner {
-    @include spinner.product-spinner;
-  }
-}
-
 .pagination-info {
   font-weight: bold;
   margin-left: $padding-tbl-cell * 2;
   margin-top: $padding-tbl-cell;
+}
+
+#shop-products {
+  // Create space for loading spinner
+  display: block;
+  min-height: 30rem;
 }
 
 // product grid view layout. The tiles themselves are styled by ProductTileComponent.

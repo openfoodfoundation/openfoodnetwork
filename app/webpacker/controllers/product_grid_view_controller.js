@@ -1,7 +1,6 @@
 import { Controller } from "stimulus";
 
 export default class extends Controller {
-  static targets = ["loading", "products", "noResults"];
   static values = {
     maxWidth: { type: Number, default: 640 },
     url: String,
@@ -16,24 +15,6 @@ export default class extends Controller {
     const orderCycleId = ev.detail.orderCycleId;
     // Updating the turbo-frame source will reload the frame
     this.element.src = this.#addIsMobileTo(`/order_cycles/${orderCycleId}/products`).toString();
-  }
-
-  showLoading(ev) {
-    // Turbo requests from forms within the frame bubble up here too, only the frame's own
-    // requests (e.g. changing page) replace the products
-    if (ev?.target && ev.target !== this.element) return;
-
-    // Wait for 100ms to display the loading spinner, if request load faster than 100ms
-    // it won't show the loading spinner making the page feel snappy
-    this.timeoutID = setTimeout(() => {
-      this.loadingTarget.style.display = "block";
-      if (this.hasProductsTarget) {
-        this.productsTarget.style.display = "none";
-      }
-      if (this.hasNoResultsTarget) {
-        this.noResultsTarget.style.display = "none";
-      }
-    }, 100);
   }
 
   // Bring the start of the list back into view after changing page
