@@ -34,7 +34,8 @@ RSpec.describe Stripe::PaymentIntentValidator do
     },
     "pm_card_visa_chargeDeclinedInsufficientFunds" => {
       type: "Insufficient funds decline",
-      message: "Your card has insufficient funds."
+      message: %(Your card has insufficient funds. Use a different payment method
+        to complete this purchase.).squish
     },
     "pm_card_visa_chargeDeclinedLostCard" => {
       type: "Lost card decline",
@@ -54,12 +55,13 @@ RSpec.describe Stripe::PaymentIntentValidator do
     },
     "pm_card_chargeDeclinedProcessingError" => {
       type: "Processing error decline",
-      message: "An error occurred while processing your card. Try again in a little bit."
+      message: %(The card couldn't be processed. Try the payment again. If it still fails,
+        contact your card issuer.).squish
     },
     "pm_card_visa_chargeDeclinedVelocityLimitExceeded" => {
       type: "Exceeding velocity limit decline",
-      message: %(Your card was declined for making repeated attempts too frequently
-        or exceeding its amount limit.).squish
+      message: %(Your card's balance, credit limit, or transaction amount limit was exceeded.
+        Contact your card issuer.).squish
     }
   }.freeze
 
@@ -88,7 +90,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                            })
             end
@@ -132,7 +137,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                            })
             end
@@ -163,7 +171,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                              customer: customer.id,
                                              setup_future_usage: "off_session"
@@ -216,7 +227,10 @@ RSpec.describe Stripe::PaymentIntentValidator do
                                              amount: 100,
                                              currency: 'eur',
                                              payment_method: payment_method_id,
-                                             payment_method_types: ['card'],
+                                             automatic_payment_methods: {
+                                               enabled: true,
+                                               allow_redirects: 'never',
+                                             },
                                              capture_method: 'manual',
                                              customer: customer.id,
                                              setup_future_usage: "off_session"
