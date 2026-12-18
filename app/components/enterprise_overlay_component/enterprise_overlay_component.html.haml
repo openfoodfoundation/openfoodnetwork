@@ -27,9 +27,11 @@
         - if supplied_taxons.any? || supplied_properties.any?
           %ul.enterprise-overlay-tags
             - supplied_taxons.each do |taxon|
-              %li= taxon.name
+              %li
+                %span= taxon.name
             - supplied_properties.each do |property|
-              %li= property.presentation
+              %li
+                %span= property.presentation
 
       - if contact? || follow?
         .enterprise-overlay-contact

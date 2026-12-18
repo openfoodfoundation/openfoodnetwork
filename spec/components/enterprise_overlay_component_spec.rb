@@ -27,7 +27,7 @@ RSpec.describe EnterpriseOverlayComponent, type: :component do
       expect(page).to have_button "Close"
     end
 
-    it "lists the categories and properties of its products" do
+    it "lists the categories, then the properties, of its products" do
       taxon = create(:taxon, name: "Vegetables")
       product = create(:product, enterprise_id: enterprise.id, primary_taxon: taxon)
       product.set_property("Organic", "NASAA 12345")
@@ -36,10 +36,10 @@ RSpec.describe EnterpriseOverlayComponent, type: :component do
 
       render_overlay
 
-      expect(page).to have_css ".enterprise-overlay-tags li", count: 3
-      expect(page).to have_css ".enterprise-overlay-tags li", text: "Vegetables"
-      expect(page).to have_css ".enterprise-overlay-tags li", text: "Organic"
-      expect(page).to have_css ".enterprise-overlay-tags li", text: "Chemical free"
+      # Categories first, then properties.
+      expect(page.all(".enterprise-overlay-tags li").map { it.text.strip }).to eq(
+        ["Vegetables", "Organic", "Chemical free"]
+      )
     end
 
     it "shows its images" do

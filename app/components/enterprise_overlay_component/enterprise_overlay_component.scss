@@ -1,6 +1,7 @@
 @use "../../webpacker/css/darkswarm/modern-variables" as *;
 @use "../../webpacker/css/darkswarm/branding" as b;
 @use "../../webpacker/css/darkswarm/mixins" as m;
+@use "../../webpacker/css/darkswarm/shop_partials/property-selector-base" as base;
 
 // A card over the page: the enterprise's promo image with its logo and name below, then what it
 // does next to how to reach it, then where to shop. One column on small screens.
@@ -176,11 +177,9 @@ button.tiny.enterprise-overlay-close {
   padding: 0;
   list-style: none;
 
-  li {
-    padding: 0.2rem 0.75rem;
-    border: 1px solid b.$grey-300;
-    border-radius: $label-tag-border-radius;
-    font-weight: 600;
+  // Like a product's categories and properties on its page.
+  li > span {
+    @include base.property-pill;
   }
 }
 
