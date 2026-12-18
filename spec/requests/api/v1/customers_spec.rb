@@ -30,16 +30,25 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
     get "List customers" do
       tags "Customers"
       parameter name: :enterprise_id, in: :query, type: :string
-      parameter name: "extra_fields[customer]", in: :query, type: :string, example: :balance,
-                description: "Add extra fields to each customer"
+      parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
+                example: "balance,credit",
+                description: "Request the outstanding order balance (balance), the customer " \
+                             "account balance (credit), or both as a comma-separated list."
       produces "application/json"
 
       response "200", "Customers list" do
         let(:enterprise_id) { enterprise1.id }
-        let("extra_fields[customer]") { :balance }
+        let("extra_fields[customer]") { "balance,credit" }
         schema '$ref': "#/components/schemas/customers_collection"
 
-        run_test!
+        before do
+          create(:order, customer: customer1, state: "complete", total: 20, payment_total: 8)
+          create(:customer_account_transaction, customer: customer1, amount: -3.25)
+        end
+
+        run_test! do
+          expect(json_response[:data].first[:attributes]).to include(balance: -12, credit: -3.25)
+        end
       end
     end
 
@@ -168,11 +177,38 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
 
     describe "query parameters" do
       describe "extra_fields[customer]" do
+        let(:attributes) { json_response[:data].pluck(:attributes) }
+
         context "with balance" do
           it "adds balance to each customer" do
             get "/api/v1/customers", params: { extra_fields: { customer: :balance } }
-            balances = json_response[:data].map{ |c| c[:attributes][:balance] }
-            expect(balances.all?(Numeric)).to eq(true)
+
+            expect(attributes.pluck(:balance)).to all(be_a(Numeric))
+            attributes.each { |attrs| expect(attrs).not_to have_key(:credit) }
+          end
+        end
+
+        context "with credit" do
+          it "returns the ledger balance or zero without adding the order balance" do
+            create(:customer_account_transaction, customer: customer1, amount: 10)
+            create(:customer_account_transaction, customer: customer1, amount: -1.75)
+
+            get "/api/v1/customers", params: { extra_fields: { customer: :credit } }
+
+            expect(response).to have_http_status(:ok)
+            expect(attributes.pluck(:credit)).to eq [8.25, 0]
+            attributes.each { |attrs| expect(attrs).not_to have_key(:balance) }
+          end
+
+          it "omits credit where the manager is a shopper at another enterprise" do
+            customer3.update!(user: enterprise1.owner)
+            create(:customer_account_transaction, customer: customer3, amount: 7)
+
+            get "/api/v1/customers", params: { extra_fields: { customer: :credit } }
+
+            by_id = attributes.index_by { |attrs| attrs[:id] }
+            expect(by_id.fetch(customer1.id)).to include(credit: 0)
+            expect(by_id.fetch(customer3.id)).not_to have_key(:credit)
           end
         end
 
@@ -183,11 +219,15 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
           end
         end
 
-        context "when not recevied" do
-          it "does not add balances" do
+        context "without extra fields" do
+          it "omits both balance and credit" do
             get "/api/v1/customers"
-            balances = json_response[:data].map{ |c| c[:attributes][:balance] }
-            expect([response.status, balances.compact]).to eq [200, []]
+
+            expect(response).to have_http_status(:ok)
+            attributes.each do |attrs|
+              expect(attrs).not_to have_key(:balance)
+              expect(attrs).not_to have_key(:credit)
+            end
           end
         end
       end
@@ -278,16 +318,22 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
     get "Show customer" do
       tags "Customers"
       parameter name: :id, in: :path, type: :string
+      parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
+                example: "credit",
+                description: "Request the customer's credit ledger balance (credit). " \
+                             "The order balance (balance) is always included."
       produces "application/json"
 
       response "200", "Customer" do
         let(:id) { customer1.id }
         schema CustomerSchema.schema(
           require_all: true,
-          extra_fields: { name: :balance, required: true }
+          extra_fields: [{ name: :balance, required: true }, :credit]
         )
 
         run_test! do
+          expect(json_response[:data][:attributes]).to include(balance: 0)
+          expect(json_response[:data][:attributes]).not_to have_key(:credit)
           date_time_string =
             json_response[:data][:attributes][:terms_and_conditions_accepted_at]
           expect(date_time_string).to match /^2000-01-01T00:00:00.000[Z+-].*$/
@@ -316,6 +362,35 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
           run_test! do
             expect(json_error_detail).to eq "You are not authorized to perform that action."
           end
+        end
+      end
+
+      describe "extra_fields[customer]" do
+        it "rejects unsupported fields" do
+          get "/api/v1/customers/#{customer1.id}", params: { extra_fields: { customer: :unknown } }
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(json_error_detail).to eq "Unsupported fields: unknown"
+        end
+
+        it "reads back posted credit alongside the order balance" do
+          post "/api/v1/customer_account_transaction", params: {
+            customer_account_transaction: { customer_id: customer1.id, amount: "10.25" }
+          }, as: :json
+          expect(response).to have_http_status(:created)
+
+          get "/api/v1/customers/#{customer1.id}", params: { extra_fields: { customer: :credit } }
+
+          expect(response).to have_http_status(:ok)
+          expect(json_response[:data][:attributes]).to include(balance: 0, credit: 10.25)
+        end
+
+        it "denies access to a shopper's own record at another enterprise" do
+          customer3.update!(user: enterprise1.owner)
+
+          get "/api/v1/customers/#{customer3.id}", params: { extra_fields: { customer: :credit } }
+
+          expect(response).to have_http_status(:unauthorized)
         end
       end
 
@@ -492,13 +567,20 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
     get "List customers of an enterprise" do
       tags "Customers", "Enterprises"
       parameter name: :enterprise_id, in: :path, type: :string, required: true
+      parameter name: "extra_fields[customer]", in: :query, type: :string, required: false,
+                example: "balance,credit",
+                description: "Request the outstanding order balance (balance), the customer " \
+                             "account balance (credit), or both as a comma-separated list."
       produces "application/json"
 
       response "200", "Customers list" do
         let(:enterprise_id) { enterprise1.id }
+        let("extra_fields[customer]") { :credit }
         schema '$ref': "#/components/schemas/customers_collection"
 
-        run_test!
+        run_test! do
+          expect(json_response[:data].pluck(:attributes).pluck(:credit)).to eq [0, 0]
+        end
       end
     end
   end

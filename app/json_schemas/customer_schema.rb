@@ -64,6 +64,16 @@ class CustomerSchema < JsonApiSchema
 
   # Optional attributes included with eg: CustomerSchema.schema(extra_fields: :balance)
   def self.balance
-    { balance: { type: :number, format: :double } }
+    { balance: { type: :number, format: :double, description: "Outstanding balance on orders." } }
+  end
+
+  def self.credit
+    {
+      credit: {
+        type: :number, format: :double, example: -3.25,
+        description: "Customer account balance from the credit ledger. A negative value means " \
+                     "the customer owes money. Only returned to managers of this enterprise."
+      }
+    }
   end
 end
