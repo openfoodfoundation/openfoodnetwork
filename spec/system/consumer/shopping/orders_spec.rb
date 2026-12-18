@@ -66,6 +66,16 @@ RSpec.describe "Order Management" do
         visit order_path(order, order_token: order.token)
         expect(page).not_to have_link "Back To Website"
       end
+
+      it "doesn't allow the order to be changed, even when the shop allows order changes" do
+        distributor.update!(allow_order_changes: true)
+
+        visit order_path(order, order_token: order.token)
+
+        expect(page).to be_confirmed_order_page
+        expect(page).not_to have_link "Cancel Order"
+        expect(page).not_to have_button "Order Saved"
+      end
     end
 
     context "when logged in as the customer" do
