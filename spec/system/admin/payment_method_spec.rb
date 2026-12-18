@@ -195,7 +195,8 @@ RSpec.describe '
     visit edit_admin_payment_method_path payment_method
 
     fill_in 'payment_method_name', with: 'New PM Name'
-    find(:css, "tags-input .tags input").set "member\n"
+    fill_in 'Tags', with: 'member'
+    find_field('Tags').send_keys(:enter)
 
     uncheck "payment_method_distributor_ids_#{@distributors[0].id}"
     check "payment_method_distributor_ids_#{@distributors[1].id}"
@@ -210,7 +211,7 @@ RSpec.describe '
 
     expect(flash_message).to eq 'Payment Method has been successfully updated!'
 
-    expect(first('tags-input .tag-list ti-tag-item')).to have_content "member"
+    expect(page).to have_css ".tag-list .tag-item", text: "member"
 
     payment_method = Spree::PaymentMethod.find_by(name: 'New PM Name')
     expect(payment_method.distributors).to include @distributors[1], @distributors[2]
@@ -225,7 +226,7 @@ RSpec.describe '
 
     expect(flash_message).to eq 'Payment Method has been successfully updated!'
     expect(page).to have_field 'Password', with: ''
-    expect(first('tags-input .tag-list ti-tag-item')).to have_content "member"
+    expect(page).to have_css ".tag-list .tag-item", text: "member"
 
     payment_method = Spree::PaymentMethod.find_by(name: 'New PM Name')
     expect(payment_method.tag_list).to eq ["member"]
@@ -271,11 +272,12 @@ RSpec.describe '
       expect(page).to have_select 'payment_method_display_on'
 
       check "payment_method_distributor_ids_#{distributor1.id}"
-      find(:css, "tags-input .tags input").set "local\n"
+      fill_in "Tags", with: "local"
+      find_field("Tags").send_keys(:enter)
       click_button 'Create'
 
       expect(flash_message).to eq('Payment Method has been successfully created!')
-      expect(first('tags-input .tag-list ti-tag-item')).to have_content "local"
+      expect(page).to have_css ".tag-list .tag-item", text: "local"
 
       payment_method = Spree::PaymentMethod.find_by(name: 'Cheque payment method')
       expect(payment_method.distributors).to eq([distributor1])
