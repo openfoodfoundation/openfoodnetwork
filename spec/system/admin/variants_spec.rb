@@ -346,6 +346,28 @@ RSpec.describe '
     expect(variant.reload.deleted_at).not_to be_nil
   end
 
+  it "explains why the product's only variant can't be deleted" do
+    product = create(:simple_product)
+    variant = product.variants.first
+
+    login_as_admin
+    visit admin_product_variants_path product
+
+    within "tr#spree_variant_#{variant.id}" do
+      accept_alert do
+        page.find('a.delete-resource').click
+      end
+    end
+
+    within ".flash-container" do
+      expect(page).to have_content "Product must have at least one variant"
+      click_button "Dismiss"
+    end
+    expect(page).not_to have_content "Product must have at least one variant"
+    expect(page).to have_selector "tr#spree_variant_#{variant.id}"
+    expect(variant.reload.deleted_at).to be_nil
+  end
+
   describe "editing variant attributes" do
     let!(:variant) { create(:variant, variant_unit: "weight", variant_unit_scale: "1") }
     let(:product) { variant.product }
