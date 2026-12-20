@@ -426,7 +426,7 @@ GEM
       activesupport (>= 4.2)
     jwt (3.3.0)
       base64
-    knapsack_pro (10.0.1)
+    knapsack_pro (11.1.1)
       rake
       thor (~> 1.4)
     language_server-protocol (3.17.0.6)
@@ -1205,7 +1205,7 @@ CHECKSUMS
   json-schema (4.1.1) sha256=89a8399745a710c2c7be3ff9564f67a0ae982c82f7590a95ab9cebe374fa2d49
   jsonapi-serializer (2.2.0) sha256=f8141ac6f0c1e17e8513df68f8341afe2d7bffc285841d7090bc07f07efb0029
   jwt (3.3.0) sha256=44cc34fbc341c148233cf66641522b4bce0dfb1ce55e8073f05c56f44f4ee546
-  knapsack_pro (10.0.1) sha256=505cddf74adb6061c55b36dc33e4f06959dfa1be6c65d40b4e4248c03a8aea0c
+  knapsack_pro (11.1.1) sha256=fedae29857090806125a5871910a714ba7bc62abbe54d16700ae6cdb9dc83a32
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   launchy (3.0.0) sha256=4abcdab659689550ceca6ec0630cd9efd9940b51dc14cb4ebceee8f7aedc791b
   letter_opener (1.10.0) sha256=2ff33f2e3b5c3c26d1959be54b395c086ca6d44826e8bf41a14ff96fdf1bdbb2
