@@ -260,7 +260,7 @@ GEM
       virtual_assembly-semantizer (~> 1.0, >= 1.0.5)
     date (3.7.1)
     db2rclone (0.2.0)
-    debug (1.11.1)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     devise (5.0.4)
@@ -1141,7 +1141,7 @@ CHECKSUMS
   datafoodconsortium-connector-v1 (1.4.0.pre.beta5) sha256=f178fe9a0196893a511e67fc330ce11b4b35975d55674c18545054ea4d7162a6
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
   db2rclone (0.2.0) sha256=c51ae4ffcc0a937f94f6b5eec07aaa8fe46817800897340b7574f4b3856025ae
-  debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
+  debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
   devise (5.0.4) sha256=d605f2b85854e74e56ee789e2d398702bc2d06e6bcd894717a670a3199c74cc1
   devise-encryptable (0.3.0) sha256=9dcc8ccb4139e3334906849a71fd07ae5a702fb5161612963fede00395a59d8e
   devise-i18n (1.16.1) sha256=66321fa28111a78de25cbd7d4b5e7edcf67d3b73a419a8df563365849f68b2ba
