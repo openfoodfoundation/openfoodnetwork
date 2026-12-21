@@ -9,10 +9,10 @@ class CustomerAccountTransactionSchema < JsonApiSchema
     {
       id: { type: :integer, example: 1 },
       customer_id: { type: :integer, example: 10 },
-      amount: { type: :decimal, example: 10.50 },
+      amount: { type: :string, example: "10.5" },
       currency: { type: :string, example: "AUD" },
       description: { type: :string, nullable: true, example: "Payment processed by POS" },
-      balance: { type: :decimal, example: 10.50 },
+      balance: { type: :string, example: "10.5" },
     }
   end
 
@@ -21,7 +21,9 @@ class CustomerAccountTransactionSchema < JsonApiSchema
   end
 
   def self.writable_attributes
-    attributes.except(:id, :balance, :currency)
+    attributes.except(:id, :balance, :currency).merge(
+      amount: { oneOf: [{ type: :string }, { type: :number }], example: "10.50" }
+    )
   end
 
   def self.relationships

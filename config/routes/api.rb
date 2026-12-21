@@ -86,7 +86,10 @@ Openfoodnetwork::Application.routes.draw do
     end
 
     namespace :v1 do
-      resources :customers, except: [:new, :edit]
+      resources :customers, except: [:new, :edit] do
+        resources :customer_account_transactions, only: :index,
+                                                  controller: "customer_account_transaction"
+      end
 
       # There is no Api::V1::EnterprisesController, so `show` 404s. It's kept
       # only because Api::V1::CustomerSerializer advertises it as the `related`
