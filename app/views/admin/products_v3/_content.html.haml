@@ -1,6 +1,8 @@
 -# locals: (products:, pagy:, search_term:, producer_id:, category_id:, available_tags:, tags:, flashes:, display_search_filter:, allowed_producers:, allowed_source_producers:, per_page:)
-%turbo-frame#products-content{ target: "_top", refresh: "morph" }
-  .spinner-overlay{ "data-controller": "loading", "data-products-target": "loading", class: "hidden" }
+%turbo-frame#products-content{ target: "_top", refresh: "morph",
+  data: { controller: "loading",
+          action: "turbo:submit-start->loading#showLoading turbo:before-fetch-request->loading#showForFrame turbo:before-fetch-response->loading#hideIfUnreadable turbo:fetch-request-error->loading#hideLoading turbo:frame-missing->loading#hideLoading" } }
+  .spinner-overlay.hidden{ "data-loading-target": "overlay" }
     .spinner-container
       .spinner
       = t('.loading')
