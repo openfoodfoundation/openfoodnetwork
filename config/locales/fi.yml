@@ -421,6 +421,9 @@ fi:
     authorization_required:
       subject: "Maksu vaatii asiakkaan valtuutuksen"
       message: "Tilauksen %{order_number} maksu vaatii asiakkaalta lisävaltuutuksen. Asiakkaalle on ilmoitettu sähköpostitse, ja maksu näkyy odottavana, kunnes se on hyväksytty."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Ystävällisin terveisin,"
   producer_mailer:
     order_cycle:
       subject: "Tilausjakson raportti tuottajalle %{producer}"
@@ -3383,7 +3386,6 @@ fi:
   tag_rules: "Tägisäännöt"
   enterprise_fee_whole_order: Koko tilaus
   enterprise_fee_by_name: "%{name} maksu %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Se suhde on jo vakiintunut."
   validation_msg_at_least_one_hub: "^Ainakin yksi keskitin on valittava"
   validation_msg_tax_category_cant_be_blank: "^Verokategoria ei voi olla tyhjä"
   validation_msg_is_associated_with_an_exising_customer: "on liitetty olemassa olevaan asiakkaaseen"
@@ -3439,6 +3441,8 @@ fi:
     shipped: Lähetetty
   business_name: Yrityksen nimi
   js:
+    flashes:
+      dismiss: Poistu
     saving: 'Tallennetaan...'
     changes_saved: 'Muutokset tallennettu.'
     authorising: "Valtuutetaan..."
@@ -4101,7 +4105,6 @@ fi:
     general_settings: "Yleiset asetukset"
     site_name: "Sivuston nimi"
     site_url: "Sivuston URL-osoite"
-    default_seo_title: "Oletushakukoneoptimoinnin otsikko"
     default_meta_description: "Oletusmetakuvaus"
     default_meta_keywords: "Oletusmeta-avainsanat"
     currency_decimal_mark: "Valuutan desimaalierotin"
@@ -4784,19 +4787,11 @@ fi:
       paused: keskeytetty
       canceled: peruttu
     paypal:
-      already_refunded: "Tämä maksu on palautettu, eikä sille voida tehdä jatkotoimia."
       no_payment_via_admin_backend: "Et voi tällä hetkellä veloittaa PayPal-tilejä admin-taustajärjestelmän kautta."
       transaction: "PayPal-tapahtuma"
       payer_id: "Maksajan tunnus"
       transaction_id: "Tapahtumatunnus"
       token: "Tunnus"
-      refund: "Palauttaa"
-      refund_amount: "Määrä"
-      original_amount: "Alkuperäinen summa: %{amount}"
-      refund_successful: "PayPal-hyvitys onnistui"
-      refund_unsuccessful: "PayPal-hyvitys epäonnistui"
-      actions:
-        refund: "Palauttaa"
       flash:
         cancel: "Etkö halua käyttää PayPalia? Ei ongelmia."
         connection_failed: "PayPaliin ei saatu yhteyttä."

@@ -345,6 +345,9 @@ eu:
     authorization_required:
       subject: "Ordainketa batek bezeroaren baimena behar du"
       message: " %{order_number} eskaera ordaintzeko, bezeroaren baimen gehigarria behar da. Bezeroa posta elektronikoz jakinarazi da, eta ordainketa egiteke agertuko da baimena eman arte. "
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Agur bero bat,"
   producer_mailer:
     order_cycle:
       subject: "Eskaera-zikloaren txostena %-rako {producer}"
@@ -3114,7 +3117,6 @@ eu:
   action_required: "Eskatutako ekintza"
   tag_rules: "Etiketen arauak"
   enterprise_fee_whole_order: Eskaera osoa
-  validation_msg_relationship_already_established: "^ Harreman hori badago."
   validation_msg_at_least_one_hub: "^ Gutxienez kontsumo-talde bat hautatu behar da"
   validation_msg_tax_category_cant_be_blank: "^ Zergaren kategoria ezin da hutsik egon"
   validation_msg_is_associated_with_an_exising_customer: "Lehendik dagoen kontsumitzaile batekin lotuta dago"
@@ -3167,6 +3169,8 @@ eu:
     shipped: Bidalita
   business_name: Erakundearen izena
   js:
+    flashes:
+      dismiss: Ezestea
     saving: 'Gordetzen...'
     changes_saved: 'Gordetako aldaketak.'
     authorising: "Baimena ematen..."
@@ -3709,7 +3713,6 @@ eu:
     general_settings: "Konfigurazio orokorra"
     site_name: "Gunearen izena"
     site_url: "Gunearen URLa"
-    default_seo_title: "Bigarren titulu lehenetsia"
     default_meta_description: "Helmuga Deskribapen lehenetsia"
     default_meta_keywords: "Aurrez zehaztutako gako-hitzak"
     currency_decimal_mark: "Monetaren marka hamartarra"
@@ -4359,19 +4362,11 @@ eu:
       paused: pausatua
       canceled: bertan behera
     paypal:
-      already_refunded: "Ordainketa hori itzuli egin da, eta ezin da horri buruzko ekintza gehiagorik egin."
       no_payment_via_admin_backend: "Ezin duzu PayPal kontuak kargatu administrazio panel bidez une honetan."
       transaction: "PayPal transakzioa"
       payer_id: "Ordaintzailearen Id."
       transaction_id: "Transakzio-id."
       token: "Token"
-      refund: "Dirua itzultzea"
-      refund_amount: "Kopurua"
-      original_amount: "Jatorrizko zenbatekoa: %{amount}"
-      refund_successful: "PayPal itzulketa arrakastatsua"
-      refund_unsuccessful: "PayPal kobraezinaren itzulketa"
-      actions:
-        refund: "Dirua itzultzea"
       flash:
         cancel: "Ez duzu PayPal erabili nahi? Ez dago arazorik. "
         connection_failed: "Ezin izan da PayPalekin konektatu."

@@ -425,6 +425,9 @@ cy:
           mae eich taliad o %{amount} i %{shop} yn cael ei ad-dalu.
           Derbyniwch eich ad-daliad drwy ddilyn y linc isod.
 
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Cofion cynnes,"
   producer_mailer:
     order_cycle:
       subject: "Adroddiad cylch archebu ar gyfer %{producer}"
@@ -3419,7 +3422,6 @@ cy:
   tag_rules: "Rheolau Tag"
   enterprise_fee_whole_order: Archeb cyfan
   enterprise_fee_by_name: "%{name} fee by %{role}%{enterprise_name}"
-  validation_msg_relationship_already_established: "^ Sefydlwyd y berthynas honno eisoes."
   validation_msg_at_least_one_hub: "^ Rhaid dewis o leiaf un hwb"
   validation_msg_tax_category_cant_be_blank: "^ Ni chaniateir gadael y Categori Trethi yn wag"
   validation_msg_is_associated_with_an_exising_customer: "yn gysylltiedig â chwsmer presennol"
@@ -3476,6 +3478,8 @@ cy:
     shipped: Wedi'i anfon
   business_name: Enw Busnes
   js:
+    flashes:
+      dismiss: Anwybyddu
     saving: 'Yn cadw  ...'
     changes_saved: 'Cadwyd newidiadau.'
     authorising: "Yn awdurdodi ....."
@@ -4220,7 +4224,6 @@ cy:
     general_settings: "Gosodiadau Cyffredinol"
     site_name: "Enw'r Safle"
     site_url: "URL y wefan"
-    default_seo_title: "Teitl SEO diofyn"
     default_meta_description: "Disgrifiad Meta diofyn"
     default_meta_keywords: "Allweddeiriau Meta diofyn"
     currency_decimal_mark: "Marc degol arian cyfred"
@@ -4906,19 +4909,11 @@ cy:
       paused: wedi oedi
       canceled: canslwyd
     paypal:
-      already_refunded: "Ad-dalwyd y taliad hwn, ac nid yw'n bosib cymryd unrhyw gamau pellach arno."
       no_payment_via_admin_backend: "Ni fedrwch ddefnyddio cyfrifon PayPal trwy'r ôl-system gweinyddol ar hyn o bryd."
       transaction: "Trafodiad PayPal"
       payer_id: "Dull Adnabod Talwr "
       transaction_id: "Dull Adnabod Trafodiad"
       token: "Tocin"
-      refund: "Ad-daliad"
-      refund_amount: "Swm"
-      original_amount: "Swm gwreiddiiol %{amount}"
-      refund_successful: "Ad-daliad PayPal yn llwyddiannus"
-      refund_unsuccessful: "Ad-daliad PayPal yn aflwyddiannus"
-      actions:
-        refund: "Ad-daliad"
       flash:
         cancel: "Ddim eisiau defnyddio PayPal?  Dim problem."
         connection_failed: "Methu cysylltu â PayPal."

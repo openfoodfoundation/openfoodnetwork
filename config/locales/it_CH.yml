@@ -252,6 +252,9 @@ it_CH:
     authorization_required:
       subject: "Un pagamento richiede l'autorizzazione del cliente"
       message: "Un pagamento per l'ordine %{order_number} richiede una ulteriore autorizzazione da parte del cliente. Il cliente è stato avvisato tramite e-mail e il pagamento apparirà come in sospeso fino a quando non sarà autorizzato."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Cordiali saluti,"
   producer_mailer:
     order_cycle:
       subject: "Resoconto degli ordini per %{producer}"
@@ -2797,7 +2800,6 @@ it_CH:
   action_required: "Azione richiesta"
   tag_rules: "Regole Etichette"
   enterprise_fee_whole_order: Ordine intero
-  validation_msg_relationship_already_established: "^Questa relazione è già stabilita."
   validation_msg_at_least_one_hub: "^Almeno un hub deve essere selezionato"
   validation_msg_tax_category_cant_be_blank: "^Categoria di tassa non può essere vuoto"
   validation_msg_is_associated_with_an_exising_customer: "è associato con un cliente esistente"
@@ -3469,7 +3471,6 @@ it_CH:
     general_settings: "Impostazioni generali"
     site_name: "Nome del sito"
     site_url: "URL del sito"
-    default_seo_title: "Titolo Seo predefinito"
     default_meta_description: "Meta Descrizione predefinita"
     default_meta_keywords: "Parole chiave Meta predefinite"
     currency_decimal_mark: "Valuta decimale"
@@ -4086,19 +4087,11 @@ it_CH:
       paused: in pausa
       canceled: annullato
     paypal:
-      already_refunded: "Questo pagamento è stato rimborsato e non è possibile intraprendere ulteriori azioni."
       no_payment_via_admin_backend: "Al momento non è possibile addebitare gli account PayPal tramite il back-end dell'amministratore."
       transaction: "Transazione PayPal"
       payer_id: "ID pagatore"
       transaction_id: "ID Transazione"
       token: "Token"
-      refund: "Rimborsa"
-      refund_amount: "Quantità"
-      original_amount: "Importo originale: %{amount}"
-      refund_successful: "Rimborso PayPal riuscito"
-      refund_unsuccessful: "Rimborso PayPal non riuscito"
-      actions:
-        refund: "Rimborsa"
       flash:
         cancel: "Non vuoi usare PayPal? Nessun problema."
         connection_failed: "Non riesco a collegarmi a PayPal"

@@ -194,6 +194,9 @@ tr:
     authorization_required:
       subject: "Ödeme için müşterinin yetkilendirmesi gerekiyor. "
       message: "%{order_number}siparişinin ödemesi için müşterinin ek yetkilendirmesi gerekiyor. Müşteri maille bilgilendirildi, ödeme yetkilendirilene kadar 'bekliyor' olarak görünecek. "
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Saygılarımla,"
   producer_mailer:
     order_cycle:
       subject: "%{producer} için sipariş dönemi raporu"
@@ -2686,7 +2689,6 @@ tr:
   action_required: "İşlem gerekiyor"
   tag_rules: "ETİKET KURALLARI"
   enterprise_fee_whole_order: Tüm sipariş
-  validation_msg_relationship_already_established: "^ Bu ilişki zaten kurulmuş."
   validation_msg_at_least_one_hub: "^ En az bir pazar seçilmelidir"
   validation_msg_tax_category_cant_be_blank: "^ Vergi Kategorisi boş bırakılamaz"
   validation_msg_is_associated_with_an_exising_customer: "mevcut bir müşteriyle bağlantılı"
@@ -3326,7 +3328,6 @@ tr:
     general_settings: "Genel Ayarlar"
     site_name: "Site adı"
     site_url: "Site URL'si"
-    default_seo_title: "Varsayılan Seo Başlığı"
     default_meta_description: "Varsayılan Meta Açıklaması"
     default_meta_keywords: "Varsayılan Meta Anahtar Kelimeleri"
     currency_decimal_mark: "Para birimi ondalık işareti"
@@ -3942,19 +3943,11 @@ tr:
       paused: durduruldu
       canceled: iptal edildi
     paypal:
-      already_refunded: "Bu ödeme iade edildi, bu konuda başka işlem yapılamaz. "
       no_payment_via_admin_backend: "Şu anda yönetici arkayüzü aracılığıyla PayPal hesaplarından ücret alamazsınız."
       transaction: "PayPal İşlemi"
       payer_id: "Alıcı ID"
       transaction_id: "İşlem ID"
       token: "Token"
-      refund: "İade"
-      refund_amount: "Tutar"
-      original_amount: "İlk tutar:%{amount}"
-      refund_successful: "PayPal iade başarılı"
-      refund_unsuccessful: "PayPal iade başarısız"
-      actions:
-        refund: "İade"
       flash:
         cancel: "PayPal kullanmak istemiyor musunuz? Sorun değil."
         connection_failed: "PayPal'a bağlanılamadı."

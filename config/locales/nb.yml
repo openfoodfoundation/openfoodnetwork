@@ -359,6 +359,9 @@ nb:
     authorization_required:
       subject: "En betaling krever autorisasjon fra kunden"
       message: "En betaling for bestilling %{order_number} krever ytterligere autorisasjon fra kunden. Kunden har fått beskjed via epost og betalingen vil fremstå som ventende til den er autorisert."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Vennlig hilsen,"
   producer_mailer:
     order_cycle:
       subject: "Bestillingsrunderapport for %{producer}"
@@ -3257,7 +3260,6 @@ nb:
   tag_rules: "Regler merkelapper"
   enterprise_fee_whole_order: Hele bestillingen
   enterprise_fee_by_name: "%{name} gebyr av %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Den relasjonen er allerede etablert."
   validation_msg_at_least_one_hub: "^Minst én hub må være valgt"
   validation_msg_tax_category_cant_be_blank: "^Avgiftskategori kan ikke være blank"
   validation_msg_is_associated_with_an_exising_customer: "er assosiert med en eksisterende kunde"
@@ -3311,6 +3313,8 @@ nb:
     shipped: Levert
   business_name: Bedriftsnavn
   js:
+    flashes:
+      dismiss: Lukk
     saving: 'Lagrer...'
     changes_saved: 'Endringene er lagret.'
     authorising: "Autoriserer..."
@@ -3937,7 +3941,6 @@ nb:
     general_settings: "Generelle innstillinger"
     site_name: "Sidenavn"
     site_url: "Side URL"
-    default_seo_title: "Standard SEO Tittel"
     default_meta_description: "Standard Meta Beskrivelse"
     default_meta_keywords: "Standard Meta Nøkkelord"
     currency_decimal_mark: "Valuta desimaltegn"
@@ -4615,19 +4618,11 @@ nb:
       paused: pauset
       canceled: avbrutt
     paypal:
-      already_refunded: "Denne betalingen er tilbakebetalt og det kan ikke gjøres noe mer med den."
       no_payment_via_admin_backend: "Du kan ikke belaste PayPal-kontoer via administrator-backend på dette tidspunktet."
       transaction: "PayPal-transaksjon"
       payer_id: "Betaler-ID"
       transaction_id: "Transaksjons-ID"
       token: "Token"
-      refund: "Refusjon"
-      refund_amount: "Antall"
-      original_amount: "Opprinnelig beløp: %{amount}"
-      refund_successful: "PayPal-tilbakebetaling vellykket"
-      refund_unsuccessful: "PayPal tilbakebetaling mislyktes"
-      actions:
-        refund: "Refusjon"
       flash:
         cancel: "Vil du ikke bruke PayPal? Ingen problemer."
         connection_failed: "Kunne ikke koble til PayPal."

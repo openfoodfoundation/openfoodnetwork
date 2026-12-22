@@ -2391,7 +2391,6 @@ pl:
   payment_updated: "Zaktualizowano płatność"
   tag_rules: "Reguły tagów"
   enterprise_fee_whole_order: Całe zamówienie
-  validation_msg_relationship_already_established: "^ Ten związek jest już ustanowiony."
   validation_msg_at_least_one_hub: "^ Należy wybrać co najmniej jeden hub"
   validation_msg_tax_category_cant_be_blank: "^ Kategoria podatku nie może być pusta"
   validation_msg_is_associated_with_an_exising_customer: "jest powiązany z istniejącym klientem"
@@ -3006,7 +3005,6 @@ pl:
     general_settings: "Ustawienia główne"
     site_name: "Nazwa strony"
     site_url: "Strona URL"
-    default_seo_title: "Domyślny tytuł SEO"
     default_meta_description: "Domyślny opis meta"
     default_meta_keywords: "Domyślne słowa kluczowe meta"
     currency_decimal_mark: "Znak dziesiętny waluty"
@@ -3553,8 +3551,6 @@ pl:
       ended: zakończone
       paused: wstrzymany
       canceled: anulowane
-    paypal:
-      refund_amount: "Kwota"
     users:
       form:
         account_settings: Ustawienia konta

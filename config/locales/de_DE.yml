@@ -307,6 +307,9 @@ de_DE:
     authorization_required:
       subject: "Eine Zahlung muss durch den Kunden autorisiert werden"
       message: "Die Zahlung der Bestellung %{order_number} erfordert eine zusätzliche Autorisierung durch den Kunden. Der Kunde wurde per E-Mail benachrichtigt und die Zahlung wird bis zur Bestätigung als ausstehend angezeigt."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Viele Grüße,"
   producer_mailer:
     order_cycle:
       subject: "Bestellzyklusbericht für %{producer}"
@@ -3129,7 +3132,6 @@ de_DE:
   tag_rules: "Stichwortregeln"
   enterprise_fee_whole_order: Gesamte Bestellung
   enterprise_fee_by_name: "%{name} (%{enterprise_name})"
-  validation_msg_relationship_already_established: "^ Diese Beziehung besteht bereits."
   validation_msg_at_least_one_hub: "^ Mindestens ein Laden muss ausgewählt sein."
   validation_msg_tax_category_cant_be_blank: "^ Steuerkategorie darf nicht leer sein."
   validation_msg_is_associated_with_an_exising_customer: "ist mit einem bestehenden Kunden verbunden"
@@ -3184,6 +3186,8 @@ de_DE:
     shipped: versandt
   business_name: Unternehmensname
   js:
+    flashes:
+      dismiss: Schließen
     saving: 'Wird gespeichert ...'
     changes_saved: 'Die Änderungen wurden gespeichert.'
     authorising: "Wird autorisiert ..."
@@ -3807,7 +3811,6 @@ de_DE:
     general_settings: "Allgemeine Einstellungen"
     site_name: "Name der Website"
     site_url: "URL der Website"
-    default_seo_title: "Standard SEO-Titel"
     default_meta_description: "Standard Meta-Beschreibung"
     default_meta_keywords: "Standard Meta-Schlüsselwörter"
     currency_decimal_mark: "Dezimalzeichen der Währung"
@@ -4472,19 +4475,11 @@ de_DE:
       paused: pausiert
       canceled: storniert
     paypal:
-      already_refunded: "Diese Zahlung wurde zurückerstattet und es können keine weiteren Maßnahmen ergriffen werden."
       no_payment_via_admin_backend: "Sie können derzeit keine PayPal-Konten über das Administrationsmenü belasten."
       transaction: "PayPal-Transaktion"
       payer_id: "Zahler-ID"
       transaction_id: "Transaktions-ID"
       token: "Token"
-      refund: "Rückerstattung"
-      refund_amount: "Betrag"
-      original_amount: "Ursprünglicher Betrag: %{amount}"
-      refund_successful: "PayPal-Rückerstattung erfolgreich"
-      refund_unsuccessful: "PayPal-Rückerstattung nicht erfolgreich"
-      actions:
-        refund: "Rückerstattung"
       flash:
         cancel: "Sie möchten PayPal nicht nutzen? Kein Problem."
         connection_failed: "Es konnte keine Verbindung zu PayPal hergestellt werden."

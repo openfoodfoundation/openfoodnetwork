@@ -350,6 +350,9 @@ de_CH:
       message: |
           Ihre Zahlung von %{amount} an %{shop} wird zurückerstattet.
           Nehmen Sie Ihre Rückerstattung über den unten stehenden Link entgegen.
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Frische Grüsse,"
   producer_mailer:
     order_cycle:
       subject: "Bestellzyklusbericht für %{producer}"
@@ -3253,7 +3256,6 @@ de_CH:
   tag_rules: "Stichwortregeln"
   enterprise_fee_whole_order: Gesamte Bestellung
   enterprise_fee_by_name: "%{name} Gebühr von %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^ Diese Beziehung besteht bereits."
   validation_msg_at_least_one_hub: "^ Mindestens ein Hub muss ausgewählt sein."
   validation_msg_tax_category_cant_be_blank: "^ Steuerkategorie darf nicht leer sein."
   validation_msg_is_associated_with_an_exising_customer: "ist mit einem bestehenden Kunden verbunden"
@@ -3308,6 +3310,8 @@ de_CH:
     shipped: versandt
   business_name: Unternehmensname
   js:
+    flashes:
+      dismiss: Schliessen
     saving: 'Wird gespeichert ...'
     changes_saved: 'Die Änderungen wurden gespeichert.'
     authorising: "Wird autorisiert ..."
@@ -3931,7 +3935,6 @@ de_CH:
     general_settings: "Allgemeine Einstellungen"
     site_name: "Name der Website"
     site_url: "URL der Website"
-    default_seo_title: "Standard SEO-Titel"
     default_meta_description: "Standard Meta-Beschreibung"
     default_meta_keywords: "Standard Meta-Schlüsselwörter"
     currency_decimal_mark: "Dezimalzeichen der Währung"
@@ -4565,19 +4568,11 @@ de_CH:
       paused: pausiert
       canceled: storniert
     paypal:
-      already_refunded: "Diese Zahlung wurde zurückerstattet und es können keine weiteren Massnahmen ergriffen werden."
       no_payment_via_admin_backend: "Sie können derzeit keine PayPal-Konten über das Administrationsmenü belasten."
       transaction: "PayPal-Transaktion"
       payer_id: "Zahler-ID"
       transaction_id: "Transaktions-ID"
       token: "Token"
-      refund: "Rückerstattung"
-      refund_amount: "Betrag"
-      original_amount: "Ursprünglicher Betrag: %{amount}"
-      refund_successful: "PayPal-Rückerstattung erfolgreich"
-      refund_unsuccessful: "PayPal-Rückerstattung nicht erfolgreich"
-      actions:
-        refund: "Rückerstattung"
       flash:
         cancel: "Sie möchten PayPal nicht nutzen? Kein Problem."
         connection_failed: "Es konnte keine Verbindung zu PayPal hergestellt werden."

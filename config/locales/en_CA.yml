@@ -255,6 +255,7 @@ en_CA:
     success_code:
       disconnected: "Stripe account disconnected."
   taler:
+    amount_mismatch: "The order changed after you started paying. Please contact the shop about your payment and try again."
     order_status:
       claimed: "The payment request expired. Please try again."
   activemodel:
@@ -441,6 +442,13 @@ en_CA:
       message: |
           Your payment of %{amount} to %{shop} is being refunded.
           Accept your refund following the link below.
+  order_cycle_mailer:
+    producer_selection_updated:
+      subject: "A producer has updated their product selection"
+      body: "%{producer} has updated their product selection for the current order cycle."
+      change_selection_html: "You can view or update the selection here: %{link}"
+      link_label: "Edit the order cycle"
+      signoff: "Kind regards,"
   producer_mailer:
     order_cycle:
       subject: "Order cycle report for %{producer}"
@@ -1412,6 +1420,11 @@ en_CA:
                 shop is closed and/or when customers can expect it to open again.
                 This is displayed on your shop only when you have no active order
                 cycles (ie. shop is closed).
+          product_display:
+            title: "Display products"
+            description: "How products are shown to customers in the shop"
+            as_list: "As list"
+            as_grid: "As grid (BETA)"
           product_order:
             title: "Display ordering in shopfront"
             description: "Sets the order products appear in your shop, from top to bottom. When ordering by category, the category filters follow the same order."
@@ -2709,6 +2722,7 @@ en_CA:
   products_update_error_msg: "Saving failed."
   products_update_error_data: "Save failed due to invalid data:"
   products_changes_saved: "Changes saved."
+  products_no_results: "Sorry, no results found"
   products_no_results_html: "Sorry, no results found for %{query}"
   products_clear_search: "Clear search"
   products_pagination:
@@ -3478,7 +3492,7 @@ en_CA:
   tag_rules: "Tag Rules"
   enterprise_fee_whole_order: Whole order
   enterprise_fee_by_name: "%{name} fee by %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^That relationship is already established."
+  validation_msg_relationship_already_exists: "^That relationship already exists. To change its permissions, delete it and create it again with all the permissions you need."
   validation_msg_at_least_one_hub: "^At least one hub must be selected"
   validation_msg_tax_category_cant_be_blank: "^Tax Category can't be blank"
   validation_msg_is_associated_with_an_exising_customer: "is associated with an existing customer"
@@ -3535,6 +3549,8 @@ en_CA:
     shipped: Shipped
   business_name: Business Name
   js:
+    flashes:
+      dismiss: Dismiss
     saving: 'Saving...'
     changes_saved: 'Changes saved.'
     authorising: "Authorising..."
@@ -4134,6 +4150,7 @@ en_CA:
     notice_messages:
       variant_deleted: "Variant deleted"
     payment_method_not_supported: "Payment method not supported"
+    unable_to_connect_to_gateway: "Unable to connect to gateway."
     resend_authorization_email: "Resend authorization email"
     rma_credit: "RMA credit"
     refund: "Refund"
@@ -4211,7 +4228,6 @@ en_CA:
     general_settings: "General Settings"
     site_name: "Site Name"
     site_url: "Site URL"
-    default_seo_title: "Default Seo Title"
     default_meta_description: "Default Meta Description"
     default_meta_keywords: "Default Meta Keywords"
     currency_decimal_mark: "Currency decimal mark"
@@ -4915,19 +4931,11 @@ en_CA:
       paused: paused
       canceled: cancelled
     paypal:
-      already_refunded: "This payment has been refunded and no further action can be taken on it."
       no_payment_via_admin_backend: "You cannot charge PayPal accounts through the admin backend at this time."
       transaction: "PayPal Transaction"
       payer_id: "Payer ID"
       transaction_id: "Transaction ID"
       token: "Token"
-      refund: "Refund"
-      refund_amount: "Amount"
-      original_amount: "Original amount: %{amount}"
-      refund_successful: "PayPal refund successful"
-      refund_unsuccessful: "PayPal refund unsuccessful"
-      actions:
-        refund: "Refund"
       flash:
         cancel: "Don't want to use PayPal? No problems."
         connection_failed: "Could not connect to PayPal."

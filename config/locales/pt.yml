@@ -184,6 +184,9 @@ pt:
       join_community: "Junte-se à comunidade"
     invite_manager:
       subject: "%{enterprise} convidou-o/a para gestor/a"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Atenciosamente,"
   producer_mailer:
     order_cycle:
       subject: "Relatório de ciclo de encomendas de %{producer}"
@@ -2556,7 +2559,6 @@ pt:
   payment_updated: "Pagamento atualizado"
   tag_rules: "Regras para Etiquetas"
   enterprise_fee_whole_order: Encomenda completa
-  validation_msg_relationship_already_established: "^Essa relação já foi estabelecida."
   validation_msg_at_least_one_hub: "^Pelo menos uma central deve ser selecionada"
   validation_msg_tax_category_cant_be_blank: "^A Categoria de Imposto deve ser preenchida"
   validation_msg_is_associated_with_an_exising_customer: "está associado com um consumidor existente"
@@ -3078,7 +3080,6 @@ pt:
     general_settings: "Configurações Gerais"
     site_name: "Nome do Site"
     site_url: "URL do Site"
-    default_seo_title: "Título SEO por defeito"
     default_meta_description: "Meta Description por defeito"
     default_meta_keywords: "Meta keywords por defeito"
     currency_decimal_mark: "Separador Decimal da Moeda"
@@ -3605,8 +3606,6 @@ pt:
       ended: terminou
       paused: em pausa
       canceled: cancelado
-    paypal:
-      refund_amount: "Quantia"
     users:
       form:
         account_settings: Definições de Conta

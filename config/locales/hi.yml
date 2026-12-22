@@ -306,6 +306,9 @@ hi:
     authorization_required:
       subject: "भुगतान के लिए ग्राहक से प्राधिकरण की आवश्यकता होती है"
       message: "ऑर्डर %{order_number} के लिए भुगतान के लिए ग्राहक से अतिरिक्त प्राधिकरण की आवश्यकता होती है। ग्राहक को ईमेल के माध्यम से सूचित किया गया है और भुगतान अधिकृत होने तक पेंडिंग दिखाई देगा।"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "सधन्यवाद,"
   producer_mailer:
     order_cycle:
       subject: "%{producer} के लिए साइकल रिपोर्ट ऑर्डर करें"
@@ -3055,7 +3058,6 @@ hi:
   tag_rules: "टैग नियम"
   enterprise_fee_whole_order: पूरा ऑर्डर
   enterprise_fee_by_name: "%{role} %{enterprise_name} द्वारा %{name} फीस"
-  validation_msg_relationship_already_established: "^यह संबंध पहले से ही स्थापित है।"
   validation_msg_at_least_one_hub: "^कम से कम एक हब को चुना जाना चाहिए"
   validation_msg_tax_category_cant_be_blank: "^टैक्स श्रेणी रिक्त नहीं हो सकती"
   validation_msg_is_associated_with_an_exising_customer: "मौजूदा ग्राहक के साथ जुड़ा हुआ है"
@@ -3722,7 +3724,6 @@ hi:
     general_settings: "सामान्य सेटिंग"
     site_name: "साइट का नाम"
     site_url: "साइट का URL"
-    default_seo_title: "डिफ़ॉल्ट Seo शीर्षक"
     default_meta_description: "डिफ़ॉल्ट मेटा विवरण"
     default_meta_keywords: "डिफ़ॉल्ट मेटा कीवर्ड"
     currency_decimal_mark: "करेंसी दशमलव चिह्न"
@@ -4370,19 +4371,11 @@ hi:
       paused: ठहरे हुए
       canceled: रद्द
     paypal:
-      already_refunded: "यह भुगतान रिफंड कर दिया गया है और इस पर आगे कोई कार्रवाई नहीं की जा सकती है।"
       no_payment_via_admin_backend: "आप इस समय व्यवस्थापक बैकएंड के माध्यम से PayPal अकाउंट्स को चार्ज नहीं कर सकते।"
       transaction: "PayPal ट्रांजेक्शन"
       payer_id: "भुगतानकर्ता ID"
       transaction_id: "ट्रांजेक्शन ID"
       token: "टोकन"
-      refund: "रिफंड"
-      refund_amount: "राशि"
-      original_amount: "मूल राशि: %{amount}"
-      refund_successful: "PayPal रिफंड सफल रहा"
-      refund_unsuccessful: "PayPal रिफंड असफल रहा"
-      actions:
-        refund: "रिफंड"
       flash:
         cancel: "PayPal का उपयोग नहीं करना चाहते हैं? कोई समस्या नहीं है।"
         connection_failed: "PayPal से कनेक्ट नहीं हो सका।"

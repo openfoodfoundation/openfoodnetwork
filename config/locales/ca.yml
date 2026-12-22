@@ -292,6 +292,9 @@ ca:
     authorization_required:
       subject: "Un pagament requereix l’autorització del client"
       message: "El pagament de la comanda %{order_number} requereix una autorització addicional del client. El client ha rebut una notificació per correu electrònic i el pagament apareixerà pendent fins que no s’autoritzi."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Salutacions cordials,"
   producer_mailer:
     order_cycle:
       subject: "Informe del cicle de comanda per %{producer}"
@@ -2930,7 +2933,6 @@ ca:
   action_required: "Acció requerida"
   tag_rules: "Regles d'etiqueta"
   enterprise_fee_whole_order: Comanda sencera
-  validation_msg_relationship_already_established: "^ Aquesta relació ja està establerta."
   validation_msg_at_least_one_hub: "^ Cal seleccionar com a mínim un grup"
   validation_msg_tax_category_cant_be_blank: "^ La categoria d'impostos no es pot deixar en blanc"
   validation_msg_is_associated_with_an_exising_customer: "Està associada amb una consumidora existent"
@@ -3578,7 +3580,6 @@ ca:
     general_settings: "Configuració general"
     site_name: "Nom del lloc"
     site_url: "URL del lloc"
-    default_seo_title: "Títol Seo predeterminat "
     default_meta_description: "Descripció Meta predeterminada"
     default_meta_keywords: "Paraules clau meta predeterminades"
     currency_decimal_mark: "Separador decimal de moneda"
@@ -4219,19 +4220,11 @@ ca:
       paused: en pausa
       canceled: cancel·lat
     paypal:
-      already_refunded: "Aquest pagament s'ha reembossat i no es poden emprendre mesures addicionals."
       no_payment_via_admin_backend: "En aquest moment no podeu carregar comptes de PayPal mitjançant el panell d’administració."
       transaction: "Transacció PayPal"
       payer_id: "Id de pagador"
       transaction_id: "Id de transacció"
       token: "Token"
-      refund: "Reembossament"
-      refund_amount: "Quantitat"
-      original_amount: "Import original: %{amount}"
-      refund_successful: "reembossament de PayPal exitós"
-      refund_unsuccessful: "reembossament de PayPal fallat"
-      actions:
-        refund: "Reembossament"
       flash:
         cancel: "No voleu utilitzar PayPal? Cap problema."
         connection_failed: "No s'ha pogut connectar a PayPal."

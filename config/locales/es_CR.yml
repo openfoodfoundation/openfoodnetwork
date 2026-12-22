@@ -248,6 +248,9 @@ es_CR:
       join_community: "Unirse a la comunidad"
     invite_manager:
       subject: "%{enterprise} te ha invitado a ser administrador"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Saludos cordiales,"
   producer_mailer:
     order_cycle:
       subject: "Reporte de Ciclo de Pedido para %{producer}"
@@ -2832,7 +2835,6 @@ es_CR:
   action_required: "Acción requerida"
   tag_rules: "Reglas de las Etiquetas"
   enterprise_fee_whole_order: Pedido completo
-  validation_msg_relationship_already_established: "^Esta relación ya existe."
   validation_msg_at_least_one_hub: "^Al menos se debe seleccionar un grupo de consumo"
   validation_msg_tax_category_cant_be_blank: "^La Categoría del Impuesto no puede estar vacía"
   validation_msg_is_associated_with_an_exising_customer: "está asociado con un cliente existente"
@@ -3489,7 +3491,6 @@ es_CR:
     general_settings: "Configuración general"
     site_name: "Nombre del sitio"
     site_url: "URL del sitio"
-    default_seo_title: "Título Seo predeterminado"
     default_meta_description: "Meta Descripción predeterminada"
     default_meta_keywords: "Palabras clave Meta predeterminadas"
     currency_decimal_mark: "Marca decimal de la moneda"
@@ -4033,8 +4034,6 @@ es_CR:
       ended: terminado
       paused: pausado
       canceled: cancelado
-    paypal:
-      refund_amount: "Cantidad"
     users:
       api_keys:
         regenerate_key: "Regenerar llave"

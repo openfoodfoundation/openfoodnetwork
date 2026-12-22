@@ -444,6 +444,9 @@ fr_BE:
       message: |
           Votre paiement de %{amount} à %{shop} a été remboursé.
           Acceptez votre remboursement en cliquant sur le lien ci-dessous.
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Cordialement,"
   producer_mailer:
     order_cycle:
       subject: "Rapport de cycle de vente pour %{producer}"
@@ -3497,7 +3500,6 @@ fr_BE:
   tag_rules: "Règles de tag"
   enterprise_fee_whole_order: Commande totale
   enterprise_fee_by_name: "%{name} frais par %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Un lien est déjà établi entre ces entreprises."
   validation_msg_at_least_one_hub: "^Sélectionnez au moins  un comptoir"
   validation_msg_tax_category_cant_be_blank: "^Veuillez sélectionner la TVA applicable"
   validation_msg_is_associated_with_an_exising_customer: "est associé à un acheteur existant"
@@ -3556,6 +3558,8 @@ fr_BE:
     shipped: Expédié
   business_name: Nom de l'entreprise
   js:
+    flashes:
+      dismiss: Annuler
     saving: 'Enregistrement en cours...'
     changes_saved: 'Modifications sauvegardées.'
     authorising: "Autorisation en cours..."
@@ -4280,7 +4284,6 @@ fr_BE:
     general_settings: "Réglages Généraux"
     site_name: "Nom du site"
     site_url: "Site URL"
-    default_seo_title: "Titre SEO par défaut"
     default_meta_description: "Meta Description par défaut"
     default_meta_keywords: "Meta Mots-clés par défaut"
     currency_decimal_mark: "Devise à la décimale "
@@ -4985,19 +4988,11 @@ fr_BE:
       paused: mis en pause
       canceled: annulé
     paypal:
-      already_refunded: "Ce paiement a été remboursé et aucune autre action ne peut être entreprise à son sujet."
       no_payment_via_admin_backend: "Vous ne pouvez pas réaliser de paiements via Paypal depuis l'interface d'administration pour le moment."
       transaction: "Transaction Paypal"
       payer_id: "Identifiant du payeur"
       transaction_id: "Identifiant de la transaction"
       token: "Jeton d'authentification (token)"
-      refund: "Remboursement"
-      refund_amount: "Quantité"
-      original_amount: "Montant initial : %{amount}"
-      refund_successful: "Remboursement PayPal réussi"
-      refund_unsuccessful: "Echec du remboursement PayPal"
-      actions:
-        refund: "Remboursement"
       flash:
         cancel: "Vous ne voulez pas utiliser PayPal ? Pas de soucis."
         connection_failed: "Impossible de se connecter à PayPal."

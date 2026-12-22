@@ -282,6 +282,9 @@ ar:
     authorization_required:
       subject: "يتطلب الدفع إذنًا من العميل"
       message: "يتطلب الدفع للطلب %{order_number} تفويضًا إضافيًا من العميل. تم إخطار العميل عبر البريد الإلكتروني وسيظهر الدفع على أنه معلق حتى يتم التصريح به."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "أطيب التحيات،"
   producer_mailer:
     order_cycle:
       subject: "تقرير دورة الطلبية لـ %{producer}"
@@ -2949,7 +2952,6 @@ ar:
   tag_rules: "قواعد الوسم"
   enterprise_fee_whole_order: الطلب كله
   enterprise_fee_by_name: "رسوم %{name} بواسطة %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^ تم تأسيس هذه العلاقة بالفعل."
   validation_msg_at_least_one_hub: "^ يجب تحديد مركز واحد على الأقل"
   validation_msg_tax_category_cant_be_blank: "^ فئة الضرائب لا يمكن أن تكون فارغة"
   validation_msg_is_associated_with_an_exising_customer: "مرتبط مع العملاء الحاليين"
@@ -3700,7 +3702,6 @@ ar:
     general_settings: "الاعدادات العامة"
     site_name: "اسم الموقع"
     site_url: "URL الموقع"
-    default_seo_title: "العنوان الافتراضي ل SEO"
     default_meta_description: "وصف التعريف الافتراضي"
     default_meta_keywords: "الكلمات الرئيسية الوصفية الافتراضية"
     currency_decimal_mark: "العملة العشرية"
@@ -4340,19 +4341,11 @@ ar:
       paused: التعليق
       canceled: الالغاء
     paypal:
-      already_refunded: "تم رد هذه الدفعة ولا يمكن اتخاذ أي إجراء آخر بشأنها."
       no_payment_via_admin_backend: "لا يمكنك شحن حسابات PayPal من خلال المسؤول  للواجهة الخلفية في الوقت الحالي."
       transaction: "معاملة PayPal"
       payer_id: "معرف الدافع"
       transaction_id: "رقم المعاملة"
       token: "رمز"
-      refund: "إعادة المال"
-      refund_amount: "القيمة"
-      original_amount: "المبلغ الأصلي: %{amount}"
-      refund_successful: "تم استرداد المال عبر  PayPal بنجاح"
-      refund_unsuccessful: "استرداد المال عبر  PayPal غير ناجح"
-      actions:
-        refund: "إعادة المال"
       flash:
         cancel: "لا تريد استخدام PayPal؟ لا يوجد مشكلة."
         connection_failed: "تعذر الاتصال بـ PayPal."

@@ -255,6 +255,9 @@ uk:
     authorization_required:
       subject: "Платіж потребує авторизації клієнта"
       message: "Оплата замовлення %{order_number} потребує додаткової авторизації від клієнта. Клієнта було сповіщено електронною поштою, і платіж відображатиметься як очікуваний, доки його не буде авторизовано."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "З повагою,"
   producer_mailer:
     order_cycle:
       subject: "Замовити циклічний звіт для %{producer}"
@@ -2838,7 +2841,6 @@ uk:
   action_required: "Потрібна дія"
   tag_rules: "Правила тегів"
   enterprise_fee_whole_order: Ціле замовлення
-  validation_msg_relationship_already_established: "^Цей зв'язок уже встановлений."
   validation_msg_at_least_one_hub: "^Потрібно вибрати принаймні один хаб"
   validation_msg_tax_category_cant_be_blank: "^Податкова категорія не може бути пустою"
   validation_msg_is_associated_with_an_exising_customer: "пов’язаний із існуючим клієнтом"
@@ -3531,7 +3533,6 @@ uk:
     general_settings: "Загальні налаштування"
     site_name: "Назва сайту"
     site_url: "URL сайту"
-    default_seo_title: "Назва Seo за замовчуванням"
     default_meta_description: "Метаопис за замовчуванням"
     default_meta_keywords: "Мета-ключові слова за замовчуванням"
     currency_decimal_mark: "Десятковий знак валюти"
@@ -4157,19 +4158,11 @@ uk:
       paused: призупинено
       canceled: скасовано
     paypal:
-      already_refunded: "Цей платіж повернено, і з ним неможливо вжити жодних подальших дій."
       no_payment_via_admin_backend: "Наразі ви не можете стягувати плату з облікових записів PayPal через сервер адміністратора."
       transaction: "Трансакція PayPal"
       payer_id: "ID платника"
       transaction_id: "ID транзакції"
       token: "Токен"
-      refund: "Повернення коштів"
-      refund_amount: "Кількість"
-      original_amount: "Початкова сума: %{amount}"
-      refund_successful: "Відшкодування PayPal успішне"
-      refund_unsuccessful: "Повернення PayPal не вдалося"
-      actions:
-        refund: "Повернення коштів"
       flash:
         cancel: "Не хочете використовувати PayPal? Немає проблем."
         connection_failed: "Не вдалося підключитися до PayPal."

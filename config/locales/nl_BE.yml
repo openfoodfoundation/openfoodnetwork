@@ -152,6 +152,9 @@ nl_BE:
       join_community: "Maak deel uit van de community"
     invite_manager:
       subject: "%{enterprise} heeft u uitgenodigd om manager te worden"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Met vriendelijke groet,"
   producer_mailer:
     order_cycle:
       subject: "Ordercyclusrapport voor %{producer}"
@@ -2556,7 +2559,6 @@ nl_BE:
   payment_updated: "Betaling is bijgewerkt"
   tag_rules: "Tagregels"
   enterprise_fee_whole_order: Volledige bestelling
-  validation_msg_relationship_already_established: "^Een link is reeds gemaakt met deze bedrijven."
   validation_msg_at_least_one_hub: "^Selecteer minstens één winkel"
   validation_msg_tax_category_cant_be_blank: "^Gelieve de toepaste BTW te selecteren"
   validation_msg_is_associated_with_an_exising_customer: "is betrokken bij een bestaande koper"
@@ -3056,7 +3058,6 @@ nl_BE:
     general_settings: "Algemene instellingen"
     site_name: "Website Naam"
     site_url: "website URL"
-    default_seo_title: "Standaardtitel SEO"
     default_meta_description: "Standaard Meta Beschrijving"
     default_meta_keywords: "Standaard Meta Sleutelwoorden "
     currency_decimal_mark: "Valuta 1 decimaal bij"
@@ -3626,8 +3627,6 @@ nl_BE:
       ended: ten einde gebracht
       paused: 'in pause '
       canceled: geschrapt
-    paypal:
-      refund_amount: "Bedrag"
     users:
       api_keys:
         regenerate_key: "Regenereer Sleutel"

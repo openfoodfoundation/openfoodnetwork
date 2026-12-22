@@ -428,6 +428,9 @@ pt_BR:
       message: |
           Seu pagamento de %{amount} para %{shop} está sendo estornado.
           Aceite o reembolso pelo link abaixo.
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Atenciosamente,"
   producer_mailer:
     order_cycle:
       subject: "Relatório de ciclo de pedidos para%{producer}"
@@ -3401,7 +3404,6 @@ pt_BR:
   tag_rules: "Regras de tag"
   enterprise_fee_whole_order: Pedido inteiro
   enterprise_fee_by_name: "Taxa %{name} do(a) %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Esse relacionamento já foi estabelecido."
   validation_msg_at_least_one_hub: "^Pelo menos uma central deve ser selecionado"
   validation_msg_tax_category_cant_be_blank: "^ Categoria de imposto não pode estar em branco"
   validation_msg_is_associated_with_an_exising_customer: "está associado a um consumidor existente"
@@ -3458,6 +3460,8 @@ pt_BR:
     shipped: Enviado
   business_name: Nome da iniciativa
   js:
+    flashes:
+      dismiss: Fechar
     saving: 'Salvando...'
     changes_saved: 'Alterações salvas.'
     authorising: "Autorizando"
@@ -4120,7 +4124,6 @@ pt_BR:
     general_settings: "Configurações Gerais"
     site_name: "Nome do site"
     site_url: "URL do site"
-    default_seo_title: "Título de SEO padrão"
     default_meta_description: "Meta padrão Descrição"
     default_meta_keywords: "Meta Palavras-chave Padrão"
     currency_decimal_mark: "Marca decimal da moeda"
@@ -4812,19 +4815,11 @@ pt_BR:
       paused: pausado
       canceled: cancelado
     paypal:
-      already_refunded: "Este pagamento foi estornado e não pode ser mais editado."
       no_payment_via_admin_backend: "No momento não é possível cobrar de contas PayPal pelo painel do administrador."
       transaction: "Transação via PayPal"
       payer_id: "ID do comprador"
       transaction_id: "ID da transação"
       token: "Token"
-      refund: "Estorno"
-      refund_amount: "Montante"
-      original_amount: "Valor original: %{amount}"
-      refund_successful: "Estorno via PayPal bem-sucedido"
-      refund_unsuccessful: "Estorno via PayPal mal-sucedido"
-      actions:
-        refund: "Estorno"
       flash:
         cancel: "Não quer usar o PayPal? Sem problemas."
         connection_failed: "Não foi possível conectar ao PayPal."

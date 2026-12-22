@@ -306,6 +306,9 @@ ml:
     authorization_required:
       subject: "ഒരു പേയ്‌മെന്റിന് ഉപഭോക്താവിന്റെ അനുമതി ആവശ്യമാണ്"
       message: "%{order_number} എന്ന ഓർഡറിന്റെ പേയ്‌മെന്റിന് ഉപഭോക്താവിൽ നിന്ന് അധിക അനുമതി ആവശ്യമാണ്. ഉപഭോക്താവിന് ഇമെയിൽ വഴി അറിയിപ്പ് ലഭിച്ചു, അത് അംഗീകരിക്കപ്പെടുന്നതുവരെ പേയ്‌മെന്റ് തീർച്ചപ്പെടുത്തിയിട്ടില്ലെന്ന് ദൃശ്യമാകും."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "വിശ്വസ്തതയോടെ,"
   producer_mailer:
     order_cycle:
       subject: "%{producer}-നുള്ള ഓർഡർ സൈക്കിൾ റിപ്പോർട്ട് "
@@ -3071,7 +3074,6 @@ ml:
   tag_rules: "നിയമങ്ങൾ ടാഗ് ചെയ്യുക"
   enterprise_fee_whole_order: മുഴുവൻ ഓർഡർ
   enterprise_fee_by_name: " %{role} %{enterprise_name} മുഖേനയുള്ള %{name}ഫീസ്"
-  validation_msg_relationship_already_established: "^ആ ബന്ധം ഇതിനകം സ്ഥാപിതമാണ്."
   validation_msg_at_least_one_hub: "^കുറഞ്ഞത് ഒരു ഹബ്ബെങ്കിലും തിരഞ്ഞെടുക്കണം"
   validation_msg_tax_category_cant_be_blank: "^നികുതി വിഭാഗം ശൂന്യമാക്കാൻ കഴിയില്ല"
   validation_msg_is_associated_with_an_exising_customer: "നിലവിലുള്ള ഒരു ഉപഭോക്താവുമായി ഇത് ബന്ധപ്പെട്ടിരിക്കുന്നു"
@@ -3125,6 +3127,8 @@ ml:
     shipped: ഷിപ് ചെയ്തു
   business_name: ബിസിനസ്സ് പേര്
   js:
+    flashes:
+      dismiss: ബഹിഷ്കരിക്കുക
     saving: 'സേവ് ചെയ്യുന്നു..'
     changes_saved: 'മാറ്റങ്ങൾ സേവ് ചെയ്തു.'
     authorising: "അധികാരപ്പെടുത്തുന്നു..."
@@ -3746,7 +3750,6 @@ ml:
     general_settings: "പൊതുവായ ക്രമീകരണങ്ങൾ"
     site_name: "സൈറ്റിന്റെ പേര്"
     site_url: "സൈറ്റ് യുആർഎൽ"
-    default_seo_title: "ഡിഫോൾട്ട് എസ്ഇഓ ശീർഷകം"
     default_meta_description: "ഡിഫോൾട്ട് മെറ്റാ വിവരണം"
     default_meta_keywords: "ഡിഫോൾട്ട് മെറ്റാ കീവേഡുകൾ"
     currency_decimal_mark: "കറൻസി ഡെസിമൽ മാർക്ക്"
@@ -4397,19 +4400,11 @@ ml:
       paused: താൽക്കാലികമായി നിർത്തി
       canceled: റദ്ദാക്കി
     paypal:
-      already_refunded: "ഈ പേയ്‌മെന്റ് റീഫണ്ട് ചെയ്‌തു, അതിൽ തുടർ നടപടികളൊന്നും സ്വീകരിക്കാനാകില്ല."
       no_payment_via_admin_backend: "നിങ്ങൾക്ക് ഇപ്പോൾ അഡ്‌മിൻ ബാക്കെൻഡ് വഴി പേയ്പാൽ അക്കൗണ്ടുകൾ ചാർജ് ചെയ്യാൻ കഴിയില്ല."
       transaction: "പേപാൽ ഇടപാട്"
       payer_id: "പേയർ ഐഡി"
       transaction_id: "ഇടപാട് ഐഡി"
       token: "ടോക്കൺ"
-      refund: "റീഫണ്ട്"
-      refund_amount: "തുക"
-      original_amount: "യഥാർത്ഥ തുക: %{amount}"
-      refund_successful: "പേയ്പാൽ റീഫണ്ട് വിജയകരമായി"
-      refund_unsuccessful: "പേയ്പാൽ റീഫണ്ട് പരാജയപ്പെട്ടു"
-      actions:
-        refund: "റീഫണ്ട്"
       flash:
         cancel: "പേയ്പാൽ ഉപയോഗിക്കാൻ താൽപ്പര്യമില്ലേ? കുഴപ്പമില്ല."
         connection_failed: "പേയ്പാൽ-ലേക്ക് ബന്ധിപ്പിക്കാൻ കഴിഞ്ഞില്ല."

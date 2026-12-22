@@ -316,6 +316,9 @@ el:
     authorization_required:
       subject: "Μια πληρωμή απαιτεί εξουσιοδότηση από τον πελάτη"
       message: "Για την πληρωμή της παραγγελίας %{order_number} απαιτείται επιπλέον εξουσιοδότηση από τον πελάτη. Ο πελάτης έχει ειδοποιηθεί μέσω ηλεκτρονικού ταχυδρομείου και η πληρωμή θα εμφανιστεί σε εκκρεμότητα έως ότου εξουσιοδοτηθεί."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Θερμούς χαιρετισμούς,"
   producer_mailer:
     order_cycle:
       subject: "Καταγραφή κύκλων παραγγελιών για %{producer}"
@@ -3123,7 +3126,6 @@ el:
   tag_rules: "Κανόνες ετικετών"
   enterprise_fee_whole_order: Ολόκληρη παραγγελία
   enterprise_fee_by_name: "%{name} κρατήσεις απο %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Αυτή η σχέση έχει ήδη καθιερωθεί."
   validation_msg_at_least_one_hub: "^Πρέπει να επιλεγεί τουλάχιστον ένα κέντρο διανομής"
   validation_msg_tax_category_cant_be_blank: "^Η κατηγορία φόρου δεν μπορεί να είναι κενή"
   validation_msg_is_associated_with_an_exising_customer: "σχετίζεται με υπάρχοντα πελάτη"
@@ -3177,6 +3179,8 @@ el:
     shipped: Αποστέλλονται
   business_name: Όνομα Επιχείρησης
   js:
+    flashes:
+      dismiss: Απόρριψη
     saving: 'Οικονομία...'
     changes_saved: 'Οι αλλαγές αποθηκεύτηκαν.'
     authorising: "Εξουσιοδότηση ..."
@@ -3796,7 +3800,6 @@ el:
     general_settings: "Γενικές Ρυθμίσεις"
     site_name: "Ονομα ιστοσελίδας"
     site_url: "Διεύθυνση URL ιστότοπου"
-    default_seo_title: "Προεπιλεγμένος τίτλος SEO"
     default_meta_description: "Προεπιλεγμένη μετα -περιγραφή"
     default_meta_keywords: "Προεπιλεγμένες μετα -λέξεις -κλειδιά"
     currency_decimal_mark: "Δεκαδικό σήμα νομίσματος"
@@ -4469,19 +4472,11 @@ el:
       paused: παύση
       canceled: ακυρώθηκε
     paypal:
-      already_refunded: "Αυτή η πληρωμή έχει επιστραφεί και δεν μπορεί να αναληφθεί καμία περαιτέρω ενέργεια."
       no_payment_via_admin_backend: "Δεν μπορείτε να χρεώσετε λογαριασμούς PayPal μέσω του διαχειριστή backend αυτήν τη στιγμή."
       transaction: "Συναλλαγή PayPal"
       payer_id: "Ταυτότητα πληρωτή"
       transaction_id: "Ταυτότητα συναλλαγής"
       token: "Ενδειξη"
-      refund: "Επιστροφή χρημάτων"
-      refund_amount: "Ποσό"
-      original_amount: "Αρχικό ποσό: %{amount}"
-      refund_successful: "Επιτυχής η επιστροφή χρημάτων μέσω PayPal"
-      refund_unsuccessful: "Η επιστροφή χρημάτων μέσω PayPal δεν ήταν επιτυχής"
-      actions:
-        refund: "Επιστροφή χρημάτων"
       flash:
         cancel: "Δεν θέλετε να χρησιμοποιήσετε το PayPal; Χωρίς προβλήματα."
         connection_failed: "Δεν ήταν δυνατή η σύνδεση στο PayPal."

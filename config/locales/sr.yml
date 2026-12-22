@@ -3122,7 +3122,6 @@ sr:
   tag_rules: "Таг Рулес"
   enterprise_fee_whole_order: Цела наруџба
   enterprise_fee_by_name: "%{name} накнада од %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Тај однос је већ успостављен."
   validation_msg_at_least_one_hub: "^Мора бити изабрано најмање једно чвориште"
   validation_msg_tax_category_cant_be_blank: "^Категорија пореза не може бити празно"
   validation_msg_is_associated_with_an_exising_customer: "је повезан са постојећим купцем"
@@ -3831,7 +3830,6 @@ sr:
     general_settings: "Општа подешавања"
     site_name: "Назив сајт"
     site_url: "УРЛ сајта"
-    default_seo_title: "Подразумевани Сео наслов"
     default_meta_description: "Подразумевани мета опис"
     default_meta_keywords: "Подразумеване мета кључне речи"
     currency_decimal_mark: "Децимална ознака валуте"
@@ -4503,19 +4501,11 @@ sr:
       paused: паузирао
       canceled: отказан
     paypal:
-      already_refunded: "Ова уплата је враћена и не могу се предузети даље радње."
       no_payment_via_admin_backend: "Тренутно не можете да наплаћујете ПаиПал налоге преко администраторског позадинског система."
       transaction: "ПаиПал трансакција"
       payer_id: "ИД обвезника"
       transaction_id: "ИД трансакције"
       token: "Токен"
-      refund: "Враћање новца"
-      refund_amount: "Износ"
-      original_amount: "Оригинални износ: %{amount}"
-      refund_successful: "ПаиПал рефундирање је успешно"
-      refund_unsuccessful: "ПаиПал рефундирање није успело"
-      actions:
-        refund: "Враћање новца"
       flash:
         cancel: "Не желите да користите ПаиПал? Нема проблема."
         connection_failed: "Повезивање са ПаиПал-ом није успело."

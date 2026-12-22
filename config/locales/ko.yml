@@ -253,6 +253,9 @@ ko:
     authorization_required:
       subject: "결제를 수행하려면 고객의 승인이 필요합니다."
       message: "주문 %{order_number}에 대한 결제는 고객의 추가 승인이 필요합니다. 고객에게 이메일을 통해 통보되었으며 결제가 승인될 때까지 보류 중인 것으로 표시됩니다."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "안부의 말,"
   producer_mailer:
     order_cycle:
       subject: "%{producer}의 주문 사이클 기록"
@@ -2814,7 +2817,6 @@ ko:
   action_required: "필요한 작업"
   tag_rules: "태그 규칙"
   enterprise_fee_whole_order: 전체 주문
-  validation_msg_relationship_already_established: "그 관계는 이미 정해져 있습니다."
   validation_msg_at_least_one_hub: "적어도 하나 이상의 허브를 선택해야 합니다."
   validation_msg_tax_category_cant_be_blank: "세금 카테고리는 비워 둘 수 없습니다."
   validation_msg_is_associated_with_an_exising_customer: "기존 고객과 연결되어 있습니다."
@@ -3413,7 +3415,6 @@ ko:
     general_settings: "일반 설정"
     site_name: "사이트 이름"
     site_url: "사이트 URL"
-    default_seo_title: "기본 검색 엔진 최적화 제목"
     default_meta_description: "기본 메타 설명"
     default_meta_keywords: "기본 메타 키워드"
     currency_decimal_mark: "통화 소수 표"
@@ -4031,19 +4032,11 @@ ko:
       paused: 일시 정지됨
       canceled: 최소됨
     paypal:
-      already_refunded: "이 지불은 환불되었으며 더 이상 조치를 취할 수 없습니다."
       no_payment_via_admin_backend: "지금은 관리 백엔드를 통해 페이팔 계정을 청구할 수 없습니다."
       transaction: "페이팔 거래"
       payer_id: "결제자 ID"
       transaction_id: "거래 ID"
       token: "토큰"
-      refund: "환불"
-      refund_amount: "수량"
-      original_amount: "원래 금액 : %{amount}"
-      refund_successful: "페이팔 환불이 완료되었습니다."
-      refund_unsuccessful: "페이팔 환불이 실패했습니다."
-      actions:
-        refund: "환불"
       flash:
         cancel: "페이팔을 사용하지 않으신가요? 상관없습니다."
         connection_failed: "페이팔에 연결할 수 없습니다."

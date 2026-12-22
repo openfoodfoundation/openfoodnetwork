@@ -435,6 +435,9 @@ en_FR:
       message: |
           Your payment of %{amount} to %{shop} is being refunded.
           Accept your refund following the link below.
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Kind regards,"
   producer_mailer:
     order_cycle:
       subject: "Order cycle report for %{producer}"
@@ -3431,7 +3434,6 @@ en_FR:
   tag_rules: "Tag Rules"
   enterprise_fee_whole_order: Whole order
   enterprise_fee_by_name: "%{name} fee by %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^That relationship is already established."
   validation_msg_at_least_one_hub: "^At least one hub must be selected"
   validation_msg_tax_category_cant_be_blank: "^Tax Category can't be blank"
   validation_msg_is_associated_with_an_exising_customer: "is associated with an existing customer"
@@ -3488,6 +3490,8 @@ en_FR:
     shipped: Shipped
   business_name: Business Name
   js:
+    flashes:
+      dismiss: Dismiss
     saving: 'Saving...'
     changes_saved: 'Changes saved.'
     authorising: "Authorising..."
@@ -4161,7 +4165,6 @@ en_FR:
     general_settings: "General Settings"
     site_name: "Site Name"
     site_url: "Site URL"
-    default_seo_title: "Default Seo Title"
     default_meta_description: "Default Meta Description"
     default_meta_keywords: "Default Meta Keywords"
     currency_decimal_mark: "Currency decimal mark"
@@ -4865,19 +4868,11 @@ en_FR:
       paused: paused
       canceled: cancelled
     paypal:
-      already_refunded: "This payment has been refunded and no further action can be taken on it."
       no_payment_via_admin_backend: "You cannot charge PayPal accounts through the admin backend at this time."
       transaction: "PayPal Transaction"
       payer_id: "Payer ID"
       transaction_id: "Transaction ID"
       token: "Token"
-      refund: "Refund"
-      refund_amount: "Amount"
-      original_amount: "Original amount: %{amount}"
-      refund_successful: "PayPal refund successful"
-      refund_unsuccessful: "PayPal refund unsuccessful"
-      actions:
-        refund: "Refund"
       flash:
         cancel: "Don't want to use PayPal? No problems."
         connection_failed: "Could not connect to PayPal."

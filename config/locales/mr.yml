@@ -2950,7 +2950,6 @@ mr:
   tag_rules: "टॅग नियम"
   enterprise_fee_whole_order: संपूर्ण ऑर्डर
   enterprise_fee_by_name: "%{name} फी %{role} %{enterprise_name} द्वारे"
-  validation_msg_relationship_already_established: "^तो संबंध आधीच प्रस्थापित झाला आहे."
   validation_msg_at_least_one_hub: "^किमान एक हब निवडणे आवश्यक आहे"
   validation_msg_tax_category_cant_be_blank: "^कर श्रेणी रिक्त असू शकत नाही"
   validation_msg_is_associated_with_an_exising_customer: "विद्यमान ग्राहकाशी संबंधित आहे"
@@ -3611,7 +3610,6 @@ mr:
     general_settings: "सामान्य सेटिंग्ज"
     site_name: "साइट नाव"
     site_url: "साइट URL"
-    default_seo_title: "डीफॉल्ट एसईओ शीर्षक"
     default_meta_description: "डीफॉल्ट Meta वर्णन"
     default_meta_keywords: "डीफॉल्ट Meta कीवर्ड"
     currency_decimal_mark: "चलन दशांश चिन्ह"
@@ -4247,19 +4245,11 @@ mr:
       paused: थांबवले
       canceled: रद्द केले
     paypal:
-      already_refunded: "हे पेमेंट ग्राहकाला परत केले गेले आहे आणि त्यावर पुढील कारवाई करता येणार नाही."
       no_payment_via_admin_backend: "तुम्ही यावेळी अ‍ॅडमिन बॅकएंडद्वारे PayPal खात्यांवर शुल्क आकारू शकत नाही."
       transaction: "PayPal व्यवहार"
       payer_id: "पेयर आयडी"
       transaction_id: "व्यवहार आयडी"
       token: "टोकन"
-      refund: "परतावा"
-      refund_amount: "रक्कम"
-      original_amount: "मूळ रक्कम: %{amount}"
-      refund_successful: "PayPal परतावा यशस्वी"
-      refund_unsuccessful: "PayPal परतावा अयशस्वी"
-      actions:
-        refund: "परतावा"
       flash:
         cancel: "PayPal वापरू इच्छित नाही? कोणतीही समस्या नाही."
         connection_failed: "PayPal शी कनेक्ट करू शकलो नाही."

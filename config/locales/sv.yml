@@ -422,6 +422,9 @@ sv:
       message: |
           Din betalning av %{amount} till %{shop} återbetalas.
           Godkänn din återbetalning genom att följa länken nedan.
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Vänliga hälsningar,"
   producer_mailer:
     order_cycle:
       subject: "Sammanställning över beställningsperiod för %{producer}"
@@ -3413,7 +3416,6 @@ sv:
   tag_rules: "Etikettregler"
   enterprise_fee_whole_order: Hela beställningen
   enterprise_fee_by_name: "%{name} avgift av %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Den förbindelsen är redan upprättad."
   validation_msg_at_least_one_hub: "^Minst en hubb måste väljas"
   validation_msg_tax_category_cant_be_blank: "^Skattekategori kan inte vara blank"
   validation_msg_is_associated_with_an_exising_customer: "är knuten till en existerande kund"
@@ -3469,6 +3471,8 @@ sv:
     shipped: Skickas
   business_name: Företagsnamn
   js:
+    flashes:
+      dismiss: Avvisa
     saving: 'Sparar...'
     changes_saved: 'Ändringar sparade.'
     authorising: "Auktoriserar..."
@@ -4136,7 +4140,6 @@ sv:
     general_settings: "Allmänna inställningar"
     site_name: "Webbplatsens namn"
     site_url: "Webbplats-URL"
-    default_seo_title: "Standard SEO-titel"
     default_meta_description: "Standard metabeskrivning"
     default_meta_keywords: "Standard meta nyckelord"
     currency_decimal_mark: "Valuta decimaltecken"
@@ -4828,19 +4831,11 @@ sv:
       paused: pausad
       canceled: avbruten
     paypal:
-      already_refunded: "Denna betalning har återbetalats och inga ytterligare åtgärder kan vidtas."
       no_payment_via_admin_backend: "Du kan inte debitera PayPal-konton via administratörens backend för närvarande."
       transaction: "PayPal-transaktion"
       payer_id: "Betalar-ID"
       transaction_id: "Transaktions-ID"
       token: "Token"
-      refund: "Återbetalning"
-      refund_amount: "Belopp"
-      original_amount: "Originalbelopp: %{amount}"
-      refund_successful: "PayPal-återbetalning lyckades"
-      refund_unsuccessful: "PayPal-återbetalning misslyckades"
-      actions:
-        refund: "Återbetalning"
       flash:
         cancel: "Vill du inte använda PayPal? Inga problem."
         connection_failed: "Det gick inte att ansluta till PayPal."

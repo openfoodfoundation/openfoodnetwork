@@ -142,6 +142,9 @@ en_DE:
       join_community: "Join the community"
     invite_manager:
       subject: "%{enterprise} has invited you to be a manager"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Kind regards,"
   producer_mailer:
     order_cycle:
       subject: "Order cycle report for %{producer}"
@@ -2455,7 +2458,6 @@ en_DE:
   payment_updated: "Payment Updated"
   tag_rules: "Tag Rules"
   enterprise_fee_whole_order: Whole order
-  validation_msg_relationship_already_established: "^That relationship is already established."
   validation_msg_at_least_one_hub: "^At least one hub must be selected"
   validation_msg_tax_category_cant_be_blank: "^Tax Category can't be blank"
   validation_msg_is_associated_with_an_exising_customer: "is associated with an existing customer"
@@ -2927,7 +2929,6 @@ en_DE:
     general_settings: "General Settings"
     site_name: "Site Name"
     site_url: "Site URL"
-    default_seo_title: "Default Seo Title"
     default_meta_description: "Default Meta Description"
     default_meta_keywords: "Default Meta Keywords"
     currency_decimal_mark: "Currency decimal mark"
@@ -3425,8 +3426,6 @@ en_DE:
       ended: ended
       paused: paused
       canceled: cancelled
-    paypal:
-      refund_amount: "Amount"
     users:
       form:
         account_settings: Account Settings

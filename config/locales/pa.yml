@@ -299,6 +299,9 @@ pa:
     authorization_required:
       subject: "ਭੁਗਤਾਨ ਲਈ ਗਾਹਕ ਤੋਂ ਅਧਿਕਾਰ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ"
       message: "ਆਰਡਰ %{order_number} ਦੇ ਭੁਗਤਾਨ ਲਈ ਗਾਹਕ ਤੋਂ ਵਾਧੂ ਅਧਿਕਾਰ ਦੀ ਲੋੜ ਹੈ। ਗਾਹਕ ਨੂੰ ਈਮੇਲ ਰਾਹੀਂ ਸੂਚਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਜਦੋਂ ਤੱਕ ਇਹ ਅਧਿਕਾਰਤ ਨਹੀਂ ਹੋ ਜਾਂਦਾ, ਭੁਗਤਾਨ ਬਕਾਏ ਵਜੋਂ ਵਿਖਾਈ ਦੇਵੇਗਾ।"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "ਸ਼ੁਭਕਾਮਨਾਵਾਂ,"
   producer_mailer:
     order_cycle:
       subject: "%{producer} ਲਈ ਆਰਡਰ ਸਾਈਕਲ ਰਿਪੋਰਟ"
@@ -3025,7 +3028,6 @@ pa:
   tag_rules: "ਟੈਗ ਨਿਯਮ"
   enterprise_fee_whole_order: ਪੂਰਾ ਆਰਡਰ
   enterprise_fee_by_name: "%{name} ਫੀਸ %{role} %{enterprise_name} ਦੁਆਰਾ"
-  validation_msg_relationship_already_established: "^ਉਹ ਸੰਬੰਧ ਪਹਿਲਾਂ ਹੀ ਸਥਾਪਿਤ ਹੈ।"
   validation_msg_at_least_one_hub: "^ਘੱਟੋ-ਘੱਟ ਇੱਕ ਹੱਬ ਚੁਣਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ"
   validation_msg_tax_category_cant_be_blank: "^ਟੈਕਸ ਸ਼੍ਰੇਣੀ ਖਾਲੀ ਨਹੀਂ ਹੋ ਸਕਦੀ"
   validation_msg_is_associated_with_an_exising_customer: "ਮੌਜੂਦਾ ਗਾਹਕ ਨਾਲ ਜੁੜਿਆ ਹੋਇਆ ਹੈ"
@@ -3616,7 +3618,6 @@ pa:
     general_settings: "ਆਮ ਸੈਟਿੰਗਾਂ"
     site_name: "ਸਾਈਟ ਦਾ ਨਾਂ"
     site_url: "ਸਾਈਟ URL"
-    default_seo_title: "ਡਿਫੌਲਟ SEO ਸਿਰਲੇਖ"
     default_meta_description: "ਡਿਫੌਲਟ ਮੈਟਾ ਵਰਣਨ"
     default_meta_keywords: "ਡਿਫੌਲਟ ਮੈਟਾ ਕੀਵਰਡਸ"
     currency_decimal_mark: "ਕਰੰਸੀ ਦਸ਼ਮਲਵ ਚਿੰਨ੍ਹ"
@@ -4264,19 +4265,11 @@ pa:
       paused: ਵਿਰਾਮ ਕੀਤਾ
       canceled: ਰੱਦ ਕੀਤਾ ਗਿਆ
     paypal:
-      already_refunded: "ਇਹ ਭੁਗਤਾਨ ਵਾਪਸ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ ਇਸ ਤੇ ਕੋਈ ਹੋਰ ਕਾਰਵਾਈ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।"
       no_payment_via_admin_backend: "ਤੁਸੀਂ ਇਸ ਸਮੇਂ ਐਡਮਿਨ ਬੈਕਐਂਡ ਦੁਆਰਾ ਪੇਪਾਲ ਖਾਤਿਆਂ ਤੋਂ ਚਾਰਜ ਨਹੀਂ ਲੈ ਸਕਦੇ ਹੋ।"
       transaction: "ਪੇਪਾਲ ਲੈਣ-ਦੇਣ"
       payer_id: "ਭੁਗਤਾਨਕਰਤਾ ਆਈਡੀ"
       transaction_id: "\"ਲੈਣ-ਦੇਣ ਆਈਡੀ\""
       token: "ਟੋਕਨ"
-      refund: "ਰਿਫੰਡ"
-      refund_amount: "ਰਕਮ"
-      original_amount: "ਅਸਲ ਰਕਮ: %{amount}"
-      refund_successful: "ਪੇਪਾਲ ਰਿਫੰਡ ਸਫਲ"
-      refund_unsuccessful: "ਪੇਪਾਲ ਰਿਫੰਡ ਅਸਫਲ"
-      actions:
-        refund: "ਰਿਫੰਡ"
       flash:
         cancel: "ਪੇਪਾਲ ਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰਨਾ ਚਾਹੁੰਦੇ? ਕੋਈ ਸਮੱਸਿਆ ਨਹੀਂ।"
         connection_failed: "ਪੇਪਾਲ ਨਾਲ ਕਨੈਕਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।"

@@ -311,6 +311,9 @@ ru:
     authorization_required:
       subject: "Платеж требует согласия клиента"
       message: "Для оплаты заказа %{order_number} требуется дополнительное согласие со стороны покупателя. Клиент был уведомлен по электронной почте и платеж будет отображаться как ожидающий, пока он не будет подтвержден."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "С уважением,"
   producer_mailer:
     order_cycle:
       subject: "Отчет по Циклу Заказа для %{producer}"
@@ -3125,7 +3128,6 @@ ru:
   tag_rules: "Правила Меток"
   enterprise_fee_whole_order: Весь заказ
   enterprise_fee_by_name: "Оплата %{name} от %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Эти отношения уже установлены."
   validation_msg_at_least_one_hub: "^Должен быть выбран хотя бы один Центр"
   validation_msg_tax_category_cant_be_blank: "^Налоговая Категория не может быть пустой"
   validation_msg_is_associated_with_an_exising_customer: "связан с существующим клиентом"
@@ -3179,6 +3181,8 @@ ru:
     shipped: Отправлено
   business_name: Наименование фирмы
   js:
+    flashes:
+      dismiss: Отклонять
     saving: 'Сохранение...'
     changes_saved: 'Изменения сохранены.'
     authorising: "Авторизация ..."
@@ -3846,7 +3850,6 @@ ru:
     general_settings: "Основные Настройки"
     site_name: "Имя Сайта"
     site_url: "URL Сайта"
-    default_seo_title: "SEO Title По Умолчанию"
     default_meta_description: "Meta Description По Умолчанию"
     default_meta_keywords: "Meta Keywords По Умолчанию"
     currency_decimal_mark: "Разделитель десятых"
@@ -4507,19 +4510,11 @@ ru:
       paused: приостановлен
       canceled: отменен
     paypal:
-      already_refunded: "Этот платеж был возвращен и дальнейшие действия по нему невозможны."
       no_payment_via_admin_backend: "В настоящее время вы не можете взимать плату со счетов PayPal через интерфейс администратора."
       transaction: "PayPal Транзакция"
       payer_id: "Номер плательщика"
       transaction_id: "Номер транзакции"
       token: "Токен"
-      refund: "Возврат"
-      refund_amount: "Количество"
-      original_amount: "Исходная сумма: %{amount}"
-      refund_successful: "Возврат PayPal выполнен"
-      refund_unsuccessful: "Возврат PayPal не прошел"
-      actions:
-        refund: "Возврат"
       flash:
         cancel: "Не хотите использовать PayPal? Без проблем."
         connection_failed: "Не удалось подключиться к PayPal."

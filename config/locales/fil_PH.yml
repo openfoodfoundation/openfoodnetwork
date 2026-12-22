@@ -148,6 +148,9 @@ fil_PH:
       join_community: "Sumali sa Komunidad"
     invite_manager:
       subject: "%{enterprise}ay inanyayahan kang maging tagapamahala"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Lubos na gumagalang,"
   producer_mailer:
     order_cycle:
       subject: "ulat ng order cycle para sa %{producer}"
@@ -2498,7 +2501,6 @@ fil_PH:
   payment_updated: "na-update na ang bayad"
   tag_rules: "panuntunan sa pag-tag"
   enterprise_fee_whole_order: Buong order
-  validation_msg_relationship_already_established: "^ang relasyon na iyan ay naitatag na"
   validation_msg_at_least_one_hub: "^kailangang kahit isang Hub ay piliin"
   validation_msg_tax_category_cant_be_blank: "^ang kategorya ng tax ay hindi maaaring walang sagot"
   validation_msg_is_associated_with_an_exising_customer: "ay nauugnay na sa isang customer"
@@ -3061,7 +3063,6 @@ fil_PH:
     general_settings: "Pangkalahatang Setting"
     site_name: "Pangalan ng site"
     site_url: "URL ng site"
-    default_seo_title: "default Seo Title"
     default_meta_description: "Default na paglalarawan ng Meta"
     default_meta_keywords: "Default Meta Keywords"
     currency_decimal_mark: "marka para sa currency decimal"
@@ -3597,8 +3598,6 @@ fil_PH:
       ended: natapos na
       paused: nakahinto
       canceled: kanselado
-    paypal:
-      refund_amount: "Halaga"
     users:
       api_keys:
         regenerate_key: "gumawa muli ng key"

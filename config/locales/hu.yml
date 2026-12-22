@@ -343,6 +343,9 @@ hu:
     authorization_required:
       subject: "A fizetéshez az ügyfél engedélye szükséges"
       message: "A(z) %{order_number} rendelés kifizetéséhez további engedély szükséges az ügyféltől. Az ügyfelet e-mailben értesítették, és a fizetés függőben lévőként jelenik meg az engedélyezésig."
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Üdvözlettel,"
   producer_mailer:
     order_cycle:
       subject: "Rendelési ciklus jelentés a következőhöz: %{producer}"
@@ -3324,7 +3327,6 @@ hu:
   tag_rules: "Címkeszabályok"
   enterprise_fee_whole_order: Az egész rendelés
   enterprise_fee_by_name: "%{name} díj, %{role} %{enterprise_name}"
-  validation_msg_relationship_already_established: "^Ez a kapcsolat már létrejött."
   validation_msg_at_least_one_hub: "^Legalább egy átvételi pontot ki kell választani"
   validation_msg_tax_category_cant_be_blank: "^Az adókategória mező nem lehet üres"
   validation_msg_is_associated_with_an_exising_customer: "meglévő ügyfélhez van társítva"
@@ -3381,6 +3383,8 @@ hu:
     shipped: Kiszállítva
   business_name: Vállalkozás neve
   js:
+    flashes:
+      dismiss: Bezárás
     saving: 'Mentés...'
     changes_saved: 'Változtatások elmentve.'
     authorising: "Engedélyezés..."
@@ -4021,7 +4025,6 @@ hu:
     general_settings: "Általános beállítások"
     site_name: "Webhely neve"
     site_url: "Webhely URL-je"
-    default_seo_title: "Alapértelmezett SEO cím"
     default_meta_description: "Alapértelmezett meta leírás"
     default_meta_keywords: "Alapértelmezett metakulcsszavak"
     currency_decimal_mark: "Pénznem tizedesjegye"
@@ -4717,19 +4720,11 @@ hu:
       paused: szüneteltetve
       canceled: törölve
     paypal:
-      already_refunded: "Ezt a befizetést visszatérítettük, és nem tehetünk vele kapcsolatban további lépéseket."
       no_payment_via_admin_backend: "A PayPal-számlákat jelenleg nem terhelheti meg az adminisztrátori háttérrendszeren keresztül."
       transaction: "PayPal tranzakció"
       payer_id: "Fizetőazonosító"
       transaction_id: "Tranzakció azonosítója"
       token: "Token"
-      refund: "Visszatérítés"
-      refund_amount: "Összeg"
-      original_amount: "Eredeti összeg: %{amount}"
-      refund_successful: "PayPal visszatérítés sikeres"
-      refund_unsuccessful: "A PayPal visszatérítés sikertelen"
-      actions:
-        refund: "Visszatérítés"
       flash:
         cancel: "Nem szeretnél PayPal-t használni? Nincs probléma."
         connection_failed: "Nem sikerült csatlakozni a PayPalhoz."

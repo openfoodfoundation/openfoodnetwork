@@ -379,6 +379,9 @@ es:
       message: "El pago del pedido %{order_number} requiere una autorización adicional del cliente. El cliente ha sido notificado vía email y el pago aparecerá como pendiente hasta que sea autorizado."
     refund_available:
       subject: "Devolución de %{shop}"
+  order_cycle_mailer:
+    producer_selection_updated:
+      signoff: "Saludos cordiales,"
   producer_mailer:
     order_cycle:
       subject: "Informe Ciclo de Pedido para %{producer}"
@@ -3250,7 +3253,6 @@ es:
   action_required: "Acción requerida"
   tag_rules: "Reglas de las Etiquetas"
   enterprise_fee_whole_order: Pedido completo
-  validation_msg_relationship_already_established: "^Esta relación ya existe."
   validation_msg_at_least_one_hub: "^Al menos se debe seleccionar un grupo de consumo"
   validation_msg_tax_category_cant_be_blank: "^La Categoría del Impuesto no puede estar vacía"
   validation_msg_is_associated_with_an_exising_customer: "Está asociado con un consumidor existente"
@@ -3305,6 +3307,8 @@ es:
     shipped: Enviado
   business_name: Nombre de la Organización
   js:
+    flashes:
+      dismiss: Desestimar
     saving: 'Guardando...'
     changes_saved: 'Cambios guardados.'
     authorising: "Autorizando..."
@@ -3971,7 +3975,6 @@ es:
     general_settings: "Configuración general"
     site_name: "Nombre del sitio"
     site_url: "URL del sitio"
-    default_seo_title: "Título Seo predeterminado"
     default_meta_description: "Meta Descripción predeterminada"
     default_meta_keywords: "Palabras clave Meta predeterminadas"
     currency_decimal_mark: "Marca decimal de la moneda"
@@ -4652,19 +4655,11 @@ es:
       paused: pausado
       canceled: cancelado
     paypal:
-      already_refunded: "Este pago ha sido reembolsado y no se pueden realizar más acciones al respecto."
       no_payment_via_admin_backend: "No puede cargar cuentas de PayPal a través del panel de administración en este momento."
       transaction: "Transacción PayPal"
       payer_id: "Id del pagador"
       transaction_id: "Id de transacción"
       token: "Token"
-      refund: "Reembolso"
-      refund_amount: "Cantidad"
-      original_amount: "Importe original: %{amount}"
-      refund_successful: "Reembolso de PayPal exitoso"
-      refund_unsuccessful: "Reembolso de PayPal fallido"
-      actions:
-        refund: "Reembolso"
       flash:
         cancel: "¿No quieres usar PayPal? No hay problema."
         connection_failed: "No se pudo conectar a PayPal."
