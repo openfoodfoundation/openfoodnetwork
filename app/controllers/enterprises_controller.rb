@@ -42,6 +42,22 @@ class EnterprisesController < BaseController
     end
   end
 
+  # About an enterprise, for shoppers. Product pages show it over themselves.
+  def overlay
+    enterprise = Enterprise.not_hidden.find_by(id: params[:id])
+    return head :not_found unless enterprise
+
+    # Links to other shops ask before emptying the cart.
+    order = current_order(false)
+
+    render EnterpriseOverlayComponent.new(
+      enterprise:,
+      cart_shop: order&.distributor,
+      cart_empty: order.nil? || order.line_items.empty?,
+      embedded: params[:embedded_shopfront] == "true",
+    ), layout: false
+  end
+
   def check_permalink
     if Enterprise.find_by permalink: params[:permalink]
       render(plain: params[:permalink], status: :conflict) && return

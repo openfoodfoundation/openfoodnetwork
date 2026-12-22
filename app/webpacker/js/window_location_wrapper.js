@@ -6,4 +6,8 @@ const locationPathName = (pathName) => {
   window.location.pathname = pathName;
 };
 
-export { locationPathName };
+const locationHref = (href) => {
+  window.location.href = href;
+};
+
+export { locationPathName, locationHref };
