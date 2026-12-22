@@ -62,10 +62,6 @@ module UIComponentHelper
     )
   end
 
-  def open_enterprise_modal(enterprise)
-    page.find("a", text: enterprise.name).click
-  end
-
   def modal_should_be_open_for(object)
     within ".reveal-modal" do
       expect(page).to have_content object.name

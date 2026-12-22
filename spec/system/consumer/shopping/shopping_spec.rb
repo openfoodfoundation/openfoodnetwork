@@ -607,9 +607,8 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
       end
 
       it "shows the producers for a distributor" do
-        expect(page).to have_content supplier.name
-        find("a", text: supplier.name).click
-        within ".reveal-modal" do
+        click_button "About #{supplier.name}"
+        within ".enterprise-overlay" do
           expect(page).to have_content supplier.name
         end
       end
@@ -628,9 +627,8 @@ RSpec.describe "As a consumer I want to shop with a distributor" do
           expect(page).to have_content supplier.name
         end
 
-        it "does not show the producer modal" do
-          expect(page).not_to have_link supplier.name
-          expect(page).not_to have_selector ".reveal-modal"
+        it "doesn't tell about the producer" do
+          expect(page).not_to have_button "About #{supplier.name}"
         end
       end
     end

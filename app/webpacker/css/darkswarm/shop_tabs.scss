@@ -85,7 +85,8 @@
       padding: 1.25em 0;
       background-color: transparent;
 
-      a {
+      a,
+      .link-button {
         color: $orange-500;
 
         &:hover {

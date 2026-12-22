@@ -5,7 +5,7 @@
         = t :shopping_producers_of_hub, hub: '{{ shopfront.name }}'
       %ul.small-block-grid-1.medium-block-grid-2.large-block-grid-3
         %li{"ng-repeat" => "enterprise in shopfront.producers"}
-          %enterprise-modal{"ng-if": "enterprise.visible != 'hidden'"}
+          = angular_enterprise_overlay_button(class: "link-button", "ng-if": "enterprise.visible != 'hidden'") do
             %i.ofn-i_036-producers
             {{ enterprise.name }}
           %span{"ng-if": "enterprise.visible == 'hidden'"}

@@ -2,9 +2,8 @@
 
 # About an enterprise, for shoppers: what it does, how to contact it and where to shop.
 #
-# Replaces the AngularJS enterprise modal (EnterpriseModal, enterprise_modal.html.haml) on the
-# product page and in the shop's product list, which fetch it from
-# EnterprisesController#overlay. The rest of the shopfront still uses the AngularJS modal.
+# Pages fetch it from EnterprisesController#overlay and show it in the layout's
+# #enterprise-overlay-container, see enterprise_overlay_container_controller.js.
 #
 # Links to another shop ask before they empty a cart that has items in it. The shop then
 # empties it, see EnterprisesController#reset_order.

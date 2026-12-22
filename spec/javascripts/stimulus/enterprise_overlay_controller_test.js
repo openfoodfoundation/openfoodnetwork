@@ -1,6 +1,5 @@
 /**
  * @jest-environment jsdom
- * @jest-environment-options {"url": "http://www.example.com/fred/products/1"}
  */
 
 import { Application } from "stimulus";
@@ -15,59 +14,29 @@ describe("EnterpriseOverlayController", () => {
   beforeEach(() => {
     document.body.innerHTML = `
       <button data-controller="enterprise-overlay" data-action="enterprise-overlay#open"
-              data-enterprise-overlay-url-value="/enterprises/freds-farm/overlay">
+              data-enterprise-overlay-url-value="/enterprises/7/overlay">
         Fred's Farm
       </button>
-      <div id="enterprise-overlay-container"></div>
     `;
-    global.fetch = jest.fn(() =>
-      Promise.resolve({ ok: true, text: () => Promise.resolve("<p>About Fred</p>") }),
-    );
   });
 
-  afterEach(() => {
-    window.history.replaceState(null, "", "/fred/products/1");
-  });
-
-  const clickAndWait = async () => {
-    document.querySelector("button").click();
-    await new Promise((resolve) => setTimeout(resolve));
-  };
-
-  it("shows the overlay in its container", async () => {
-    await clickAndWait();
-
-    const [url] = global.fetch.mock.calls[0];
-    expect(url.toString()).toBe("http://www.example.com/enterprises/freds-farm/overlay");
-    expect(document.getElementById("enterprise-overlay-container").innerHTML).toBe(
-      "<p>About Fred</p>",
-    );
-  });
-
-  it("closes other modals first", async () => {
+  it("asks for the overlay", () => {
     const listener = jest.fn();
-    window.addEventListener("modal:close", listener);
+    window.addEventListener("enterprise-overlay:open", listener);
 
-    await clickAndWait();
+    document.querySelector("button").click();
 
-    expect(listener).toHaveBeenCalled();
-    window.removeEventListener("modal:close", listener);
+    expect(listener.mock.calls[0][0].detail).toEqual({ url: "/enterprises/7/overlay" });
+    window.removeEventListener("enterprise-overlay:open", listener);
   });
 
-  it("tells an embedded shopfront", async () => {
-    window.history.replaceState(null, "", "/fred/products/1?embedded_shopfront=true");
+  it("keeps the click from the elements around it", () => {
+    const listener = jest.fn();
+    document.body.addEventListener("click", listener);
 
-    await clickAndWait();
+    document.querySelector("button").click();
 
-    const [url] = global.fetch.mock.calls[0];
-    expect(url.searchParams.get("embedded_shopfront")).toBe("true");
-  });
-
-  it("shows nothing when the overlay can't be found", async () => {
-    global.fetch = jest.fn(() => Promise.resolve({ ok: false }));
-
-    await clickAndWait();
-
-    expect(document.getElementById("enterprise-overlay-container").innerHTML).toBe("");
+    expect(listener).not.toHaveBeenCalled();
+    document.body.removeEventListener("click", listener);
   });
 });

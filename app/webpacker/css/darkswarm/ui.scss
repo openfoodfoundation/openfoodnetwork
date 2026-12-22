@@ -155,3 +155,22 @@ a.button.large {
     padding: 0;
   }
 }
+
+// A button looking like a link, like a name opening an overlay. Style it with the links around it.
+button.link-button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $clr-brick;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background: none;
+    color: $clr-brick-bright;
+  }
+}

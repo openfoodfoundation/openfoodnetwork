@@ -1,10 +1,13 @@
-angular.module('Darkswarm').factory "EnterpriseListModal", ($modal, $rootScope, $http, EnterpriseModal)->
+angular.module('Darkswarm').factory "EnterpriseListModal", ($modal, $rootScope, EnterpriseOverlay)->
   new class EnterpriseListModal
     open: (enterprises)->
-      scope = $rootScope.$new(true)
-      scope.enterprises = enterprises
-      scope.openModal = EnterpriseModal.open
       if Object.keys(enterprises).length > 1
-        $modal.open(templateUrl: "enterprise_list_modal.html", scope: scope)
+        scope = $rootScope.$new(true)
+        scope.enterprises = enterprises
+        modalInstance = $modal.open(templateUrl: "enterprise_list_modal.html", scope: scope)
+        # The overlay about the chosen enterprise takes the list's place.
+        scope.openModal = (enterprise) ->
+          modalInstance.close()
+          EnterpriseOverlay.open enterprise
       else
-        EnterpriseModal.open enterprises[Object.keys(enterprises)[0]]
+        EnterpriseOverlay.open enterprises[Object.keys(enterprises)[0]]

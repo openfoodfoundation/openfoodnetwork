@@ -51,6 +51,20 @@ module SharedHelper
     )
   end
 
+  # Opens the overlay about the `enterprise` of an AngularJS scope, like
+  # producer_name_opening_overlay. Takes the button's content as a block.
+  def angular_enterprise_overlay_button(**, &)
+    tag.button(
+      type: "button",
+      'ng-attr-aria-label': t("components.enterprise_overlay.open", name: "{{::enterprise.name}}"),
+      # Path helpers would escape AngularJS's braces.
+      'ng-attr-data-enterprise-overlay-url-value':
+        main_app.overlay_enterprise_path("ENTERPRISE").sub("ENTERPRISE", "{{::enterprise.id}}"),
+      data: { controller: "enterprise-overlay", action: "enterprise-overlay#open" },
+      **, &
+    )
+  end
+
   # Names a variant on buttons which act on it but only say "Add" or show an icon, like
   # "Garlic - Big bag - 2kg". Takes a Spree::Variant or a ViewData::Variant.
   def variant_label_name(variant)

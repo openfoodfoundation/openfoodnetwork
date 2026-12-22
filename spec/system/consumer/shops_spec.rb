@@ -205,7 +205,7 @@ RSpec.describe 'Shops' do
     end
   end
 
-  describe "hub producer modal" do
+  describe "the overlay about a hub's producer" do
     let!(:product) { create(:simple_product, enterprise_id: producer.id, primary_taxon: taxon) }
     let!(:taxon) { create(:taxon, name: 'Fruit') }
     let!(:order_cycle) {
@@ -217,18 +217,21 @@ RSpec.describe 'Shops' do
       )
     }
 
-    it "shows hub producer modals" do
+    it "tells about the producer" do
       visit shops_path
       expand_active_table_node distributor.name
-      expect(page).to have_content producer.name
-      open_enterprise_modal producer
-      modal_should_be_open_for producer
+      click_button "About #{producer.name}"
 
-      within ".reveal-modal" do
+      within ".enterprise-overlay" do
+        expect(page).to have_content producer.name
         expect(page).to have_content 'Fruit'   # Taxon
         expect(page).to have_content 'Organic' # Producer property
-        expect(page).to have_content "Shop for #{producer.name} products at:".upcase
+        expect(page).to have_link distributor.name
+        click_button "Close"
       end
+
+      # The hub's details stay open.
+      expect(page).to have_button "About #{producer.name}"
     end
 
     context "when visibility is `hidden`" do
@@ -243,9 +246,8 @@ RSpec.describe 'Shops' do
         expect(page).to have_content producer.name
       end
 
-      it "does not show the producer modal" do
-        open_enterprise_modal producer
-        expect(page).not_to have_selector(".reveal-modal")
+      it "doesn't tell about the producer" do
+        expect(page).not_to have_button "About #{producer.name}"
       end
     end
   end
