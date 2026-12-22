@@ -92,7 +92,11 @@ module Spree
     def process_return
       inventory_units.each do |iu|
         iu.return!
-        iu.find_stock_item.adjust_count_on_hand(1)
+
+        # Deleting a product also deletes its stock items, which are hidden by the default scope.
+        # The return should still be credited even though there's no stock to replenish.
+        stock_item = iu.find_stock_item
+        stock_item&.adjust_count_on_hand(1)
       end
 
       Adjustment.create(
