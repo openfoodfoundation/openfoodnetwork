@@ -1,0 +1,90 @@
+%div{ id: @id, "data-controller": "modal", "data-action": "keyup@document->modal#closeIfEscapeKey", "data-modal-instant-value": @instant }
+  .reveal-modal-bg.fade{ "data-modal-target": "background", "data-action": "click->modal#close" }
+  .reveal-modal.fade.modal-component{ class: @modal_class, role: "dialog", "aria-modal": "true", "aria-labelledby": heading_id, "data-modal-target": "modal" }
+    .enterprise-overlay-hero{ class: ("no-image" unless promo_image_url) }
+      - if promo_image_url
+        %img.enterprise-overlay-promo{ src: promo_image_url, alt: "" }
+      %button.tiny.enterprise-overlay-close{ type: "button", "data-action": "modal#close" }
+        = t("components.enterprise_overlay.close")
+
+    .enterprise-overlay-header{ class: ("with-logo" if logo_url) }
+      - if logo_url
+        %img.enterprise-overlay-logo{ src: logo_url, alt: t("components.enterprise_overlay.logo", name:) }
+      .enterprise-overlay-title
+        %h3{ id: heading_id }
+          - if enterprise.is_distributor
+            = link_to name, helpers.main_app.enterprise_shop_path(enterprise), shop_link_options(enterprise)
+          - else
+            = name
+        - if address.present?
+          %p.enterprise-overlay-address= address
+
+    .enterprise-overlay-body
+      .enterprise-overlay-about
+        - if long_description.present?
+          .enterprise-overlay-description{ "data-controller": "add-blank-to-link" }
+            = long_description
+        - if supplied_taxons.any? || supplied_properties.any?
+          %ul.enterprise-overlay-tags
+            - supplied_taxons.each do |taxon|
+              %li
+                %span= taxon.name
+            - supplied_properties.each do |property|
+              %li
+                %span= property.presentation
+
+      - if contact? || follow?
+        .enterprise-overlay-contact
+          - if contact?
+            %section
+              %h4= t("components.enterprise_overlay.contact")
+              - if phone.present?
+                %p= phone
+              - if whatsapp_phone.present?
+                %p
+                  = image_tag("/map_icons/social-logos/whatsapp.svg", alt: t("components.enterprise_overlay.whatsapp"), class: "whatsapp-icon")
+                  = link_to whatsapp_phone, whatsapp_url, target: "_blank", rel: "noopener"
+              - if reversed_email_address
+                %p
+                  %a{ href: "#", "data-controller": "obfuscated-email", "data-obfuscated-email-reversed-value": reversed_email_address, "data-action": "obfuscated-email#open" }
+                    %span.email= reversed_email_address
+              - if website
+                %p= link_to website, "http://#{website}", target: "_blank", rel: "noopener"
+
+          - if follow?
+            %section
+              %h4= t("components.enterprise_overlay.follow")
+              %ul.enterprise-overlay-social
+                - if twitter.present?
+                  %li
+                    %a{ href: "http://www.twitter.com/#{twitter}", target: "_blank", rel: "noopener", "aria-label": social_label("Twitter") }
+                      %i.ofn-i_041-twitter
+                - if facebook
+                  %li
+                    %a{ href: "http://#{facebook}", target: "_blank", rel: "noopener", "aria-label": social_label("Facebook") }
+                      %i.ofn-i_044-facebook
+                - if linkedin
+                  %li
+                    %a{ href: "http://#{linkedin}", target: "_blank", rel: "noopener", "aria-label": social_label("LinkedIn") }
+                      %i.ofn-i_042-linkedin
+                - if instagram.present?
+                  %li
+                    %a{ href: "http://www.instagram.com/#{instagram}", target: "_blank", rel: "noopener", "aria-label": social_label("Instagram") }
+                      %i.ofn-i_043-instagram
+
+    - if enterprise.is_distributor
+      %section.enterprise-overlay-shop
+        %h4= shop_heading
+        .enterprise-overlay-shop-row
+          = shop_link(enterprise)
+          - if delivery_options.any?
+            %p.enterprise-overlay-delivery
+              = "#{t(:hubs_delivery_options)}: #{delivery_options.join(', ')}"
+
+    - shops = other_shops
+    - if shops.any?
+      %section.enterprise-overlay-shops
+        %h4= t("components.enterprise_overlay.shop_for_products", enterprise: name)
+        %ul
+          - shops.each do |shop|
+            %li= shop_link(shop)
