@@ -1,19 +1,18 @@
 = turbo_frame_tag "shop-products" do
+  = render partial: "shop/products/product_spinner"
+
   - if @pagy.last > 1
     .pagination-info= t("products_pagination.info_tag",from: @pagy.from, to: @pagy.to, count: @pagy.count)
-
-  .loading{ style: "display: none;", "data-product-grid-view-target": "loading" }
-    = render partial: "shop/products/product_spinner"
 
   - if feature?(:product_grid_view_navigation, spree_current_user) && @properties.any?
     = render Shop::FiltersComponent.new(properties: @properties, url: order_cycle_products_path(@order_cycle), q: @q)
 
-  .products-container{ "data-product-grid-view-target": "products" }
+  .products-container
     - @products.each do |product|
       = render ProductTileComponent.new(product:, shop: current_distributor, variants_in_cart: @variants_in_cart, low_stock_display: @low_stock_display)
 
   - if @products.empty?
-    .no-results-bar{ "data-product-grid-view-target": "noResults" }
+    .no-results-bar.columns
       %p.no-results= t(:products_no_results)
 
   - if @pagy.last > 1

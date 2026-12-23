@@ -8,7 +8,7 @@
         = text_field_tag "enterprise[permalink]", @enterprise.permalink, data: { action: "input->permalink#validate", "permalink-target": "permalinkField" }
       .two.columns.omega
         %div{ style: "width: 30px; height: 30px;", class: "hidden", data: { "permalink-target": "spinner" } }
-          = render partial: "components/admin_spinner"
+          %i.spinner.fa.fa-spin.fa-circle-o-notch
         %span.available.hidden{data: { "permalink-target": "available" }}
           = t('available')
           %i.icon-ok-sign

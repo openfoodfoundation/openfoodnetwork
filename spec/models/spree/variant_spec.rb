@@ -587,7 +587,7 @@ RSpec.describe Spree::Variant do
       end
     end
 
-    describe ".with_properties" do
+    describe ".with_producer_properties" do
       let!(:variant_from_ipm_supplier) {
         create(:variant, enterprise: ipm_supplier)
       }
@@ -604,12 +604,12 @@ RSpec.describe Spree::Variant do
       let(:ipm) { create(:property, presentation: 'Integrated Pest Management') }
 
       it "returns no products without a property id" do
-        expect(Spree::Variant.with_properties([])).to eq []
+        expect(Spree::Variant.with_producer_properties([])).to eq []
       end
 
       it "returns only variants with the wanted property set on supplier" do
         expect(
-          Spree::Variant.with_properties([organic.id])
+          Spree::Variant.with_producer_properties([organic.id])
         ).to match_array [variant_from_organic_supplier]
       end
     end
