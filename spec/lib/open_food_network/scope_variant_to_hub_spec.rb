@@ -59,6 +59,17 @@ RSpec.describe OpenFoodNetwork::ScopeVariantToHub do
       expect(v.on_hand).to eq(1)
     end
 
+    it "returns the overridden stock level from loaded stock items" do
+      vo
+      scoper.scope v
+      expect(v.loaded_on_hand).to eq(2)
+    end
+
+    it "sums the loaded stock items otherwise" do
+      scoper.scope v
+      expect(v.loaded_on_hand).to eq(1)
+    end
+
     describe "overriding stock on an on_demand variant", feature: :inventory do
       let(:v) { create(:variant, price: 11.11, on_demand: true) }
 
