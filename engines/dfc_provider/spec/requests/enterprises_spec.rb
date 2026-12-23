@@ -152,6 +152,14 @@ RSpec.describe "Enterprises", swagger_doc: "dfc.yaml" do
         context "given an enterprise id" do
           let(:id) { enterprise.id }
 
+          before {
+            enterprise.properties.create!(
+              id: 30_000,
+              name: "Organic",
+              presentation: "Organic",
+            )
+          }
+
           run_test! do
             expect(response.body).to include "Fred's Farm"
             expect(response.body).to include "This is an awesome enterprise"
@@ -162,6 +170,14 @@ RSpec.describe "Enterprises", swagger_doc: "dfc.yaml" do
             expect(json_response["@graph"][0]).to include(
               "dfc-b:affiliates" => "http://test.host/api/dfc/enterprise_groups/60000",
               "dfc-b:websitePage" => "https://openfoodnetwork.org",
+              "dfc-b:isCertifiedBy" => "#certification-30000",
+            )
+            expect(json_response["@graph"]).to include(
+              a_hash_including(
+                "@id" => "#certification-30000",
+                "@type" => "dfc-b:Certfication",
+                "dfc-b:name" => "Organic",
+              ),
             )
           end
         end
