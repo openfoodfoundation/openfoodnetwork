@@ -4834,6 +4834,8 @@ en:
           paypal:
             no_payment_via_admin_backend: Paypal payments cannot be captured in the Backoffice
         customer_credit_successful: Customer has been successfully credited!
+        update_fees_before_payment: "Please click '%{button}' before proceeding to payment."
+        add_products_before_payment: "Please add at least one product to the order before proceeding to payment."
 
       products:
         image:

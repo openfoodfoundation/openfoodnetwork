@@ -132,14 +132,29 @@ module Spree
       # Orders in complete, canceled, resumed, awaiting_return or returned
       # state also allow access to this controller
       #
-      # Otherwise redirect user to that step
+      # Otherwise redirect user to the page where the missing piece can be
+      # provided, with a message explaining what to do:
+      # - no customer email: Customer Details,
+      # - no line items: Order Details, to add products,
+      # - otherwise: Order Details, to update and recalculate fees.
       def can_transition_to_payment
         return if @order.confirmation? || @order.payment? ||
                   @order.complete? || @order.canceled? || @order.resumed? ||
                   @order.awaiting_return? || @order.returned?
 
-        flash[:notice] = I18n.t("spree.fill_in_customer_info")
-        redirect_to edit_admin_order_customer_url(@order)
+        if @order.email.blank?
+          flash[:notice] = I18n.t("spree.fill_in_customer_info")
+          redirect_to edit_admin_order_customer_url(@order)
+        elsif @order.line_items.empty?
+          flash[:notice] = I18n.t("spree.admin.payments.add_products_before_payment")
+          redirect_to edit_admin_order_url(@order)
+        else
+          flash[:notice] = I18n.t(
+            "spree.admin.payments.update_fees_before_payment",
+            button: I18n.t(:update_and_recalculate_fees)
+          )
+          redirect_to edit_admin_order_url(@order)
+        end
       end
 
       def ensure_sufficient_stock_lines

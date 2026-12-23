@@ -343,6 +343,96 @@ RSpec.describe Spree::Admin::PaymentsController do
         expect(response.location).to eq edit_admin_order_url(order)
       end
     end
+
+    context "order is in cart state" do
+      let!(:order) { create(:order_with_totals, distributor: shop, state: "cart") }
+
+      def expect_redirect_to_customer_details_with_fill_in_flash
+        expect(response).to have_http_status :found
+        expect(flash[:notice]).to eq "Please fill in customer info"
+        expect(response.location).to eq edit_admin_order_customer_url(order)
+      end
+
+      context "with an email and line items" do
+        it "redirects to order details with an actionable flash message" do
+          spree_get :index, order_id: order.number
+
+          expect_redirect_to_order_details_with_fees_flash
+        end
+      end
+
+      context "with line items but no email" do
+        before { order.update_columns(email: nil) }
+
+        it "redirects to customer details with a message to fill in the customer info" do
+          spree_get :index, order_id: order.number
+
+          expect_redirect_to_customer_details_with_fill_in_flash
+        end
+      end
+
+      context "with line items but a blank email" do
+        before { order.update_columns(email: "  ") }
+
+        it "redirects to customer details with a message to fill in the customer info" do
+          spree_get :index, order_id: order.number
+
+          expect_redirect_to_customer_details_with_fill_in_flash
+        end
+      end
+
+      context "with an email but no line items" do
+        let!(:order) { create(:order, distributor: shop, state: "cart") }
+
+        before do
+          # The top-level `line_item` let adds an item to every order.
+          order.line_items.destroy_all
+        end
+
+        it "redirects to order details with a message to add products" do
+          spree_get :index, order_id: order.number
+
+          expect(response).to have_http_status :found
+          expect(flash[:notice]).to eq "Please add at least one product to the order " \
+                                       "before proceeding to payment."
+          expect(response.location).to eq edit_admin_order_url(order)
+        end
+      end
+
+      context "with neither an email nor line items" do
+        let!(:order) { create(:order, distributor: shop, state: "cart") }
+
+        before do
+          order.line_items.destroy_all
+          order.update_columns(email: nil)
+        end
+
+        it "redirects to customer details first, as the email is needed to leave the cart" do
+          spree_get :index, order_id: order.number
+
+          expect_redirect_to_customer_details_with_fill_in_flash
+        end
+      end
+    end
+
+    context "order is in address state" do
+      let!(:order) { create(:order_with_totals, distributor: shop, state: "address") }
+
+      it "redirects to order details with an actionable flash message" do
+        spree_get :index, order_id: order.number
+
+        expect_redirect_to_order_details_with_fees_flash
+      end
+    end
+
+    def expect_redirect_to_order_details_with_fees_flash
+      expect(response).to have_http_status :found
+
+      expected_flash = "Please click 'Update And Recalculate Fees' before proceeding to payment."
+      expect(flash[:notice]).to eq expected_flash
+
+      expect(response.location).to eq edit_admin_order_url(order)
+    end
   end
 
   def return_mocked_payment(payment)
