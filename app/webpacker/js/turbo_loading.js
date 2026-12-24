@@ -36,11 +36,22 @@ document.addEventListener("turbo:before-fetch-request", ({ target }) => {
   if (target.localName === "turbo-frame") startLoading(target, target);
 });
 
-["turbo:frame-render", "turbo:frame-missing"].forEach((name) => {
-  document.addEventListener(name, ({ target }) => target.removeAttribute("data-loading"));
+// Stop as soon as the content is replaced. Turbo sends turbo:frame-render a few repaints later,
+// and until then the overlay would cover the new content.
+document.addEventListener("turbo:before-frame-render", ({ target, detail }) => {
+  const { render } = detail;
+
+  detail.render = (currentElement, newElement) => {
+    render(currentElement, newElement);
+    target.removeAttribute("data-loading");
+  };
 });
 
 // The frame won't be rendered in the following cases
+
+document.addEventListener("turbo:frame-missing", ({ target }) => {
+  target.removeAttribute("data-loading");
+});
 
 document.addEventListener("turbo:fetch-request-error", ({ target }) => stopLoading(target));
 

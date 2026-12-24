@@ -76,7 +76,14 @@ describe("turbo_loading", () => {
       dispatch("form", "turbo:submit-end", { success: true });
       expect(isLoading()).toBe(true);
 
-      dispatch("frame", "turbo:frame-render");
+      const render = jest.fn(() => expect(isLoading()).toBe(true));
+      const detail = { render };
+      dispatch("frame", "turbo:before-frame-render", detail);
+      expect(isLoading()).toBe(true);
+
+      const newFrame = document.createElement("turbo-frame");
+      detail.render(find("frame"), newFrame);
+      expect(render).toHaveBeenCalledWith(find("frame"), newFrame);
       expect(isLoading()).toBe(false);
     });
 
