@@ -32,7 +32,8 @@
   }
 
   .product-content {
-    width: var(--column-width);
+    // Fills narrow columns, like two per row on phones, without growing too big in wide ones.
+    max-width: 200px;
     margin-left: auto;
     margin-right: auto;
     padding: $padding-tbl-cell;
@@ -66,8 +67,8 @@
   }
 
   img {
-    max-width: 100%;
-    height: 146px;
+    width: 100%;
+    aspect-ratio: 1; // Reserves the space while the image loads
     display: block;
     border-radius: $radius-image; // 8px
     margin-bottom: $padding-tbl-cell;
