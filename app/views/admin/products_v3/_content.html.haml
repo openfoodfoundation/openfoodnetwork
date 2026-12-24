@@ -1,6 +1,6 @@
 -# locals: (products:, pagy:, search_term:, producer_id:, category_id:, available_tags:, tags:, flashes:, display_search_filter:, allowed_producers:, allowed_source_producers:, per_page:)
 %turbo-frame#products-content{ target: "_top", refresh: "morph" }
-  .spinner-overlay{ "data-controller": "loading", "data-products-target": "loading", class: "hidden" }
+  .spinner-overlay
     .spinner-container
       .spinner
       = t('.loading')

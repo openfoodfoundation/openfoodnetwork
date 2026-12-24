@@ -9,8 +9,8 @@
   font-size: 24px;
   display: none;
 
-  // Show when inside a loading Turbo Frame
-  turbo-frame[aria-busy="true"] > & {
+  // Show when inside a loading Turbo Frame (see turbo_loading.js)
+  turbo-frame[data-loading="true"] > & {
     display: flex;
   }
 
