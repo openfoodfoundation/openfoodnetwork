@@ -5,6 +5,12 @@
 @use "../../webpacker/css/darkswarm/shop_partials/bulk";
 
 .product-item {
+  // Tiles share two grid rows, one for the product and one for the button, so that buttons
+  // line up across the shop's grid however long the product names are.
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   position: relative;
 
@@ -32,6 +38,11 @@
   }
 
   .product-content {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
     // Fills narrow columns, like two per row on phones, without growing too big in wide ones.
     max-width: 200px;
     margin-left: auto;
