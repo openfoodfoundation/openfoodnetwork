@@ -81,7 +81,7 @@
   }
 
   .producer {
-    font-weight: bold;
+    font-weight: 400;
     margin-bottom: $product-grid-margin-bottom;
     white-space: nowrap;
     overflow: hidden;
@@ -89,6 +89,7 @@
   }
 
   .product-name {
+    font-weight: 700;
     margin-bottom: $product-grid-margin-bottom;
     @include m.line-clamp(2);
 
