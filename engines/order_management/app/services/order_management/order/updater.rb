@@ -238,7 +238,7 @@ module OrderManagement
         # We only want to update complete order pending payment when it's a cash payment. We assume
         # that if the payment was a credit card it would alread have been processed, so we don't
         # bother checking the payment type
-        return unless order.state.in? ["payment", "confirmation", "complete"]
+        return unless order.state.in? ["payment", "confirmation", "complete", "resumed"]
         return unless order.pending_payments.any?
 
         # Customer credit payment should not be updated, as they are based on the available credit
