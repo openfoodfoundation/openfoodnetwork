@@ -24,6 +24,18 @@ RSpec.describe ShopVariantModalComponent, type: :component do
                           group_buy:, to_param: "1-beans")
   end
 
+  describe "select button" do
+    let(:product) { build_product([build_variant(id: 1), build_variant(id: 2)]) }
+
+    # The arrow is decorative, so screen readers should only announce "Select".
+    it "shows an arrow with an empty alt text" do
+      render_modal
+
+      expect(page).to have_selector "button.select-variant", text: "Select"
+      expect(page).to have_selector "button.select-variant img[src*='keyboard_arrow_down'][alt='']"
+    end
+  end
+
   context "when the variants come from one producer" do
     let(:product) { build_product([build_variant(id: 1), build_variant(id: 2)]) }
 
