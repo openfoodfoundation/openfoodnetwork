@@ -248,8 +248,8 @@ module Spree
     private
 
     def computed_weight_from_variant
-      if variant.product.variant_unit == "weight"
-        variant.unit_value / variant.product.variant_unit_scale
+      if variant.variant_unit == "weight"
+        variant.unit_value / variant.variant_unit_scale
       else
         variant.weight
       end

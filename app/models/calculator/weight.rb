@@ -74,7 +74,7 @@ module Calculator
     end
 
     def variant_unit(line_item)
-      line_item.variant.product&.variant_unit
+      line_item.variant.variant_unit
     end
 
     def convert_weight(value)
