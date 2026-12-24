@@ -36,6 +36,14 @@ RSpec.describe TagRule::FilterShippingMethods do
         it { expect(tag_rule.tags_match?(shipping_method)).to be true }
       end
 
+      context "when rule tags differ only in capitalization" do
+        let(:shipping_method_tags) { "WHOLESALE,some_tag,MeMbEr" }
+
+        it "matches regardless of capitalization" do
+          expect(tag_rule.tags_match?(shipping_method)).to be true
+        end
+      end
+
       context "when rule has preferred customer tags specified that match NO customer tags" do
         let(:shipping_method_tags) { "wholesale,some_tag,some_other_tag" }
 

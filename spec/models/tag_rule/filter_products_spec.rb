@@ -34,6 +34,14 @@ RSpec.describe TagRule::FilterProducts do
         it { expect(tag_rule.tags_match?(variant_object)).to be true }
       end
 
+      context "when rule tags differ only in capitalization" do
+        let(:variant_tags) { "WHOLESALE,some_tag,MeMbEr" }
+
+        it "matches regardless of capitalization" do
+          expect(tag_rule.tags_match?(variant_object)).to be true
+        end
+      end
+
       context "when the rule has preferred variant tags specified that match NO variant tags" do
         let(:variant_tags) { "wholesale,some_tag,some_other_tag" }
 
