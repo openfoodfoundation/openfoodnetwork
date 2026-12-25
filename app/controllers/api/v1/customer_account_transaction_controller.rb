@@ -3,6 +3,21 @@
 module Api
   module V1
     class CustomerAccountTransactionController < Api::V1::BaseController
+      def index
+        authorize! :index, CustomerAccountTransaction
+
+        customer = Customer.find(params[:customer_id])
+        # The admin ledger uses the same enterprise permission for viewing and adding credit.
+        authorize! :create_customer_account_transaction, customer
+
+        transactions = customer.customer_account_transactions.order(id: :desc)
+        @pagy, transactions = pagy(transactions, **pagy_options)
+
+        render json: Api::V1::CustomerAccountTransactionSerializer.new(
+          transactions, pagination_options
+        )
+      end
+
       def create
         authorize! :create, CustomerAccountTransaction
 

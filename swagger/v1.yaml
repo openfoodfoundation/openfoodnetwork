@@ -305,8 +305,8 @@ components:
                   type: integer
                   example: 10
                 amount:
-                  type: decimal
-                  example: 10.5
+                  type: string
+                  example: '10.5'
                 currency:
                   type: string
                   example: AUD
@@ -315,8 +315,8 @@ components:
                   nullable: true
                   example: Payment processed by POS
                 balance:
-                  type: decimal
-                  example: 10.5
+                  type: string
+                  example: '10.5'
               required:
               - id
               - customer_id
@@ -349,6 +349,107 @@ components:
           type: object
       required:
       - data
+    customer_account_transactions_collection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: '1'
+              type:
+                type: string
+                example: customer_account_transaction
+              attributes:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  customer_id:
+                    type: integer
+                    example: 10
+                  amount:
+                    type: string
+                    example: '10.5'
+                  currency:
+                    type: string
+                    example: AUD
+                  description:
+                    type: string
+                    nullable: true
+                    example: Payment processed by POS
+                  balance:
+                    type: string
+                    example: '10.5'
+                required:
+                - id
+                - customer_id
+                - amount
+                - currency
+                - description
+                - balance
+              relationships:
+                type: object
+                properties:
+                  customer:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          type:
+                            type: string
+                            example: customer
+                      links:
+                        type: object
+                        properties:
+                          related:
+                            type: string
+        meta:
+          type: object
+          properties:
+            pagination:
+              type: object
+              properties:
+                results:
+                  type: integer
+                  example: 250
+                pages:
+                  type: integer
+                  example: 5
+                page:
+                  type: integer
+                  example: 2
+                per_page:
+                  type: integer
+                  example: 50
+          required:
+          - pagination
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+            first:
+              type: string
+            prev:
+              type: string
+              nullable: true
+            next:
+              type: string
+              nullable: true
+            last:
+              type: string
+      required:
+      - data
+      - meta
+      - links
   securitySchemes:
     api_key_header:
       type: apiKey
@@ -451,8 +552,10 @@ paths:
                   type: integer
                   example: 10
                 amount:
-                  type: decimal
-                  example: 10.5
+                  oneOf:
+                  - type: string
+                  - type: number
+                  example: '10.50'
                 description:
                   type: string
                   nullable: true
@@ -460,6 +563,66 @@ paths:
               required:
               - customer_id
               - amount
+  "/api/v1/customers/{customer_id}/customer_account_transactions":
+    get:
+      summary: List a customer's credit transactions
+      tags:
+      - Customer account transaction
+      security:
+      - api_key_header: []
+      - api_key_param: []
+      - session: []
+      description: |
+        Only managers of the customer's enterprise can read this ledger. Transactions are
+        listed newest first. Each balance is the credit remaining just after that transaction.
+        The ledger is append-only. To correct a mistake, add a new transaction for the
+        difference. Existing entries cannot be edited or deleted.
+      parameters:
+      - name: customer_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: Customer credit history
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/customer_account_transactions_collection"
+        '401':
+          description: Not authorized to read this customer's ledger
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
+        '422':
+          description: Invalid page
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
   "/api/v1/customers":
     get:
       summary: List customers
