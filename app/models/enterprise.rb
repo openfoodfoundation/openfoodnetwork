@@ -478,6 +478,25 @@ class Enterprise < ApplicationRecord
     shipping_methods.frontend.any? && payment_methods.available.any?(&:configured?)
   end
 
+  # Shoppers can place orders at this shop now.
+  def open_for_shopping?
+    ready_for_checkout? && OrderCycle.active.with_distributor(self).exists?
+  end
+
+  def offers_pickup?
+    shipping_methods.where(require_ship_address: false).exists?
+  end
+
+  def offers_delivery?
+    shipping_methods.where(require_ship_address: true).exists?
+  end
+
+  # The properties of the products this producer supplies and of the producer itself,
+  # one of each name.
+  def supplied_properties
+    (products.includes(:properties).flat_map(&:properties) + properties).uniq(&:presentation)
+  end
+
   def self.find_available_permalink(test_permalink)
     test_permalink = UrlGenerator.to_url(test_permalink)
     test_permalink = "my-enterprise" if test_permalink.blank?

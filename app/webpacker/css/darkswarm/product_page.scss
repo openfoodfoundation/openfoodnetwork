@@ -41,6 +41,25 @@
   }
 }
 
+// Producer names open the overlay about the producer. See EnterpriseOverlayComponent.
+.product-page button.producer-name {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $orange-500;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    background: none;
+    color: $orange-600;
+  }
+}
+
 // The page paints no panel of its own like the shop tabs do, so its last
 // section keeps the room for the logo poking out of the footer below.
 // See footer.scss.
@@ -121,9 +140,7 @@
 
     li > span,
     li > div > span {
-      @include base.property-selector($grey-700, $grey-300);
-      border-radius: 999px;
-      font-size: 0.8rem;
+      @include base.property-pill;
     }
   }
 

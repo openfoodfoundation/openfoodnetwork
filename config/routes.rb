@@ -114,6 +114,7 @@ Openfoodnetwork::Application.routes.draw do
     member do
       get :shop
       get :relatives
+      get :overlay
     end
   end
   get '/:id/shop', to: 'enterprises#shop', as: 'enterprise_shop'
