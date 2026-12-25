@@ -213,6 +213,14 @@ components:
                   balance:
                     type: number
                     format: double
+                    description: Outstanding balance on orders.
+                  credit:
+                    type: number
+                    format: double
+                    example: -3.25
+                    description: Customer account balance from the credit ledger.
+                      A negative value means the customer owes money. Only returned
+                      to managers of this enterprise.
                 required:
                 - id
                 - enterprise_id
@@ -472,8 +480,10 @@ paths:
           type: string
       - name: extra_fields[customer]
         in: query
-        example: balance
-        description: Add extra fields to each customer
+        required: false
+        example: balance,credit
+        description: Request the outstanding order balance (balance), the customer
+          account balance (credit), or both as a comma-separated list.
         schema:
           type: string
       responses:
@@ -773,6 +783,14 @@ paths:
         required: true
         schema:
           type: string
+      - name: extra_fields[customer]
+        in: query
+        required: false
+        example: credit
+        description: Request the customer's credit ledger balance (credit). The order
+          balance (balance) is always included.
+        schema:
+          type: string
       responses:
         '200':
           description: Customer
@@ -918,6 +936,14 @@ paths:
                           balance:
                             type: number
                             format: double
+                            description: Outstanding balance on orders.
+                          credit:
+                            type: number
+                            format: double
+                            example: -3.25
+                            description: Customer account balance from the credit
+                              ledger. A negative value means the customer owes money.
+                              Only returned to managers of this enterprise.
                         required:
                         - id
                         - enterprise_id
@@ -1213,6 +1239,14 @@ paths:
       - name: enterprise_id
         in: path
         required: true
+        schema:
+          type: string
+      - name: extra_fields[customer]
+        in: query
+        required: false
+        example: balance,credit
+        description: Request the outstanding order balance (balance), the customer
+          account balance (credit), or both as a comma-separated list.
         schema:
           type: string
       responses:

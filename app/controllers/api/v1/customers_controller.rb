@@ -17,18 +17,20 @@ module Api
       before_action :authorize_action, only: [:show, :update, :destroy]
 
       # Query parameters
-      before_action only: [:index] do
-        @extra_customer_fields = extra_fields :customer, [:balance]
+      before_action only: [:index, :show] do
+        @extra_customer_fields = extra_fields :customer, [:balance, :credit]
       end
 
       def index
         @pagy, customers = pagy(search_customers, **pagy_options)
 
-        render json: Api::V1::CustomerSerializer.new(customers, pagination_options)
+        options = pagination_options.merge(params: serializer_params(customers))
+        render json: Api::V1::CustomerSerializer.new(customers, options)
       end
 
       def show
-        render json: Api::V1::CustomerSerializer.new(customer, include_options)
+        options = include_options.merge(params: serializer_params([customer]))
+        render json: Api::V1::CustomerSerializer.new(customer, options)
       end
 
       def create
@@ -77,15 +79,25 @@ module Api
         customers = visible_customers.includes(:bill_address, :ship_address)
         customers = customers.where(enterprise_id: params[:enterprise_id]) if params[:enterprise_id]
 
-        if @extra_customer_fields.include?(:balance)
-          customers = CustomersWithBalanceQuery.new(customers).call
-        end
+        customers = CustomersWithBalanceQuery.new(customers).call if @extra_customer_fields.any?
 
         customers.ransack(params[:q]).result.order(:id)
       end
 
       def visible_customers
         Customer.visible.managed_by(current_api_user)
+      end
+
+      def serializer_params(customers)
+        fields = { balance: action_name == "show" || @extra_customer_fields.include?(:balance) }
+        return fields unless @extra_customer_fields.include?(:credit)
+
+        # The list can also include the user's own customer records at shops they don't manage.
+        enterprise_ids = customers.map(&:enterprise_id)
+        if action_name == "index"
+          enterprise_ids = Enterprise.managed_by(current_api_user).where(id: enterprise_ids).ids
+        end
+        fields.merge(credit_enterprise_ids: enterprise_ids)
       end
 
       def customer_params
