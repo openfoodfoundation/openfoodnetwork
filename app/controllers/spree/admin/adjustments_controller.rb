@@ -42,6 +42,8 @@ module Spree
       end
 
       def apply_tax
+        return if @adjustment.errors.any?
+
         Spree::TaxRate.adjust(@order, [@adjustment])
       end
 
