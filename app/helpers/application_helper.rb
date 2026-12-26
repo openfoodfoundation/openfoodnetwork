@@ -50,6 +50,12 @@ module ApplicationHelper
     I18n.locale.to_s.tr("_", "-")
   end
 
+  # Captured content is already escaped HTML, and HAML escapes attribute values
+  # again. Decode it for use in an attribute. Never output the result as raw HTML.
+  def plain_content_for(name)
+    CGI.unescapeHTML(content_for(name).to_s).strip
+  end
+
   def language_meta_tags
     return if I18n.available_locales.one?
 

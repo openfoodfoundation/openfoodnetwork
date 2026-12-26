@@ -20,6 +20,18 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe "#plain_content_for" do
+    it "decodes captured content and strips surrounding whitespace" do
+      helper.content_for(:title, "Tout Ô'pré & co\n")
+
+      expect(helper.plain_content_for(:title)).to eq "Tout Ô'pré & co"
+    end
+
+    it "is empty when there is no content" do
+      expect(helper.plain_content_for(:title)).to eq ""
+    end
+  end
+
   describe "#language_meta_tags" do
     let(:request) { double("request", host_with_port: "test.host", protocol: "http://") }
     before do
