@@ -5,6 +5,10 @@ If you have some time and are interested in working on some issues please make y
 
 We have curated all issues we consider to be a good starting point for new members of the community within the [Welcome New Developers project board][welcome-dev]. Have a look and pick the one you would prefer working on!
 
+The core team is small and review capacity is limited, so pull requests may wait a while before someone picks them up. PRs that are tested, passing and clearly explained get reviewed sooner. You can also help move the queue along by [testing other people's PRs](#helping-with-review).
+
+If you use AI tools, point them at [AGENTS.md](AGENTS.md): it has the project's setup, testing and git conventions in a form agents can follow.
+
 ## Set up
 
 Please follow the [GETTING_STARTED](GETTING_STARTED.md) guide to set up your local dev environment.
@@ -23,9 +27,17 @@ Also, there might be missing dependencies, after pulling a particular branch. To
 
     yarn install
 
-If you want to run the whole test suite, we recommend using a free CI service to run your tests in parallel. Running the whole suite locally in series is likely to take > 40 minutes. [TravisCI][travis] and [SemaphoreCI][semaphore] both work great in our experience. Either way, make sure the tests pass on your new branch:
+## Running the tests
 
-    bundle exec rspec spec
+Locally, run the specs for the code you changed, plus the system specs for the user journeys your change touches:
+
+    bundle exec rspec spec/models/spree/variant_spec.rb spec/system/admin/products_v3
+
+For the full suite, use GitHub Actions on your own fork. It runs the same Build workflow as the main repository, in parallel:
+
+* On a new fork, enable Actions first (the **Actions** tab on your fork).
+* The suite runs automatically each time you push to your fork, **until you open the pull request upstream**. After that, push builds on your fork are skipped, because the pull request build runs instead.
+* To re-run the suite or a flaky job yourself, go to your fork's **Actions → Build → Run workflow**, pick your branch, and link the run in your pull request. Only maintainers can re-run jobs on the upstream pull request, so you don't need to push empty commits to trigger CI.
 
 ## Internationalisation (i18n)
 
@@ -33,9 +45,9 @@ The locale `en` is maintained in the source code, but other locales are managed 
 
 ## Making a change
 
-Make your changes to the codebase. We recommend using TDD. Add a test, make changes and get the test suite back to green.
+Make your changes to the codebase. We recommend using TDD. Add a test, make changes and get the tests back to green. If your change affects a user journey (for example checkout, product editing or order cycle setup), add or update the system specs for it too.
 
-    bundle exec rspec spec
+Then follow your own "What should we test?" steps by hand in the browser, and take screenshots for the pull request.
 
 Once the tests are passing you can commit your changes. See [Making a great commit][great-commit] for more tips.
 
@@ -51,25 +63,32 @@ Push your changes to a branch on your fork:
 Use the GitHub UI to submit a [new pull request][pr] against upstream/master. To increase the chances that your pull request is swiftly accepted please have a look at our guide to [making a great pull request][great-pr]. 
 
 TL;DR:
-* Write tests
-* Make sure the whole test suite is passing
+* Write tests, including system specs for user journeys you change
+* Make sure the whole test suite is passing. Failing tests must be fixed before review
+* Manually test your change and add screenshots
+* If CI fails on a known flaky test, comment on the PR that it passes locally (see [Automated Testing Gotchas][gotchas])
+* Fill in every section of the PR template
 * Keep your PR small, with a single focus
 * Maintain a clean commit history
 * Use a style consistent with the rest of the codebase
 * Before submitting, [rebase your work][rebase] on the current master branch
-* After submitting, be sure to check the [CI test results](ci). Click on a ❌ result to view the logged results and investigate.
+* After submitting, be sure to check the [CI test results][ci]. Click on a ❌ result to view the logged results and investigate.
 
 From here, your pull request will progress through the [Review, Test, Merge & Deploy process][process].
+
+## Helping with review
+
+Reviewing and testing other people's pull requests is one of the most useful contributions you can make. Pick a pull request labelled `community review`, follow its "What should we test?" steps on your local setup, and comment with what you found, including screenshots. See the [Testing process][testing] page for how the testing team works.
 
 [pr]: https://github.com/openfoodfoundation/openfoodnetwork/compare/
 [great-pr]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Making-a-great-pull-request
 [great-commit]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Making-a-great-commit
 [process]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/The-process-of-review%2C-test%2C-merge-and-deploy
 [rebase]: https://www.atlassian.com/git/tutorials/merging-vs-rebasing/workflow-walkthrough
-[travis]: https://travis-ci.org/
-[semaphore]: https://semaphoreci.com/
 [slack-dev]: https://openfoodnetwork.slack.com/messages/C2GQ45KNU
 [ofn-transifex]: https://www.transifex.com/open-food-foundation/open-food-network/
 [i18n]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Internationalisation-%28i18n%29
 [welcome-dev]: https://github.com/orgs/openfoodfoundation/projects/5
 [ci]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Continuous-Integration
+[gotchas]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Automated-Testing-Gotchas
+[testing]: https://github.com/openfoodfoundation/openfoodnetwork/wiki/Testing-process
