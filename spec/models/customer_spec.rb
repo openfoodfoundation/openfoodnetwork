@@ -119,6 +119,12 @@ RSpec.describe Customer do
         expect(Customer.managed_by(user2)).to match_array [customer, customer1]
       end
 
+      it "excludes the user's own customer record at an enterprise they don't manage" do
+        create(:customer, enterprise: enterprise1, user:)
+
+        expect(Customer.managed_by(user)).to match_array [customer, customer1]
+      end
+
       it 'returns all customers if the user is an admin' do
         admin = create(:admin_user)
         expect(Customer.managed_by(admin)).to match_array [customer, customer1, customer2]
