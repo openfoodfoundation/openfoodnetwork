@@ -88,7 +88,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_paypal_rest_path, params: params
 
       expect(response).to redirect_to(checkout_step_path(step: :payment))
-      expect(flash[:error]).to include('No pending PayPal payment found')
+      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
     end
 
     it "alerts when PayPal fails to create the order", :aggregate_failures do

@@ -48,12 +48,12 @@ module PaypalRest
     private
 
     def with_error_handling
-      return failure("PayPal REST credentials are not configured") unless @sdk
+      return technical_failure("PayPal REST credentials are not configured") unless @sdk
 
       yield
     rescue PaypalServerSdk::APIException, CoreLibrary::AuthValidationException,
            Faraday::Error, Timeout::Error, Net::HTTP::Persistent::Error => e
-      failure(exception_message(e))
+      exception_failure(e)
     end
   end
 end

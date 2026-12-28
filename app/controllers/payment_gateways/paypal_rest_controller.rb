@@ -13,17 +13,15 @@ module PaymentGateways
 
     def create
       return redirect_to order_failed_route if @any_out_of_stock == true
-      return fail_checkout("No pending PayPal payment found") if pending_payment.nil?
+      return no_payment_found if pending_payment.nil?
 
       result = payment_method.provider.create_order(order_request, request_id: create_request_id)
 
-      if result.success? && result.approval_url.present?
+      if result.success?
         pending_payment.update!(source: paypal_source(result.order_id))
         redirect_to result.approval_url, allow_other_host: true
       else
-        fail_checkout(
-          result.error_message.presence || "PayPal did not return an approval URL", alert: true
-        )
+        fail_checkout(result.error_message)
       end
     end
 
@@ -99,16 +97,11 @@ module PaymentGateways
       redirect_to main_app.checkout_step_path(:payment)
     end
 
-    def fail_checkout(message, alert: false)
-      if alert
-        Rails.logger.error("PaypalRestController#create: #{message}")
-        Alert.raise_with_record(StandardError.new(message), @order)
-      else
-        Rails.logger.info("PaypalRestController#create: #{message}")
-      end
+    def fail_checkout(message)
+      Rails.logger.error("PaypalRestController#create: #{message}")
+      Alert.raise_with_record(StandardError.new(message), @order)
 
       flash[:error] = I18n.t('spree.paypal.flash.generic_error', reasons: message)
-
       redirect_to main_app.checkout_step_path(:payment)
     end
   end

@@ -6,6 +6,7 @@ RSpec.describe PaypalRest::Client do
   }
 
   let(:sdk) { instance_double(PaypalServerSdk::Client) }
+  let(:request_failed) { I18n.t("spree.paypal.rest.errors.request_failed") }
   let(:orders) { instance_double(PaypalServerSdk::OrdersController) }
   # Shape of a real Orders v2 error: https://developer.paypal.com/api/rest/responses/
   let(:declined) { "The instrument presented was either declined by the processor or bank." }
@@ -53,7 +54,7 @@ RSpec.describe PaypalRest::Client do
       result = missing_client.create_order(:order_request)
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal REST credentials are not configured')
+      expect(result.error_message).to eq(request_failed)
     end
 
     it "fails API calls when the client secret is missing" do
@@ -64,7 +65,7 @@ RSpec.describe PaypalRest::Client do
       result = missing_client.create_order(:order_request)
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal REST credentials are not configured')
+      expect(result.error_message).to eq(request_failed)
     end
   end
 
@@ -101,14 +102,17 @@ RSpec.describe PaypalRest::Client do
       expect(client.create_order(:order_request)).to be_failure
     end
 
-    it "returns no approval URL when PayPal provides no approval link" do
+    it "fails when PayPal provides no approval link" do
       allow(order).to receive(:links).and_return([])
       allow(orders).to receive(:create_order).and_return(response)
+      expect(Rails.logger).to receive(:warn).with(
+        "PaypalRest: PayPal did not return an approval URL"
+      )
 
       result = client.create_order(:order_request)
 
-      expect(result).to be_success
-      expect(result.approval_url).to be_nil
+      expect(result).to be_failure
+      expect(result.error_message).to eq(request_failed)
     end
 
     it "converts Faraday connection failures into failures" do
@@ -118,7 +122,7 @@ RSpec.describe PaypalRest::Client do
       result = client.create_order(:order_request)
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('connection refused')
+      expect(result.error_message).to eq(request_failed)
     end
 
     it "converts authentication validation errors into failures" do
@@ -130,9 +134,7 @@ RSpec.describe PaypalRest::Client do
       result = client.create_order(:order_request)
 
       expect(result).to be_failure
-      expect(result.error_message).to eq(
-        '[ClientCredentialsAuth: OAuthToken is undefined or expired.]'
-      )
+      expect(result.error_message).to eq(request_failed)
     end
 
     it "handles Faraday errors carrying a response object" do
@@ -143,7 +145,7 @@ RSpec.describe PaypalRest::Client do
       result = client.create_order(:order_request)
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('unexpected token')
+      expect(result.error_message).to eq(request_failed)
     end
   end
 
@@ -173,7 +175,7 @@ RSpec.describe PaypalRest::Client do
       result = client.order_amount('ORDER-1')
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal did not return an order amount')
+      expect(result.error_message).to eq(request_failed)
     end
 
     it "converts SDK exceptions into failures" do
@@ -185,7 +187,7 @@ RSpec.describe PaypalRest::Client do
     it "converts Faraday timeouts into failures" do
       allow(orders).to receive(:get_order).and_raise(Faraday::TimeoutError, 'execution expired')
 
-      expect(client.order_amount('ORDER-1').error_message).to eq('execution expired')
+      expect(client.order_amount('ORDER-1').error_message).to eq(request_failed)
     end
   end
 
@@ -230,11 +232,12 @@ RSpec.describe PaypalRest::Client do
     it "fails when the capture is declined" do
       allow(capture).to receive(:status).and_return('DECLINED')
       allow(orders).to receive(:capture_order).and_return(response)
+      expect(Rails.logger).to receive(:warn).with("PaypalRest: PayPal capture status: DECLINED")
 
       result = client.capture_order('ORDER-1')
 
       expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal capture status: DECLINED')
+      expect(result.error_message).to eq(I18n.t("spree.paypal.rest.errors.capture_declined"))
     end
 
     it "fails when PayPal returns no capture ID" do
@@ -253,7 +256,7 @@ RSpec.describe PaypalRest::Client do
     it "converts socket timeouts into failures" do
       allow(orders).to receive(:capture_order).and_raise(Net::OpenTimeout, 'open timed out')
 
-      expect(client.capture_order('ORDER-1').error_message).to eq('open timed out')
+      expect(client.capture_order('ORDER-1').error_message).to eq(request_failed)
     end
   end
 
@@ -311,9 +314,11 @@ RSpec.describe PaypalRest::Client do
       exception = PaypalServerSdk::APIException.new('bad request', bad_response)
       allow(orders).to receive(:get_order).and_raise(exception)
 
+      expect(Rails.logger).to receive(:warn).with("PaypalRest: Bad Request")
+
       result = client.order_amount('ORDER-1')
 
-      expect(result.error_message).to eq('Bad Request')
+      expect(result.error_message).to eq(request_failed)
     end
   end
 end

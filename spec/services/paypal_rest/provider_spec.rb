@@ -71,7 +71,7 @@ RSpec.describe PaypalRest::Provider do
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to include('does not match payment amount')
+      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.amount_mismatch"))
     end
 
     it "fails when the PayPal order currency differs from the payment currency" do
@@ -79,12 +79,15 @@ RSpec.describe PaypalRest::Provider do
 
       expect(client).not_to receive(:capture_order)
 
+      expect(Rails.logger).to receive(:warn).with(
+        "PaypalRest::Provider: PayPal order amount 10.00 USD does not match payment amount " \
+        "10.00 AUD"
+      )
+
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to eq(
-        "PayPal order amount 10.00 USD does not match payment amount 10.00 AUD"
-      )
+      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.amount_mismatch"))
     end
 
     it "fails when the order lookup fails" do
@@ -108,7 +111,7 @@ RSpec.describe PaypalRest::Provider do
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to eq('Missing PayPal order ID')
+      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.request_failed"))
     end
 
     it "returns the PayPal error when the capture fails" do
@@ -128,9 +131,7 @@ RSpec.describe PaypalRest::Provider do
         response = provider.public_send(operation, 1000, 'CAPTURE-1', {})
 
         expect(response).not_to be_success
-        expect(response.message).to eq(
-          "#{operation} is not supported for immediate-capture PayPal payments"
-        )
+        expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.unsupported_operation"))
       end
     end
   end

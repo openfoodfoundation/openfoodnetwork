@@ -5133,6 +5133,12 @@ en:
         connection_failed: "Could not connect to PayPal."
         generic_error: "PayPal failed. %{reasons}"
         no_payment_found: "No pending Paypal payment found"
+      rest:
+        errors:
+          request_failed: "We couldn't complete the PayPal payment. Please try again or choose another payment method."
+          capture_declined: "PayPal declined this payment. Please choose another payment method."
+          amount_mismatch: "The amount approved on PayPal doesn't match the order total. Please try again."
+          unsupported_operation: "This action isn't available for PayPal payments."
     users:
       api_keys:
         regenerate_key: "Regenerate Key"
