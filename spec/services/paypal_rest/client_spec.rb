@@ -33,6 +33,14 @@ RSpec.describe PaypalRest::Client do
   end
 
   describe "#initialize" do
+    it "verifies PayPal with the system's CA certificates" do
+      allow(PaypalServerSdk::Client).to receive(:new).and_call_original
+      connection = PaypalServerSdk::Client.new.config.http_client.connection
+
+      expect(connection.ssl.ca_file).to be_nil
+      expect(connection.ssl.verify).to be true
+    end
+
     it "selects the production environment for live servers" do
       expect(PaypalServerSdk::Client).to receive(:new).with(
         client_credentials_auth_credentials: an_instance_of(
