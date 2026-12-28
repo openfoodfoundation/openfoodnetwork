@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CreateSpreePaypalRestCheckouts < ActiveRecord::Migration[7.2]
+class CreateSpreePaypalRestCheckouts < ActiveRecord::Migration[8.1]
   def change
     create_table :spree_paypal_rest_checkouts do |t|
       t.string :order_id, null: false
