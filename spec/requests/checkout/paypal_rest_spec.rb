@@ -44,7 +44,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
 
       expect(client).to have_received(:create_order) do |order_request, request_id:|
         context = order_request.payment_source[:paypal][:experience_context]
-        expect(request_id).to eq("ofn-create-#{order.number}-#{payment.id}")
+        expect(request_id).to eq("ofn-create-#{order.number}-#{payment.id}-#{payment.amount}")
         expect(context[:return_url]).to eq(
           payment_gateways_confirm_paypal_rest_url(payment_method_id: payment_method.id)
         )
@@ -56,6 +56,18 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_paypal_rest_path, params: params
 
       expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1')
+    end
+
+    it "uses a new request ID when the payment amount changes", :aggregate_failures do
+      get payment_gateways_paypal_rest_path, params: params
+      payment.update!(amount: payment.amount + 5)
+      get payment_gateways_paypal_rest_path, params: params
+
+      request_ids = []
+      expect(client).to have_received(:create_order).twice do |_request, request_id:|
+        request_ids << request_id
+      end
+      expect(request_ids.uniq.size).to eq 2
     end
 
     it "redirects to the details step when stock is insufficient" do

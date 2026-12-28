@@ -74,7 +74,8 @@ module PaymentGateways
     end
 
     def create_request_id
-      "ofn-create-#{@order.number}-#{pending_payment.id}"
+      # Include the amount, or PayPal returns the old order after the cart changes.
+      "ofn-create-#{@order.number}-#{pending_payment.id}-#{pending_payment.amount}"
     end
 
     def pending_payment
