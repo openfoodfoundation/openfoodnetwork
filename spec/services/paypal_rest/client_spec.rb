@@ -7,7 +7,6 @@ RSpec.describe PaypalRest::Client do
 
   let(:sdk) { instance_double(PaypalServerSdk::Client) }
   let(:orders) { instance_double(PaypalServerSdk::OrdersController) }
-  let(:payments) { instance_double(PaypalServerSdk::PaymentsController) }
   let(:sdk_response) {
     Struct.new(:status_code, :raw_body, :reason_phrase).new(
       400, '{"errors":[{"description":"bad request"}]}', 'Bad Request'
@@ -18,7 +17,6 @@ RSpec.describe PaypalRest::Client do
   before do
     allow(PaypalServerSdk::Client).to receive(:new).and_return(sdk)
     allow(sdk).to receive(:orders).and_return(orders)
-    allow(sdk).to receive(:payments).and_return(payments)
   end
 
   describe "#initialize" do
@@ -234,51 +232,6 @@ RSpec.describe PaypalRest::Client do
       allow(orders).to receive(:capture_order).and_raise(Net::OpenTimeout, 'open timed out')
 
       expect(client.capture_order('ORDER-1').error_message).to eq('open timed out')
-    end
-  end
-
-  describe "#refund_capture" do
-    let(:refund) { instance_double(PaypalServerSdk::Refund, id: 'REFUND-1', status: 'COMPLETED') }
-    let(:response) {
-      instance_double(PaypalServerSdk::ApiResponse, success?: true, data: refund, errors: nil)
-    }
-
-    it "returns the refund ID" do
-      expect(payments).to receive(:refund_captured_payment)
-        .with({ 'capture_id' => 'CAPTURE-1', 'body' => { amount: {} },
-                'paypal_request_id' => 'req-3' })
-        .and_return(response)
-
-      result = client.refund_capture('CAPTURE-1', { amount: {} }, request_id: 'req-3')
-
-      expect(result).to be_success
-      expect(result).to have_attributes(refund_id: 'REFUND-1', status: 'COMPLETED')
-    end
-
-    it "fails when the refund is not completed" do
-      allow(refund).to receive(:status).and_return('PENDING')
-      allow(payments).to receive(:refund_captured_payment).and_return(response)
-
-      result = client.refund_capture('CAPTURE-1', {})
-
-      expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal refund status: PENDING')
-    end
-
-    it "converts SDK exceptions into failures" do
-      allow(payments).to receive(:refund_captured_payment).and_raise(sdk_exception)
-
-      expect(client.refund_capture('CAPTURE-1', {}).error_message).to eq('bad request')
-    end
-
-    it "converts persistent connection errors into failures" do
-      allow(payments).to receive(:refund_captured_payment)
-        .and_raise(Net::HTTP::Persistent::Error, 'end of file reached')
-
-      result = client.refund_capture('CAPTURE-1', {})
-
-      expect(result).to be_failure
-      expect(result.error_message).to eq('end of file reached')
     end
   end
 

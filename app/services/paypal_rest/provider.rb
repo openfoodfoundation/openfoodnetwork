@@ -27,32 +27,6 @@ module PaypalRest
       capture_response(result, source)
     end
 
-    def refund(money, capture_id, options = {})
-      return failed_response("Missing PayPal capture ID") if capture_id.blank?
-
-      payment = options[:payment]
-      return failed_response("Missing payment for PayPal refund") if payment.nil?
-      return failed_response("Missing payment source for PayPal refund") if payment.source.nil?
-
-      amount = money / 100.0
-      result = @client.refund_capture(
-        capture_id,
-        refund_request(amount, options[:currency]),
-        request_id: refund_request_id(capture_id, amount)
-      )
-
-      return failed_response(result.error_message) unless result.success?
-
-      payment.source.update!(
-        refund_id: result.refund_id,
-        refunded_at: Time.zone.now,
-        status: "refunded"
-      )
-      ActiveMerchant::Billing::Response.new(
-        true, "PayPal refund #{result.status}", {}, authorization: result.refund_id
-      )
-    end
-
     def authorize(*)
       unsupported_operation(:authorize)
     end
@@ -67,6 +41,10 @@ module PaypalRest
 
     def void(*)
       unsupported_operation(:void)
+    end
+
+    def refund(*)
+      unsupported_operation(:refund)
     end
 
     private
@@ -98,18 +76,6 @@ module PaypalRest
       payment_amount = [format('%.2f', expected), currency].compact.join(" ")
       "PayPal order amount #{order.amount} #{order.currency_code} " \
         "does not match payment amount #{payment_amount}"
-    end
-
-    def refund_request(amount, currency)
-      PaypalServerSdk::RefundRequest.new(
-        amount: PaypalServerSdk::Money.new(
-          value: format("%.2f", amount), currency_code: currency
-        )
-      )
-    end
-
-    def refund_request_id(capture_id, amount)
-      "ofn-refund-#{capture_id}-#{format('%.2f', amount)}"
     end
 
     def failed_response(message)

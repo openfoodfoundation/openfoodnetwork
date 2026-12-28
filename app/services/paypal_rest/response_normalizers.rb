@@ -66,24 +66,6 @@ module PaypalRest
       )
     end
 
-    def normalize_refund(response)
-      return failure_from(response) unless response&.success?
-
-      refund = response.data
-
-      unless refund&.status == PaypalServerSdk::RefundStatus::COMPLETED
-        return failure("PayPal refund status: #{refund&.status || 'unknown'}")
-      end
-
-      return failure("PayPal did not return a refund ID") if refund.id.blank?
-
-      Result.new(
-        success: true,
-        refund_id: refund.id,
-        status: refund.status
-      )
-    end
-
     def failure_from(response)
       message =
         if response.respond_to?(:errors) && response.errors.present?

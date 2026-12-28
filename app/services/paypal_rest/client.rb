@@ -45,15 +45,6 @@ module PaypalRest
       end
     end
 
-    def refund_capture(capture_id, refund_request, request_id: nil)
-      with_error_handling do
-        options = {
-          "capture_id" => capture_id, "body" => refund_request, "paypal_request_id" => request_id
-        }.compact
-        normalize_refund(@sdk.payments.refund_captured_payment(options))
-      end
-    end
-
     private
 
     def with_error_handling

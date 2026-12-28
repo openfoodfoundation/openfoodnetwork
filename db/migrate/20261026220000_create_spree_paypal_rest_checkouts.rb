@@ -7,14 +7,11 @@ class CreateSpreePaypalRestCheckouts < ActiveRecord::Migration[8.1]
       t.string :capture_id
       t.string :payer_id
       t.string :status
-      t.string :refund_id
-      t.datetime :refunded_at
 
       t.timestamps
     end
 
     add_index :spree_paypal_rest_checkouts, :order_id, unique: true
     add_index :spree_paypal_rest_checkouts, :capture_id
-    add_index :spree_paypal_rest_checkouts, :refund_id
   end
 end

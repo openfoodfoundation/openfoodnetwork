@@ -5126,7 +5126,6 @@ en:
       capture_id: "PayPal Capture ID"
       payer_id: "Payer ID"
       transaction_id: "Transaction ID"
-      refund_id: "PayPal Refund ID"
       status: "Status"
       token: "Token"
       flash:
