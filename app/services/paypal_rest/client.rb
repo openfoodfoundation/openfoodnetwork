@@ -29,18 +29,15 @@ module PaypalRest
       end
     end
 
-    def order_amount(order_id, request_id: nil)
+    def order_amount(order_id)
       with_error_handling do
-        options = { "id" => order_id, "paypal_request_id" => request_id }.compact
-        normalize_order_amount(@sdk.orders.get_order(options))
+        normalize_order_amount(@sdk.orders.get_order({ "id" => order_id }))
       end
     end
 
-    def capture_order(order_id, order_capture_request = {}, request_id: nil)
+    def capture_order(order_id, request_id:)
       with_error_handling do
-        options = {
-          "id" => order_id, "body" => order_capture_request, "paypal_request_id" => request_id
-        }.compact
+        options = { "id" => order_id, "body" => {}, "paypal_request_id" => request_id }
         normalize_capture(@sdk.orders.capture_order(options))
       end
     end

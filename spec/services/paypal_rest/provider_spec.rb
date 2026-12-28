@@ -36,7 +36,7 @@ RSpec.describe PaypalRest::Provider do
         status: 'COMPLETED'
       )
       expect(client).to receive(:capture_order)
-        .with('ORDER-123', {}, request_id: 'ofn-capture-ORDER-123')
+        .with('ORDER-123', request_id: 'ofn-capture-ORDER-123')
         .and_return(result)
 
       response = provider.purchase(1000, source, options)

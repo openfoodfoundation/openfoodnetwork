@@ -167,10 +167,10 @@ RSpec.describe PaypalRest::Client do
 
     it "returns the approved amount and currency" do
       expect(orders).to receive(:get_order)
-        .with({ 'id' => 'ORDER-1', 'paypal_request_id' => 'req-amount' })
+        .with({ 'id' => 'ORDER-1' })
         .and_return(response)
 
-      result = client.order_amount('ORDER-1', request_id: 'req-amount')
+      result = client.order_amount('ORDER-1')
 
       expect(result).to be_success
       expect(result).to have_attributes(amount: '10.00', currency_code: 'AUD')
@@ -219,7 +219,7 @@ RSpec.describe PaypalRest::Client do
         .with({ 'id' => 'ORDER-1', 'body' => {}, 'paypal_request_id' => 'req-2' })
         .and_return(response)
 
-      result = client.capture_order('ORDER-1', {}, request_id: 'req-2')
+      result = client.capture_order('ORDER-1', request_id: 'req-2')
 
       expect(result).to be_success
       expect(result).to have_attributes(
@@ -231,7 +231,7 @@ RSpec.describe PaypalRest::Client do
       allow(capture).to receive(:status).and_return('PENDING')
       allow(orders).to receive(:capture_order).and_return(response)
 
-      result = client.capture_order('ORDER-1')
+      result = client.capture_order('ORDER-1', request_id: 'req-2')
 
       expect(result).to be_success
       expect(result).to have_attributes(capture_id: 'CAPTURE-1', status: 'PENDING')
@@ -242,7 +242,7 @@ RSpec.describe PaypalRest::Client do
       allow(orders).to receive(:capture_order).and_return(response)
       expect(Rails.logger).to receive(:warn).with("PaypalRest: PayPal capture status: DECLINED")
 
-      result = client.capture_order('ORDER-1')
+      result = client.capture_order('ORDER-1', request_id: 'req-2')
 
       expect(result).to be_failure
       expect(result.error_message).to eq(I18n.t("spree.paypal.rest.errors.capture_declined"))
@@ -252,19 +252,21 @@ RSpec.describe PaypalRest::Client do
       allow(capture).to receive(:id).and_return(nil)
       allow(orders).to receive(:capture_order).and_return(response)
 
-      expect(client.capture_order('ORDER-1')).to be_failure
+      expect(client.capture_order('ORDER-1', request_id: 'req-2')).to be_failure
     end
 
     it "converts SDK exceptions into failures" do
       allow(orders).to receive(:capture_order).and_raise(sdk_exception)
 
-      expect(client.capture_order('ORDER-1').error_message).to eq(declined)
+      expect(client.capture_order('ORDER-1', request_id: 'req-2').error_message).to eq(declined)
     end
 
     it "converts socket timeouts into failures" do
       allow(orders).to receive(:capture_order).and_raise(Net::OpenTimeout, 'open timed out')
 
-      expect(client.capture_order('ORDER-1').error_message).to eq(request_failed)
+      result = client.capture_order('ORDER-1', request_id: 'req-2')
+
+      expect(result.error_message).to eq(request_failed)
     end
   end
 

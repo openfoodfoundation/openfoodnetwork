@@ -21,7 +21,7 @@ module PaypalRest
       return mismatch if mismatch
 
       result = @client.capture_order(
-        source.paypal_order_id, {}, request_id: "ofn-capture-#{source.paypal_order_id}"
+        source.paypal_order_id, request_id: "ofn-capture-#{source.paypal_order_id}"
       )
 
       capture_response(result, source)
