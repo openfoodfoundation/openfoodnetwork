@@ -36,6 +36,7 @@ RSpec.describe PaypalRest::ItemsBuilderService do
 
   it "excludes tax and shipping adjustments" do
     labels = order.all_adjustments.tax.or(order.all_adjustments.shipping).pluck(:label)
+    expect(labels).not_to be_empty
 
     expect(items.pluck(:name)).not_to include(*labels)
   end

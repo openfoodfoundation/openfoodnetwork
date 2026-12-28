@@ -9,7 +9,7 @@ module PaypalRest
     end
 
     def call
-      items = order.line_items.map(&method(:line_item_data))
+      items = order.line_items.includes(variant: :product).map(&method(:line_item_data))
 
       positive_adjustments.each do |adjustment|
         items << adjustment_data(adjustment)
@@ -31,9 +31,11 @@ module PaypalRest
     attr_reader :order
 
     def relevant_adjustments
-      @relevant_adjustments ||= order.all_adjustments.eligible -
-                                order.all_adjustments.tax.to_a -
-                                order.all_adjustments.shipping.to_a
+      # Tax and shipping have their own fields in PayPal's breakdown.
+      @relevant_adjustments ||= begin
+        separate = order.all_adjustments.tax.or(order.all_adjustments.shipping)
+        order.all_adjustments.eligible.where.not(id: separate.select(:id)).to_a
+      end
     end
 
     def positive_adjustments
