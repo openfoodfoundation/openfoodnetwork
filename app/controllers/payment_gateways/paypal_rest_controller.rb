@@ -69,8 +69,7 @@ module PaymentGateways
     end
 
     def payment_method
-      @payment_method ||= pending_payment&.payment_method ||
-                          Spree::PaymentMethod.find(params.expect(:payment_method_id))
+      @payment_method ||= pending_payment.payment_method
     end
 
     def create_request_id
