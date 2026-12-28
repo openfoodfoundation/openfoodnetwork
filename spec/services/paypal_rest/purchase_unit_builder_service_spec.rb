@@ -63,6 +63,17 @@ RSpec.describe PaypalRest::PurchaseUnitBuilderService do
     expect(total).to eq(payload[:amount][:value].to_d)
   end
 
+  it "omits the breakdown and items when they don't add up to the payment amount" do
+    payment.update_columns(amount: payment.amount - 1)
+
+    payload = described_class.new(order:, payment:).call
+
+    expect(payload[:amount]).to eq(
+      currency_code: order.currency, value: format("%.2f", payment.amount)
+    )
+    expect(payload).not_to have_key(:items)
+  end
+
   it "omits the breakdown and items when there are no positive items" do
     empty_order = create(:order_with_distributor)
 

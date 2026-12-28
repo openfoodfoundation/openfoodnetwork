@@ -19,8 +19,9 @@ module PaypalRest
         amount: money(total_amount, order.currency)
       }
 
-      if item_total.positive?
-        details[:amount][:breakdown] = breakdown(item_total)
+      breakdown = breakdown(item_total)
+      if item_total.positive? && adds_up?(breakdown, details[:amount])
+        details[:amount][:breakdown] = breakdown
         details[:items] = items
       end
 
@@ -51,6 +52,14 @@ module PaypalRest
       discount = items_builder.discount_total
       details[:discount] = money(discount, order.currency) if discount.positive?
       details
+    end
+
+    # PayPal rejects an order whose breakdown doesn't match the amount, so send only the total.
+    def adds_up?(breakdown, amount)
+      values = breakdown.transform_values { |money| money[:value].to_d }
+      sum = values[:item_total] + values[:shipping] + values[:tax_total] - values[:discount].to_d
+
+      sum == amount[:value].to_d
     end
 
     def tax_total
