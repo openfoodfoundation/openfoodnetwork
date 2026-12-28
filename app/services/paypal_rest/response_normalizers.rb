@@ -2,6 +2,11 @@
 
 module PaypalRest
   module ResponseNormalizers
+    CAPTURE_ACCEPTED_STATUSES = [
+      PaypalServerSdk::CaptureStatus::COMPLETED,
+      PaypalServerSdk::CaptureStatus::PENDING,
+    ].freeze
+
     private
 
     def normalize_order_amount(response)
@@ -42,7 +47,8 @@ module PaypalRest
       order = response.data
       capture = capture_from(order)
 
-      unless capture&.status == PaypalServerSdk::CaptureStatus::COMPLETED
+      # PENDING is accepted but not credited yet; complete the order like legacy PayPal.
+      unless CAPTURE_ACCEPTED_STATUSES.include?(capture&.status)
         return failure("PayPal capture status: #{capture&.status || 'unknown'}")
       end
 

@@ -205,14 +205,24 @@ RSpec.describe PaypalRest::Client do
       )
     end
 
-    it "fails when the capture is not completed" do
+    it "accepts a pending capture and keeps its status" do
       allow(capture).to receive(:status).and_return('PENDING')
       allow(orders).to receive(:capture_order).and_return(response)
 
       result = client.capture_order('ORDER-1')
 
+      expect(result).to be_success
+      expect(result).to have_attributes(capture_id: 'CAPTURE-1', status: 'PENDING')
+    end
+
+    it "fails when the capture is declined" do
+      allow(capture).to receive(:status).and_return('DECLINED')
+      allow(orders).to receive(:capture_order).and_return(response)
+
+      result = client.capture_order('ORDER-1')
+
       expect(result).to be_failure
-      expect(result.error_message).to eq('PayPal capture status: PENDING')
+      expect(result.error_message).to eq('PayPal capture status: DECLINED')
     end
 
     it "fails when PayPal returns no capture ID" do
