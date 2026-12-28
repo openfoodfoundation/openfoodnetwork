@@ -51,8 +51,7 @@ module PaypalRest
     end
 
     def address_required?
-      payment_method.respond_to?(:preferred_solution) &&
-        payment_method.preferred_solution.to_s == "Sole"
+      payment_method.preferred_solution == "Sole"
     end
   end
 end

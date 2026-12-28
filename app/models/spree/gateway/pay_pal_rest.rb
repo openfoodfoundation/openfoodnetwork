@@ -16,7 +16,7 @@ module Spree
       validates :preferred_server, inclusion: { in: SERVERS }
 
       def preferences
-        super.except(:test_mode).slice(:client_id, :client_secret, :solution, :server)
+        super.slice(:client_id, :client_secret, :solution, :server)
       end
 
       def provider_class
