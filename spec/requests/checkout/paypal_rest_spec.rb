@@ -52,6 +52,12 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       end
     end
 
+    it "stores the PayPal order on the payment" do
+      get payment_gateways_paypal_rest_path, params: params
+
+      expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1')
+    end
+
     it "redirects to the details step when stock is insufficient" do
       check_stock = instance_double(Orders::CheckStockService)
       allow(Orders::CheckStockService).to receive(:new).and_return(check_stock)
@@ -89,12 +95,38 @@ RSpec.describe "checking out with a PayPal REST payment method" do
   describe "GET /payment_gateways/paypal/rest/confirm" do
     let(:confirm_params) { params.merge(token: 'ORDER-1', PayerID: 'PAYER-1') }
 
-    it "stores the PayPal order ID and payer ID on the payment source" do
+    # Set by the create action once PayPal has returned the order
+    before { payment.update!(source: Spree::PaypalRestCheckout.create!(paypal_order_id: 'ORDER-1')) }
+
+    it "stores the payer ID on the payment source" do
       get payment_gateways_confirm_paypal_rest_path, params: confirm_params
 
       expect(payment.reload.source).to have_attributes(
         paypal_order_id: 'ORDER-1', payer_id: 'PAYER-1'
       )
+    end
+
+    it "rejects a token that belongs to another PayPal order", :aggregate_failures do
+      # e.g. the token of an order the shopper has already paid for
+      Spree::PaypalRestCheckout.create!(paypal_order_id: 'ORDER-PAID', capture_id: 'CAPTURE-0')
+
+      get payment_gateways_confirm_paypal_rest_path,
+          params: params.merge(token: 'ORDER-PAID', PayerID: 'PAYER-1')
+
+      expect(response).to redirect_to(checkout_step_path(:payment))
+      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
+      expect(client).not_to have_received(:capture_order)
+      expect(order.reload).not_to be_complete
+      expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1', payer_id: nil)
+    end
+
+    it "rejects a payment that has no PayPal order yet", :aggregate_failures do
+      payment.update!(source: nil)
+
+      get payment_gateways_confirm_paypal_rest_path, params: confirm_params
+
+      expect(response).to redirect_to(checkout_step_path(:payment))
+      expect(client).not_to have_received(:capture_order)
     end
 
     it "fails when there is no pending PayPal payment", :aggregate_failures do
@@ -116,21 +148,6 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_confirm_paypal_rest_path, params: params.merge(token: 'ORDER-1')
 
       expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1', payer_id: nil)
-    end
-
-    it "reuses a source created by a concurrent confirm request", :aggregate_failures do
-      existing = Spree::PaypalRestCheckout.create!(paypal_order_id: 'ORDER-1')
-      new_source = Spree::PaypalRestCheckout.new(paypal_order_id: 'ORDER-1')
-      allow(Spree::PaypalRestCheckout).to receive(:find_or_initialize_by).and_return(new_source)
-      allow(new_source).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
-      allow(Spree::PaypalRestCheckout).to receive(:find_by!).with(paypal_order_id: 'ORDER-1').
-        and_return(existing)
-
-      get payment_gateways_confirm_paypal_rest_path, params: confirm_params
-
-      expect(payment.reload.source).to eq(existing)
-      expect(existing.reload.payer_id).to eq('PAYER-1')
-      expect(order.reload).to be_complete
     end
 
     it "captures the payment and completes the order", :aggregate_failures do

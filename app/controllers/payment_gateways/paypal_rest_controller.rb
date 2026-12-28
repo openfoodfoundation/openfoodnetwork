@@ -18,6 +18,7 @@ module PaymentGateways
       result = payment_method.provider.create_order(order_request, request_id: create_request_id)
 
       if result.success? && result.approval_url.present?
+        pending_payment.update!(source: paypal_source(result.order_id))
         redirect_to result.approval_url, allow_other_host: true
       else
         fail_checkout(
@@ -29,17 +30,16 @@ module PaymentGateways
     def confirm
       return redirect_to order_failed_route if @any_out_of_stock == true
 
-      payment = pending_payment
-
-      if payment.nil? || params[:token].blank?
-        flash[:error] = I18n.t('spree.paypal.flash.no_payment_found')
-        return redirect_to main_app.checkout_step_path(:payment)
+      # Only accept our own PayPal order ID (`token`), so other orders can't be replayed.
+      source = pending_payment&.source
+      unless source.is_a?(Spree::PaypalRestCheckout) &&
+             params[:token].present? && source.paypal_order_id == params[:token]
+        return no_payment_found
       end
 
-      # The PayPal order ID is returned as `token`. The capture happens later,
-      # when Spree processes the payment and calls the gateway's #purchase.
-      payment.update!(source: paypal_source)
+      source.update!(payer_id: params[:PayerID]) if params[:PayerID].present?
 
+      # The capture happens when Spree processes the payment and calls #purchase.
       process_payment_completion!
     end
 
@@ -89,16 +89,13 @@ module PaymentGateways
       end
     end
 
-    def paypal_source
-      source = Spree::PaypalRestCheckout.find_or_initialize_by(paypal_order_id: params[:token])
-      source.payer_id = params[:PayerID] if params[:PayerID].present?
-      source.save!
-      source
-    rescue ActiveRecord::RecordNotUnique
-      # A duplicate callback can win the race on the unique paypal_order_id index.
-      source = Spree::PaypalRestCheckout.find_by!(paypal_order_id: params.expect(:token))
-      source.update!(payer_id: params[:PayerID]) if params[:PayerID].present?
-      source
+    def paypal_source(paypal_order_id)
+      Spree::PaypalRestCheckout.create_or_find_by!(paypal_order_id:)
+    end
+
+    def no_payment_found
+      flash[:error] = I18n.t('spree.paypal.flash.no_payment_found')
+      redirect_to main_app.checkout_step_path(:payment)
     end
 
     def fail_checkout(message, alert: false)
