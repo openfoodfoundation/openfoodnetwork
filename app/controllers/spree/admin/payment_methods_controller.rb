@@ -183,16 +183,11 @@ module Spree
       end
 
       # Merge payment method params with gateway params like :gateway_stripe_sca
-      # Also, remove password if present and blank
+      # Also, remove passwords and other secrets if present and blank
       def update_params
         @update_params ||= begin
           params_for_update = base_params.merge(gateway_params)
-
-          params_for_update.each do |key, value|
-            if key.include?("password") && value.blank?
-              params_for_update.delete(key)
-            end
-          end
+          remove_blank_secrets(params_for_update)
 
           # Ensure the calculator to be updated is the correct type
           if params_for_update["calculator_type"] && params_for_update["calculator_attributes"]
@@ -204,11 +199,25 @@ module Spree
       end
 
       def clear_preference_cache
-        @payment_method.calculator.preferences.each_key do |key|
-          # Only persisted models have cache keys.
-          cache_key = @payment_method.calculator.preference_cache_key(key)
-          Rails.cache.delete(cache_key) if cache_key
+        [@payment_method, @payment_method.calculator].each do |preferable|
+          preferable.preferences.each_key do |key|
+            cache_key = preferable.preference_cache_key(key)
+            Rails.cache.delete(cache_key) if cache_key
+          end
         end
+      end
+
+      def remove_blank_secrets(hash)
+        hash.delete_if do |key, value|
+          value.blank? && (key.include?("password") || password_preference?(key))
+        end
+      end
+
+      def password_preference?(key)
+        name = key.to_s.delete_prefix("preferred_")
+        key.to_s.start_with?("preferred_") &&
+          @payment_method.has_preference?(name) &&
+          @payment_method.preference_type(name) == :password
       end
 
       def add_type_to_calculator_attributes(hash)

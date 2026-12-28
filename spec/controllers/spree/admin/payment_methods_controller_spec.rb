@@ -93,6 +93,42 @@ RSpec.describe Spree::Admin::PaymentMethodsController do
       expect(payment_method.preferred_password).to eq "haxme"
     end
 
+    context "on a PayPal REST payment method" do
+      let(:rest) {
+        create(:paypal_rest_payment_method, name: "REST", distributor_ids: [enterprise.id])
+      }
+
+      it "keeps the client secret when the field is left blank" do
+        spree_put :update, id: rest.id,
+                           payment_method: {
+                             type: rest.class.to_s, name: "Renamed",
+                             preferred_client_secret: ""
+                           }
+
+        expect(response).to redirect_to edit_admin_payment_method_path(rest)
+        reloaded = Spree::PaymentMethod.find(rest.id)
+        expect(reloaded.name).to eq "Renamed"
+        expect(reloaded.preferred_client_secret).to eq "test-client-secret"
+      end
+
+      it "doesn't keep rejected preferences after a failed update" do
+        # Read saved preferences back from the database once the cache is cleared
+        Spree::Preferences::Store.instance.persistence = true
+        rest
+
+        spree_put :update, id: rest.id,
+                           payment_method: {
+                             type: rest.class.to_s, name: "",
+                             preferred_client_id: "new-client-id", preferred_server: "Live"
+                           }
+
+        expect(response).not_to be_redirect
+        reloaded = Spree::PaymentMethod.find(rest.id)
+        expect(reloaded.preferred_client_id).to eq "test-client-id"
+        expect(reloaded.preferred_server).to eq "sandbox"
+      end
+    end
+
     context "tries to save invalid payment" do
       it "doesn't break, responds nicely" do
         expect {
