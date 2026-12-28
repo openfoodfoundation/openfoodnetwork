@@ -20,6 +20,13 @@ RSpec.describe PaypalRest::PurchaseUnitBuilderService do
     )
   end
 
+  it "raises for currencies that PayPal only accepts without decimals" do
+    order.update_columns(currency: "JPY")
+
+    expect { described_class.new(order:, payment:).call }.
+      to raise_error(PaypalRest::MoneyBuilder::UnsupportedCurrencyError)
+  end
+
   it "falls back to the order total without a payment" do
     payload = described_class.new(order:, payment: nil).call
 

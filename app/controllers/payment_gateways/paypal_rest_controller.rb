@@ -23,6 +23,8 @@ module PaymentGateways
       else
         fail_checkout(result.error_message)
       end
+    rescue PaypalRest::MoneyBuilder::UnsupportedCurrencyError => e
+      unsupported_currency(e)
     end
 
     def confirm
@@ -94,6 +96,15 @@ module PaymentGateways
 
     def no_payment_found
       flash[:error] = I18n.t('spree.paypal.flash.no_payment_found')
+      redirect_to main_app.checkout_step_path(:payment)
+    end
+
+    # A known limitation, not a failure to alert on.
+    def unsupported_currency(error)
+      Rails.logger.warn("PaypalRestController#create: #{error.message}")
+      flash[:error] = I18n.t(
+        'spree.paypal.rest.errors.unsupported_currency', currency: @order.currency
+      )
       redirect_to main_app.checkout_step_path(:payment)
     end
 

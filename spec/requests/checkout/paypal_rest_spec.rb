@@ -102,6 +102,19 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       expect(response).to redirect_to(checkout_step_path(step: :payment))
       expect(flash[:error]).to include('PayPal is unavailable')
     end
+
+    it "refuses currencies without decimals before calling PayPal", :aggregate_failures do
+      stub_const("PaypalRest::MoneyBuilder::ZERO_DECIMAL_CURRENCIES", [order.currency])
+      expect(Alert).not_to receive(:raise_with_record)
+
+      get payment_gateways_paypal_rest_path, params: params
+
+      expect(client).not_to have_received(:create_order)
+      expect(response).to redirect_to(checkout_step_path(step: :payment))
+      expect(flash[:error]).to eq(
+        I18n.t('spree.paypal.rest.errors.unsupported_currency', currency: order.currency)
+      )
+    end
   end
 
   describe "GET /payment_gateways/paypal/rest/confirm" do

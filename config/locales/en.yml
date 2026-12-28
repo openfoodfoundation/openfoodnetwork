@@ -5139,6 +5139,7 @@ en:
           capture_declined: "PayPal declined this payment. Please choose another payment method."
           amount_mismatch: "The amount approved on PayPal doesn't match the order total. Please try again."
           unsupported_operation: "This action isn't available for PayPal payments."
+          unsupported_currency: "PayPal can't take payments in %{currency} yet. Please choose another payment method."
     users:
       api_keys:
         regenerate_key: "Regenerate Key"
