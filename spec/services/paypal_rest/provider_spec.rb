@@ -18,7 +18,7 @@ RSpec.describe PaypalRest::Provider do
   end
 
   describe "#purchase" do
-    let(:source) { Spree::PaypalRestCheckout.create!(order_id: 'ORDER-123') }
+    let(:source) { Spree::PaypalRestCheckout.create!(paypal_order_id: 'ORDER-123') }
     let(:options) { { currency: 'AUD' } }
     let(:paypal_order) do
       PaypalRest::Result.new(success: true, amount: '10.00', currency_code: 'AUD')
@@ -100,7 +100,7 @@ RSpec.describe PaypalRest::Provider do
     end
 
     it "fails when the source has no PayPal order ID" do
-      source.order_id = nil
+      source.paypal_order_id = nil
 
       expect(client).not_to receive(:order_amount)
       expect(client).not_to receive(:capture_order)

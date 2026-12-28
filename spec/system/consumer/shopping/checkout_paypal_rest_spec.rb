@@ -62,7 +62,7 @@ RSpec.describe "Check out with PayPal REST" do
     expect(page).to have_content "Your order has been processed successfully"
     expect(order.reload.state).to eq "complete"
     expect(order.payments.first.source).to have_attributes(
-      order_id: 'ORDER-1', capture_id: 'CAPTURE-1', payer_id: 'PAYER-1'
+      paypal_order_id: 'ORDER-1', capture_id: 'CAPTURE-1', payer_id: 'PAYER-1'
     )
   end
 end

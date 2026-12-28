@@ -90,13 +90,13 @@ module PaymentGateways
     end
 
     def paypal_source
-      source = Spree::PaypalRestCheckout.find_or_initialize_by(order_id: params[:token])
+      source = Spree::PaypalRestCheckout.find_or_initialize_by(paypal_order_id: params[:token])
       source.payer_id = params[:PayerID] if params[:PayerID].present?
       source.save!
       source
     rescue ActiveRecord::RecordNotUnique
-      # A duplicate callback can win the race on the unique order_id index.
-      source = Spree::PaypalRestCheckout.find_by!(order_id: params.expect(:token))
+      # A duplicate callback can win the race on the unique paypal_order_id index.
+      source = Spree::PaypalRestCheckout.find_by!(paypal_order_id: params.expect(:token))
       source.update!(payer_id: params[:PayerID]) if params[:PayerID].present?
       source
     end

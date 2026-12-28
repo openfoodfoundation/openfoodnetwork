@@ -93,7 +93,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_confirm_paypal_rest_path, params: confirm_params
 
       expect(payment.reload.source).to have_attributes(
-        order_id: 'ORDER-1', payer_id: 'PAYER-1'
+        paypal_order_id: 'ORDER-1', payer_id: 'PAYER-1'
       )
     end
 
@@ -115,15 +115,15 @@ RSpec.describe "checking out with a PayPal REST payment method" do
 
       get payment_gateways_confirm_paypal_rest_path, params: params.merge(token: 'ORDER-1')
 
-      expect(payment.reload.source).to have_attributes(order_id: 'ORDER-1', payer_id: nil)
+      expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1', payer_id: nil)
     end
 
     it "reuses a source created by a concurrent confirm request", :aggregate_failures do
-      existing = Spree::PaypalRestCheckout.create!(order_id: 'ORDER-1')
-      new_source = Spree::PaypalRestCheckout.new(order_id: 'ORDER-1')
+      existing = Spree::PaypalRestCheckout.create!(paypal_order_id: 'ORDER-1')
+      new_source = Spree::PaypalRestCheckout.new(paypal_order_id: 'ORDER-1')
       allow(Spree::PaypalRestCheckout).to receive(:find_or_initialize_by).and_return(new_source)
       allow(new_source).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
-      allow(Spree::PaypalRestCheckout).to receive(:find_by!).with(order_id: 'ORDER-1').
+      allow(Spree::PaypalRestCheckout).to receive(:find_by!).with(paypal_order_id: 'ORDER-1').
         and_return(existing)
 
       get payment_gateways_confirm_paypal_rest_path, params: confirm_params

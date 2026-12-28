@@ -15,13 +15,13 @@ module PaypalRest
     end
 
     def purchase(amount, source, options = {})
-      return failed_response("Missing PayPal order ID") if source&.order_id.blank?
+      return failed_response("Missing PayPal order ID") if source&.paypal_order_id.blank?
 
-      error = amount_mismatch(source.order_id, amount, options[:currency])
+      error = amount_mismatch(source.paypal_order_id, amount, options[:currency])
       return failed_response(error) if error
 
       result = @client.capture_order(
-        source.order_id, {}, request_id: "ofn-capture-#{source.order_id}"
+        source.paypal_order_id, {}, request_id: "ofn-capture-#{source.paypal_order_id}"
       )
 
       capture_response(result, source)

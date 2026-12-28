@@ -717,14 +717,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130157) do
   end
 
   create_table "spree_paypal_rest_checkouts", force: :cascade do |t|
-    t.string "order_id", null: false
+    t.string "paypal_order_id", null: false
     t.string "capture_id"
     t.string "payer_id"
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["capture_id"], name: "index_spree_paypal_rest_checkouts_on_capture_id"
-    t.index ["order_id"], name: "index_spree_paypal_rest_checkouts_on_order_id", unique: true
+    t.index ["paypal_order_id"], name: "index_spree_paypal_rest_checkouts_on_paypal_order_id", unique: true
   end
 
   create_table "spree_preferences", id: :serial, force: :cascade do |t|
