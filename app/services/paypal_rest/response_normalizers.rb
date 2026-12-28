@@ -96,11 +96,17 @@ module PaypalRest
       parsed_error_details(raw_body) || reason_phrase.presence || error.message
     end
 
+    # PayPal errors have a name, a message and details with an issue and a description.
+    # https://developer.paypal.com/api/rest/responses/
     def parsed_error_details(raw_body)
       return nil if raw_body.blank?
 
-      first_error = JSON.parse(raw_body)['errors']&.first
-      first_error&.dig('description').presence || first_error&.dig('message').presence
+      body = JSON.parse(raw_body)
+      return nil unless body.is_a?(Hash)
+
+      detail = Array(body['details']).first
+      detail = {} unless detail.is_a?(Hash)
+      detail['description'].presence || body['message'].presence
     rescue JSON::ParserError
       nil
     end

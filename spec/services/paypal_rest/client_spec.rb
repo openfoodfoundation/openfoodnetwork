@@ -7,12 +7,24 @@ RSpec.describe PaypalRest::Client do
 
   let(:sdk) { instance_double(PaypalServerSdk::Client) }
   let(:orders) { instance_double(PaypalServerSdk::OrdersController) }
+  # Shape of a real Orders v2 error: https://developer.paypal.com/api/rest/responses/
+  let(:declined) { "The instrument presented was either declined by the processor or bank." }
   let(:sdk_response) {
     Struct.new(:status_code, :raw_body, :reason_phrase).new(
-      400, '{"errors":[{"description":"bad request"}]}', 'Bad Request'
+      422,
+      {
+        name: "UNPROCESSABLE_ENTITY",
+        details: [{ issue: "INSTRUMENT_DECLINED", description: declined }],
+        message: "The requested action could not be performed, semantically incorrect, " \
+                 "or failed business validation.",
+        debug_id: "f5e1b2c3d4a5b",
+      }.to_json,
+      'Unprocessable Entity'
     )
   }
-  let(:sdk_exception) { PaypalServerSdk::APIException.new('bad request', sdk_response) }
+  let(:sdk_exception) {
+    PaypalServerSdk::APIException.new('Unprocessable Entity', sdk_response)
+  }
 
   before do
     allow(PaypalServerSdk::Client).to receive(:new).and_return(sdk)
@@ -167,7 +179,7 @@ RSpec.describe PaypalRest::Client do
     it "converts SDK exceptions into failures" do
       allow(orders).to receive(:get_order).and_raise(sdk_exception)
 
-      expect(client.order_amount('ORDER-1').error_message).to eq('bad request')
+      expect(client.order_amount('ORDER-1').error_message).to eq(declined)
     end
 
     it "converts Faraday timeouts into failures" do
@@ -235,7 +247,7 @@ RSpec.describe PaypalRest::Client do
     it "converts SDK exceptions into failures" do
       allow(orders).to receive(:capture_order).and_raise(sdk_exception)
 
-      expect(client.capture_order('ORDER-1').error_message).to eq('bad request')
+      expect(client.capture_order('ORDER-1').error_message).to eq(declined)
     end
 
     it "converts socket timeouts into failures" do
@@ -271,9 +283,9 @@ RSpec.describe PaypalRest::Client do
       expect(result.error_message).to eq('Order amount does not match')
     end
 
-    it "falls back to the error message key when no description is given" do
+    it "falls back to the top-level message when no detail is given" do
       error_body = Struct.new(:status_code, :raw_body, :reason_phrase).
-        new(400, { errors: [{ message: 'Invalid request' }] }.to_json, 'Bad Request')
+        new(400, { name: 'INVALID_REQUEST', message: 'Invalid request' }.to_json, 'Bad Request')
       exception = PaypalServerSdk::APIException.new('bad request', error_body)
       allow(orders).to receive(:get_order).and_raise(exception)
 
