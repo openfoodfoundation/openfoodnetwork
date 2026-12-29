@@ -92,6 +92,7 @@ RSpec.describe Reporting::LineItems do
     let(:email) { "customer@example.com" }
     let!(:customer1) { create(:customer, enterprise: distributor, email:) }
     let!(:customer2) { create(:customer, enterprise: distributor2, email:) }
+    let!(:other_customer) { create(:customer, enterprise: distributor, email: "other@example.com") }
     let!(:order1) {
       create(:completed_order_with_totals, order_cycle:, distributor:, customer: customer1)
     }
@@ -99,11 +100,15 @@ RSpec.describe Reporting::LineItems do
       create(:completed_order_with_totals, order_cycle: order_cycle2, distributor: distributor2,
                                            customer: customer2)
     }
-    let(:params) { { q: { customer_id_in: [customer1.id.to_s] } } }
+    let!(:other_order) {
+      create(:completed_order_with_totals, order_cycle:, distributor:, customer: other_customer)
+    }
+    let(:params) { { q: { customer_email_in: [email] } } }
     let(:order_permissions) { Permissions::Order.new(user, params[:q]) }
 
-    it "includes orders from every customer record with the same email" do
+    it "includes only orders from customer records with the same email" do
       expect(orders).to include(order1, order2)
+      expect(orders).not_to include(other_order)
     end
   end
 end

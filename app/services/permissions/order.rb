@@ -66,26 +66,6 @@ module Permissions
       end
     end
 
-    # Customer records are scoped to an enterprise, so the same person can have
-    # several customer records with the same email. Selecting one of them should
-    # include the orders of all their records, not just the selected record.
-    def self.expand_customer_filter(params)
-      return params if params.blank?
-
-      customer_ids = Array(params["customer_id_in"] || params[:customer_id_in]).compact_blank
-      return params if customer_ids.empty?
-
-      emails = Customer.where(id: customer_ids).pluck(:email)
-      return params if emails.empty?
-
-      expanded_customer_ids = Customer.where(email: emails).pluck(:id)
-      return params if expanded_customer_ids.empty?
-
-      params = params.to_h
-      params.except("customer_id_in", :customer_id_in)
-        .merge("customer_id_in" => expanded_customer_ids)
-    end
-
     private
 
     attr_reader :search_params
@@ -94,7 +74,7 @@ module Permissions
       return orders unless filter_orders?
 
       orders.complete.not_state(:canceled).
-        ransack(self.class.expand_customer_filter(search_params)).result
+        ransack(search_params).result
     end
 
     def filter_orders?

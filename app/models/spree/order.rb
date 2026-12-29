@@ -13,7 +13,7 @@ module Spree
 
     searchable_attributes :number, :state, :shipment_state, :payment_state, :distributor_id,
                           :order_cycle_id, :email, :total, :customer_id, :distributor_name_alias
-    searchable_associations :shipping_method, :bill_address, :distributor
+    searchable_associations :shipping_method, :bill_address, :distributor, :customer
     searchable_scopes :complete, :incomplete, :sort_by_billing_address_name_asc,
                       :sort_by_billing_address_name_desc
 

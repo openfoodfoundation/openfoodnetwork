@@ -222,7 +222,7 @@ RSpec.describe "Sales Tax Totals By Producer" do
     let!(:order2){ create(:order_with_distributor, distributor:) }
     let!(:customer1){ create(:customer, enterprise: create(:enterprise), user: create(:user)) }
     let!(:customer2){ create(:customer, enterprise: create(:enterprise), user: create(:user)) }
-    let!(:customer_email_dropdown_selector){ "#s2id_q_customer_id_in" }
+    let!(:customer_email_dropdown_selector){ "#s2id_q_customer_email_in" }
     let!(:country_tax_rate_row){
       [
         "Distributor",

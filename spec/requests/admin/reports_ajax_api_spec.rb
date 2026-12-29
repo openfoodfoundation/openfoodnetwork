@@ -152,8 +152,12 @@ RSpec.describe "Admin Reports AJAX Search API" do
         get "/admin/reports/search_order_customers", params: base_params
 
         json_response = response.parsed_body
-        expect(json_response["results"].pluck("label")).to eq(["alice@example.com",
-                                                               "bob@example.com"])
+        expect(json_response["results"]).to eq([
+                                                 { "label" => "alice@example.com",
+                                                   "value" => "alice@example.com" },
+                                                 { "label" => "bob@example.com",
+                                                   "value" => "bob@example.com" }
+                                               ])
         expect(json_response["pagination"]["more"]).to be false
       end
 
@@ -293,7 +297,10 @@ RSpec.describe "Admin Reports AJAX Search API" do
         get "/admin/reports/search_order_customers", params: base_params
 
         json_response = response.parsed_body
-        expect(json_response["results"].pluck("label")).to eq(["alice@example.com"])
+        expect(json_response["results"]).to eq([
+                                                 { "label" => "alice@example.com",
+                                                   "value" => "alice@example.com" }
+                                               ])
         expect(json_response["pagination"]["more"]).to be false
       end
     end
