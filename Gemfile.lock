@@ -317,7 +317,7 @@ GEM
     ferrum_pdf (3.2.0)
       actionpack (>= 6.0.0)
       ferrum (~> 0.15)
-    ffaker (2.25.0)
+    ffaker (2.27.0)
     ffi (1.17.4)
     flipper (1.4.2)
       concurrent-ruby (< 2)
@@ -1164,7 +1164,7 @@ CHECKSUMS
   faraday-net_http (3.4.4) sha256=0e78af151747ed1b00f33e25973b4bc220d7f16c00c39676817c8b12331eb588
   ferrum (0.18.0) sha256=4cb8be16e352fc1d75f087e9214b34ec1b93ba932410c730a4724909ca89d7c6
   ferrum_pdf (3.2.0) sha256=af127863830c34faa7647624c165801d77c96263f642680fea19a53214ab11a7
-  ffaker (2.25.0) sha256=e485c5adf8195aac55662875b7f515469bca46d77b60d0e7d08db6861bcbec40
+  ffaker (2.27.0) sha256=7b5abf4f8e79d00a8551f55ca3110f5d192c7ba2f8d86b2723500d6c82264f7f
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   flipper (1.4.2) sha256=dca7d65b5ec660b525b6c599e727219ac4994073c855b41b6656b2d91a9cb304
   flipper-active_record (1.4.2) sha256=ab70aeb78a44d59c690b5538fc269b08d1c2918abb720fe82832ac77fb1dfcd1
