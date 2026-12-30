@@ -345,7 +345,10 @@ RSpec.describe Spree::Admin::PaymentsController do
     end
 
     context "order is in cart state" do
-      let!(:order) { create(:order_with_totals, distributor: shop, state: "cart") }
+      let!(:order) do
+        create(:order_with_totals, distributor: shop, state: "cart",
+                                   ship_address: create(:address))
+      end
 
       def expect_redirect_to_customer_details_with_fill_in_flash
         expect(response).to have_http_status :found
@@ -358,6 +361,16 @@ RSpec.describe Spree::Admin::PaymentsController do
           spree_get :index, order_id: order.number
 
           expect_redirect_to_order_details_with_fees_flash
+        end
+      end
+
+      context "with an email and line items but no shipping address" do
+        before { order.update_columns(ship_address_id: nil) }
+
+        it "redirects to customer details, where the address can be filled in" do
+          spree_get :index, order_id: order.number
+
+          expect_redirect_to_customer_details_with_fill_in_flash
         end
       end
 
@@ -416,7 +429,10 @@ RSpec.describe Spree::Admin::PaymentsController do
     end
 
     context "order is in address state" do
-      let!(:order) { create(:order_with_totals, distributor: shop, state: "address") }
+      let!(:order) do
+        create(:order_with_totals, distributor: shop, state: "address",
+                                   ship_address: create(:address))
+      end
 
       it "redirects to order details with an actionable flash message" do
         spree_get :index, order_id: order.number

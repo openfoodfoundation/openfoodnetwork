@@ -187,7 +187,8 @@ module Spree
       #
       # Otherwise redirect user to the page where the missing piece can be
       # provided, with a message explaining what to do:
-      # - no customer email: Customer Details,
+      # - no customer email, or products but no shipping address (the order
+      #   can't reach payment without one): Customer Details,
       # - no line items: Order Details, to add products,
       # - otherwise: Order Details, to update and recalculate fees.
       def can_transition_to_payment
@@ -195,7 +196,7 @@ module Spree
                   @order.complete? || @order.canceled? || @order.resumed? ||
                   @order.awaiting_return? || @order.returned?
 
-        if @order.email.blank?
+        if @order.email.blank? || items_without_shipping_address?
           flash[:notice] = I18n.t("spree.fill_in_customer_info")
           redirect_to edit_admin_order_customer_url(@order)
         elsif @order.line_items.empty?
@@ -208,6 +209,10 @@ module Spree
           )
           redirect_to edit_admin_order_url(@order)
         end
+      end
+
+      def items_without_shipping_address?
+        @order.line_items.any? && @order.ship_address.blank?
       end
 
       def ensure_sufficient_stock_lines

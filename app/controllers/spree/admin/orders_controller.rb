@@ -54,12 +54,7 @@ module Spree
 
         ::Orders::WorkflowService.new(@order).advance_to_payment
 
-        if @order.complete?
-          redirect_to edit_admin_order_path(@order)
-        else
-          # Jump to next step if order is not complete
-          redirect_to admin_order_payments_path(@order)
-        end
+        redirect_after_advancing
       end
 
       def bulk_management
@@ -237,6 +232,20 @@ module Spree
             "flashes", partial: "admin/shared/flashes", locals: { flashes: flash }
           )
         ]
+      end
+
+      def redirect_after_advancing
+        # With a shipping address the order should be able to reach payment. Say why it
+        # couldn't, as the Payments page would only send the admin back here.
+        stuck = @order.before_payment_state? && @order.ship_address.present?
+        flash[:error] = @order.errors.full_messages.join(', ') if stuck && @order.errors.present?
+
+        if stuck || @order.complete?
+          redirect_to edit_admin_order_path(@order)
+        else
+          # Jump to next step if order is not complete
+          redirect_to admin_order_payments_path(@order)
+        end
       end
 
       def line_items_present?
