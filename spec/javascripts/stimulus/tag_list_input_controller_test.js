@@ -104,7 +104,7 @@ describe("TagListInputController", () => {
               name="variant_add_tag" 
               id="variant_add_tag" 
               placeholder="Add a tag" 
-              data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput focus->tag-list-input#onInputChange blur->tag-list-input#onBlur"
+              data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput focus->tag-list-input#onInputChange blur->tag-list-input#onBlur"
               data-tag-list-input-target="input"
               style="display: block;"
             >
@@ -230,7 +230,7 @@ describe("TagListInputController", () => {
                   name="variant_add_tag" 
                   id="variant_add_tag" 
                   placeholder="Add a tag" 
-                  data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
+                  data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
                   data-tag-list-input-target="input"
                   style="display: block;"
                 >
@@ -310,7 +310,7 @@ describe("TagListInputController", () => {
                   name="variant_add_tag" 
                   id="variant_add_tag" 
                   placeholder="Add a tag" 
-                  data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
+                  data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
                   data-tag-list-input-target="input"
                   style="display: block;"
                 >
@@ -330,9 +330,12 @@ describe("TagListInputController", () => {
   });
 
   describe("filterInput", () => {
-    it("removes comma from the tag input and adds a Tag", () => {
-      variant_add_tag.value = "member,";
-      variant_add_tag.dispatchEvent(new KeyboardEvent("keyup", { key: "," }));
+    it("adds the tag when typing a comma", () => {
+      variant_add_tag.value = "member";
+      const event = new KeyboardEvent("keydown", { key: ",", cancelable: true });
+      variant_add_tag.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
       expect(variant_tag_list.value).toBe("tag-1,tag-2,tag-3,member");
       const tagList = document.getElementsByClassName("tag-list")[0];
       expect(tagList.childElementCount).toBe(5);
@@ -343,7 +346,7 @@ describe("TagListInputController", () => {
       variant_add_tag.value = "text";
       variant_add_tag.classList.add("tag-error");
 
-      variant_add_tag.dispatchEvent(new KeyboardEvent("keyup", { key: "a" }));
+      variant_add_tag.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
 
       expect(variant_add_tag.classList).not.toContain("tag-error");
     });
@@ -419,7 +422,7 @@ describe("TagListInputController", () => {
                   name="variant_add_tag" 
                   id="variant_add_tag" 
                   placeholder="Add a tag" 
-                  data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
+                  data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
                   data-tag-list-input-target="input"
                   style="display: block;"
                 >
@@ -497,7 +500,7 @@ describe("TagListInputController", () => {
                 type="text"
                 name="variant_add_tag"
                 id="variant_add_tag"
-                data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
+                data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
                 data-tag-list-input-target="input"
                 style="display: block;"
               >
@@ -524,7 +527,7 @@ describe("TagListInputController", () => {
               <input
                 type="text"
                 name="variant_add_tag_2"
-                data-action="keydown.enter->tag-list-input#keyboardAddTag keyup->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
+                data-action="keydown.enter->tag-list-input#keyboardAddTag keydown->tag-list-input#filterInput blur->tag-list-input#onBlur focus->tag-list-input#onInputChange"
                 data-tag-list-input-target="input"
                 style="display: block;"
               >
