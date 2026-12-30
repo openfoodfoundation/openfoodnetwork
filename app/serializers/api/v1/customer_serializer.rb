@@ -17,9 +17,13 @@ module Api
         address(object.shipping_address)
       end
 
-      attribute :balance, if: proc { |record|
-        record.respond_to?(:balance_value)
-      }, &:balance_value
+      attribute :balance, if: proc { |_record, params| params[:balance] }, &:balance_value
+
+      attribute :credit, if: proc { |record, params|
+        params[:credit_enterprise_ids]&.include?(record.enterprise_id)
+      } do |record|
+        record.credit_value.to_f
+      end
 
       belongs_to :enterprise, links: {
         related: ->(object) {
