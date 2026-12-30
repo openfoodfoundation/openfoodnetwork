@@ -112,17 +112,21 @@ class Enterprise < ApplicationRecord
     attachment.variant :mobile,  resize_to_fill: [128, 26]
   end
 
+  image_content_type = {
+    in: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+    message: ->(*) { "— #{I18n.t('spree.admin.products.image_upload_error')}" }
+  }
   validates :logo,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+            content_type: image_content_type,
             if: -> { attachment_changed?(:logo) }
   validates :promo_image,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+            content_type: image_content_type,
             if: -> { attachment_changed?(:promo_image) }
   validates :white_label_logo,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+            content_type: image_content_type,
             if: -> { attachment_changed?(:white_label_logo) }
   validates :terms_and_conditions,
             content_type: {
