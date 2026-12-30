@@ -5,30 +5,21 @@ class CartController < BaseController
 
   before_action :check_authorization
 
-  def populate
-    order = current_order(true)
-    cart_service = CartService.new(order)
-
-    if cart_service.populate(params.slice(:variants, :quantity))
-      order.cap_quantity_at_stock!
-      order.recreate_all_fees!
-
-      StockSyncJob.sync_linked_catalogs_later(order)
-
-      render json: { error: false, stock_levels: stock_levels(order) }, status: :ok
-    else
-      render json: { error: cart_service.errors.full_messages.join(",") },
-             status: :precondition_failed
+  # Re-renders the cart sidebar, e.g. after changing the order cycle
+  # emptied the cart.
+  def sidebar
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: cart_streams(current_order) }
     end
   end
 
   # Sets the quantity of a single variant in the cart and responds with
-  # Turbo Streams re-rendering the cart sidebar. Used by the Turbo cart
-  # of the product grid view instead of #populate.
+  # Turbo Streams re-rendering the cart sidebar.
   def update_variant
     order = current_order(true)
     adopt_shop(order)
-    variant = Spree::Variant.find(params[:variant_id])
+    # A variant deleted while shopping is reported as out of stock.
+    variant = Spree::Variant.with_deleted.find(params[:variant_id])
     cart_service = CartService.new(order)
 
     if cart_service.update_variant(variant.id, params.require(:quantity),
@@ -112,13 +103,6 @@ class CartController < BaseController
         low_stock_display: !!order.distributor&.preferred_product_low_stock_display
       )
     )
-  end
-
-  def stock_levels(order)
-    variants_in_cart = order.line_items.pluck(:variant_id)
-    variants_in_request = raw_params[:variants]&.map(&:first) || []
-
-    VariantsStockLevels.new.call(order, (variants_in_cart + variants_in_request).uniq)
   end
 
   def check_authorization

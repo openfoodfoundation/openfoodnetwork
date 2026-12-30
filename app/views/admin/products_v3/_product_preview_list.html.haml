@@ -60,12 +60,16 @@
       .medium-3.columns.total-price
         %span
           = Spree::Money.new(0.00)
-      .small-5.medium-3.large-3.columns.variant-quantity-column.text-right
-        .variant-quantity-inputs
-          %button.add-variant
-            = t("js.shopfront.variant.add_to_cart")
+      .small-5.medium-3.large-3.columns.variant-quantity-column
+        .right
+          -# Looks like the add to cart widget (shop/products/_add_to_cart), but can't add to a cart.
+          .add-to-cart-component
+            .variant-quantity-column
+              .variant-quantity-inputs
+                %button.add-variant{ type: "button", disabled: true }
+                  = t("js.shopfront.variant.add_to_cart")
 
-        -# TODO can't check the shop preferrence here, display by default?
-        - if !variant.on_demand && variant.on_hand <= 3
-          .variant-remaining-stock
-            = t("js.shopfront.variant.remaining_in_stock", quantity: variant.on_hand, count: variant.on_hand)
+              -# TODO can't check the shop preferrence here, display by default?
+              - if !variant.on_demand && variant.on_hand <= 3
+                .variant-remaining-stock
+                  = t("js.shopfront.variant.remaining_in_stock", quantity: variant.on_hand, count: variant.on_hand)

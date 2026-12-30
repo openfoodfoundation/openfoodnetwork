@@ -18,7 +18,8 @@
       {{ variant.unit_price_price | localizeCurrency }}&nbsp;/&nbsp;{{ variant.unit_price_unit }}
 
   .medium-3.columns.total-price
-    %span{"ng-class" => "{filled: variant.line_item.total_price}"}
-      {{ variant.line_item.total_price | localizeCurrency }}
-  = render partial: "shop/products/shop_variant_no_group_buy"
-  = render partial: "shop/products/shop_variant_with_group_buy"
+    %span{"ng-class" => "{filled: variant.line_item.quantity}"}
+      {{ variant.price_with_fees * variant.line_item.quantity | localizeCurrency }}
+  .small-5.medium-3.large-3.columns.variant-quantity-column
+    .right
+      = render partial: "shop/products/add_to_cart"

@@ -1,6 +1,6 @@
-angular.module('Darkswarm').controller "ProductsCtrl", ($scope, $sce, $filter, $rootScope, Products, OrderCycle, OrderCycleResource, FilterSelectorsService, Cart, Dereferencer, Taxons, Properties, currentHub, $timeout, productGridViewFeature) ->
+angular.module('Darkswarm').controller "ProductsCtrl", ($scope, $sce, $filter, $rootScope, Products, OrderCycle, OrderCycleResource, FilterSelectorsService, Dereferencer, Taxons, Properties, Shopfront, currentHub, $timeout, productGridViewFeature) ->
   $scope.Products = Products
-  $scope.Cart = Cart
+  $scope.lowStockDisplay = !!Shopfront.shopfront.preferred_product_low_stock_display
   $scope.query = ""
   $scope.taxonSelectors = FilterSelectorsService.createSelectors()
   $scope.propertySelectors = FilterSelectorsService.createSelectors()

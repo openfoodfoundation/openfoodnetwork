@@ -86,6 +86,19 @@ RSpec.describe "Cart" do
       expect(order.line_items.reload).to be_empty
     end
 
+    it "reports a variant deleted in the meantime as out of stock" do
+      add_product_to_cart(order, variant.product, quantity: 1)
+      variant.delete
+
+      update_variant(variant, { quantity: 2 })
+
+      expect(response).to have_http_status :ok
+      expect(order.line_items.reload).to be_empty
+      expect(response.body).to include "target=\"variant-#{variant.id}\""
+      expect(response.body).to include 'target="out-of-stock-modal"'
+      expect(response.body).to include "is now out of stock"
+    end
+
     context "with a plain HTML request" do
       it "redirects back after saving" do
         patch variant_cart_path(variant.id), params: { quantity: 1 }
@@ -197,6 +210,19 @@ RSpec.describe "Cart" do
 
       expect(order.reload.adjustment_total).to eq 5
       expect(response.body).to include 'target="cart-sidebar"'
+    end
+  end
+
+  describe "GET /cart/sidebar" do
+    it "responds with the cart sidebar" do
+      order = create(:order_with_line_items, line_items_count: 2)
+      pick_order(order)
+
+      get sidebar_cart_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      expect(response).to have_http_status :ok
+      expect(response.body).to include 'target="cart-sidebar"'
+      expect(response.body).to include "2 items in your cart"
     end
   end
 end

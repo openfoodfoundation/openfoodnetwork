@@ -154,9 +154,9 @@ RSpec.describe "full-page cart" do
 
           add_enterprise_fee admin_fee
 
-          cart_service = CartService.new(order)
-          cart_service.populate(variants: { product_with_fee.variants.first.id => 3,
-                                            product_with_tax.variants.first.id => 3 })
+          [product_with_fee, product_with_tax].each do |product|
+            CartService.new(order).update_variant(product.variants.first.id, 3)
+          end
           order.recreate_all_fees!
 
           visit main_app.cart_path
