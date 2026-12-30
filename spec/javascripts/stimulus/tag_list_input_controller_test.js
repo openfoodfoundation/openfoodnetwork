@@ -330,11 +330,13 @@ describe("TagListInputController", () => {
   });
 
   describe("filterInput", () => {
-    it("removes comma from the tag input", () => {
-      variant_add_tag.value = "text";
+    it("removes comma from the tag input and adds a Tag", () => {
+      variant_add_tag.value = "member,";
       variant_add_tag.dispatchEvent(new KeyboardEvent("keyup", { key: "," }));
-
-      expect(variant_add_tag.value).toBe("text");
+      expect(variant_tag_list.value).toBe("tag-1,tag-2,tag-3,member");
+      const tagList = document.getElementsByClassName("tag-list")[0];
+      expect(tagList.childElementCount).toBe(5);
+      expect(variant_add_tag.value).toBe("");
     });
 
     it("removes error highlight", () => {

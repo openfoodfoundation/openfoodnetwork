@@ -93,6 +93,7 @@ export default class extends Autocomplete {
     // Strip comma from tag name
     if (event.key === ",") {
       event.srcElement.value = event.srcElement.value.replace(",", "");
+      this.addTag();
     }
   }
 
