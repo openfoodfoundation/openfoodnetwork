@@ -49,9 +49,14 @@ angular.module('Darkswarm').controller "ProductsCtrl", ($scope, $sce, $filter, $
     if ($scope.page * $scope.per_page) <= Products.products.length
       $scope.loadMoreProducts()
 
-  $scope.$watch 'query', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
-  $scope.$watchCollection 'activeTaxons', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
-  $scope.$watchCollection 'activeProperties', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
+  if $scope.productGridViewFeature
+    # Watch the resulting URL instead of each input. Clearing the search and the filters
+    # together then reloads the grid once. Each reload would cancel the previous one.
+    $scope.$watch 'productGridUrl()', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
+  else
+    $scope.$watch 'query', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
+    $scope.$watchCollection 'activeTaxons', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
+    $scope.$watchCollection 'activeProperties', (newValue, oldValue) -> $scope.loadProducts() if newValue != oldValue
 
   $scope.loadProducts = ->
     $scope.page = 1
