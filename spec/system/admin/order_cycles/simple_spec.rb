@@ -547,12 +547,15 @@ RSpec.describe '
         expect(page).to have_selector 'tr.supplier', count: 1
 
         visit admin_order_cycle_outgoing_path(oc)
+        wait_until_order_cycle_loaded
+
         expect(page).to have_selector "tr.distributor-#{distributor_managed.id}"
         expect(page).to have_selector "tr.distributor-#{distributor_permitted.id}"
         expect(page).to have_selector 'tr.distributor', count: 2
 
         # Toggling all products displays the css section of the distributed products
         click_link "Expand all"
+        wait_until_order_cycle_loaded
         expect(page).to have_css ".exchange-distributed-products", count: 2
 
         # Colapsing all products hides the css section of the distributed products
