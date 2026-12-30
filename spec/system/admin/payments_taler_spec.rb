@@ -47,8 +47,11 @@ RSpec.describe "Admin -> Order -> Payments" do
       expect(page).to have_link "Void"
 
       click_link class: "icon-void"
+    end
 
-      expect(page).to have_text "VOID"
+    # Wait for the full page load before looking inside the new row.
+    expect(page).to have_text "VOID"
+    within row_containing("Taler") do
       expect(page).not_to have_link "Void"
     end
   end
@@ -77,7 +80,11 @@ RSpec.describe "Admin -> Order -> Payments" do
       expect(page).to have_link "Credit"
 
       click_link class: "icon-credit"
+    end
 
+    # Wait for the full page load before looking inside the new rows.
+    expect(page).not_to have_content "CREDIT OWED"
+    within row_containing("$45.75") do
       expect(page).to have_text "COMPLETED"
       expect(page).not_to have_link "Credit"
     end
