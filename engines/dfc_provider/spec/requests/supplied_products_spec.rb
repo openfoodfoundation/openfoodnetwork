@@ -298,6 +298,18 @@ RSpec.describe "SuppliedProducts", swagger_doc: "dfc.yaml" do
             .and change { variant.primary_taxon }.to(drink_taxon)
         end
 
+        context "with a name and no nested quantity" do
+          let(:supplied_product) { super().slice("@context", "@id", "@type", "dfc-b:name") }
+
+          before { variant.update!(primary_taxon: drink_taxon, unit_value: 5) }
+
+          run_test! do
+            expect(variant.reload.display_name).to eq("Pesto novo")
+            expect(variant.unit_value).to eq(5)
+            expect(variant.primary_taxon).to eq(drink_taxon)
+          end
+        end
+
         context "with an image for one of several variants" do
           let!(:other_variant) {
             create(:variant, product:, primary_taxon: taxon, enterprise:)

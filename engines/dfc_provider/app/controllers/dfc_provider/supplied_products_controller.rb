@@ -51,7 +51,7 @@ module DfcProvider
     end
 
     def update
-      supplied_product = import&.first
+      supplied_product = import_subject("dfc-b:SuppliedProduct")
 
       return head :bad_request unless supplied_product
 

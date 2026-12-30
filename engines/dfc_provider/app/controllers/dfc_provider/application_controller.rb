@@ -88,6 +88,11 @@ module DfcProvider
       DfcIo.import(request.body)
     end
 
+    # The connector returns a single subject or an array in any order.
+    def import_subject(semantic_type)
+      Array.wrap(import).find { |subject| subject.semanticType == semantic_type }
+    end
+
     # Checks weather a feature is enabled for any of the given actors.
     def feature?(feature, *actors)
       OpenFoodNetwork::FeatureToggle.enabled?(feature, *actors)

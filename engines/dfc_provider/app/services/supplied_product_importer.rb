@@ -110,15 +110,15 @@ class SuppliedProductImporter < DfcBuilder
     end
   end
 
-  def self.apply(supplied_product, variant)
-    ProductGroupBuilder.apply(supplied_product, variant.product)
-    ImageBuilder.apply_supplied_product_image(supplied_product, variant)
+  def self.apply(dfc_product, variant)
+    ProductGroupBuilder.apply(dfc_product, variant.product)
+    ImageBuilder.apply_supplied_product_image(dfc_product, variant)
 
-    variant.display_name = supplied_product.name
-    variant.primary_taxon = taxon(supplied_product)
-    QuantitativeValueBuilder.apply(supplied_product.quantity, variant)
+    variant.display_name = dfc_product.name
+    variant.primary_taxon = taxon(dfc_product) if variant.new_record? || dfc_product.productType
+    QuantitativeValueBuilder.apply(dfc_product.quantity, variant) if dfc_product.quantity
 
-    catalog_item = supplied_product&.catalogItems&.first
+    catalog_item = dfc_product.catalogItems&.first
     offer = catalog_item&.offers&.first
     CatalogItemBuilder.apply_stock(catalog_item, variant)
     OfferBuilder.apply(offer, variant)

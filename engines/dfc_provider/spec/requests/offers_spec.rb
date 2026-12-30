@@ -52,6 +52,38 @@ RSpec.describe "Offers", swagger_doc: "dfc.yaml" do
       }
 
       response "204", "success" do
+        it "accepts the offer returned by GET with its nested price" do
+          path = enterprise_offer_path(enterprise_id:, id:)
+          get path, as: :json
+          expect(response).to have_http_status(:ok)
+          expect(subject["dfc-b:hasPrice"]).to include("@type" => "dfc-b:Price")
+
+          expect {
+            put path, params: response.body, headers: { "Content-Type" => "application/json" }
+            variant.reload
+          }.not_to change { [variant.price, variant.on_hand] }
+          expect(response).to have_http_status(:no_content)
+        end
+
+        context "when the price comes before the offer in the graph" do
+          let(:offer) {
+            {
+              "@context" => "https://www.datafoodconsortium.org",
+              "@graph" => [
+                { "@id" => "_:price", "@type" => "dfc-b:Price", "dfc-b:value" => 6.25 },
+                {
+                  "@id" => "urn:offer:1", "@type" => "dfc-b:Offer",
+                  "dfc-b:hasPrice" => { "@id" => "_:price" }
+                }
+              ]
+            }
+          }
+
+          run_test! do
+            expect(variant.reload.price).to eq(6.25)
+          end
+        end
+
         it "updates a variant" do |example|
           expect {
             submit_request(example.metadata)
