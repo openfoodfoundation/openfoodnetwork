@@ -9,7 +9,7 @@
     = f.field_container :tax_category do
       = f.label :tax_category, t(:tax_category)
       = select_tag "adjustment[tax_category_id]",
-        options_from_collection_for_select(Spree::TaxCategory.all, :id, :name),
+        options_from_collection_for_select(Spree::TaxCategory.all, :id, :name, @adjustment.tax_category_id),
         prompt: t(:none),
         "data-controller": "tom-select",
         class: "primary"
