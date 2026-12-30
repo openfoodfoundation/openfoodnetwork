@@ -99,6 +99,58 @@ RSpec.describe Spree::ReturnAuthorization do
     end
   end
 
+  context "when a shipped product has been deleted" do
+    let(:return_authorization) do
+      create(:return_authorization, order:, amount: 10, state: 'authorized')
+    end
+    let(:inventory_unit) { order.shipments.first.inventory_units.first }
+    let!(:stock_item) { Spree::StockItem.with_deleted.find_by!(variant_id: inventory_unit.variant_id) }
+    let!(:count_on_hand) { stock_item.count_on_hand }
+
+    before do
+      return_authorization.add_variant(inventory_unit.variant_id, 1)
+      inventory_unit.variant.product.destroy
+    end
+
+    it "completes the return, credits the order and doesn't restock the deleted product" do
+      expect { return_authorization.receive! }.to change { order.reload.total }.by(-10)
+
+      expect(return_authorization.reload.state).to eq 'received'
+      expect(inventory_unit.reload.state).to eq 'returned'
+      credit = order.all_adjustments.where(originator_type: 'Spree::ReturnAuthorization',
+                                           originator_id: return_authorization.id)
+      expect(credit.sum(:amount)).to eq(-10)
+      expect(Spree::StockItem.with_deleted.find(stock_item.id).count_on_hand).to eq count_on_hand
+    end
+  end
+
+  context "when a return includes both a deleted and a live product" do
+    let(:order) { create(:shipped_order, line_items_count: 2) }
+    let(:return_authorization) do
+      create(:return_authorization, order:, amount: 10, state: 'authorized')
+    end
+
+    it "restocks only the live product" do
+      deleted_unit, live_unit = order.shipments.first.inventory_units.reload.to_a
+      deleted_variant = deleted_unit.variant
+      live_variant = live_unit.variant
+      deleted_stock_item = Spree::StockItem.with_deleted.find_by!(variant_id: deleted_variant.id)
+      live_stock_item = Spree::StockItem.with_deleted.find_by!(variant_id: live_variant.id)
+      deleted_count_on_hand = deleted_stock_item.count_on_hand
+      live_count_on_hand = live_stock_item.count_on_hand
+
+      return_authorization.add_variant(deleted_variant.id, 1)
+      return_authorization.add_variant(live_variant.id, 1)
+      deleted_variant.product.destroy
+
+      expect { return_authorization.receive! }.not_to raise_error
+
+      deleted_stock_after = Spree::StockItem.with_deleted.find(deleted_stock_item.id)
+      expect(deleted_stock_after.count_on_hand).to eq deleted_count_on_hand
+      expect(live_stock_item.reload.count_on_hand).to eq live_count_on_hand + 1
+    end
+  end
+
   context "force_positive_amount" do
     it "should ensure the amount is always positive" do
       return_authorization.amount = -10

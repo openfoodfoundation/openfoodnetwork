@@ -4640,6 +4640,7 @@ en:
           rma_value: "RMA Value"
           reason: "Reason"
           stock_location: "Stock Location"
+          deleted_product: "This product has been deleted and cannot be restocked"
         states:
           authorized: "Authorized"
           received: "Received"

@@ -14,6 +14,8 @@
           %td
             .variant-name= variant.name
             .variant-options= variant.options_text
+            - if variant.deleted?
+              .variant-deleted-warning= t('.deleted_product')
           %td.align-center= units.select(&:shipped?).size
           %td.align-center= units.select(&:returned?).size
           %td.return_quantity.align-center
