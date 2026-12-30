@@ -31,9 +31,14 @@ export default class extends Controller {
       return;
     }
 
-    const headerOffset =
-      navElement.offsetHeight + searchElement.offsetHeight + toggleElement.offsetHeight;
-    const elementPosition = this.element.getBoundingClientRect().top;
+    // A sticky search bar stays in view: put the list right below it. Otherwise show the search
+    // bar and the search feedback between it and the list.
+    const searchBarSticks = getComputedStyle(searchElement).position === "sticky";
+    const firstElement = searchBarSticks ? this.element : searchElement;
+    let headerOffset = navElement.offsetHeight + toggleElement.offsetHeight;
+    if (searchBarSticks) headerOffset += searchElement.offsetHeight;
+
+    const elementPosition = firstElement.getBoundingClientRect().top;
     const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
     window.scrollTo({
