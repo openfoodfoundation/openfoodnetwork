@@ -10,21 +10,25 @@
 # component leaves it off the rows.
 #
 # The admin preview of a product page shows the list with inert add to cart buttons.
+#
+# On the product page, producer names open the overlay about the producer (`producer_overlay`).
 class ShopVariantListComponent < ViewComponent::Base
   NAME_SEPARATOR = " | "
 
   def initialize(product:, variants_in_cart:, low_stock_display:, cart_params: {},
-                 preview: false)
+                 preview: false, producer_overlay: false)
     @product = product
     @variants_in_cart = variants_in_cart
     @low_stock_display = low_stock_display
     @cart_params = cart_params
     @preview = preview
+    @producer_overlay = producer_overlay
   end
 
   private
 
-  attr_reader :product, :variants_in_cart, :low_stock_display, :cart_params, :preview
+  attr_reader :product, :variants_in_cart, :low_stock_display, :cart_params, :preview,
+              :producer_overlay
 
   delegate :variants, :single_producer?, to: :product
 
@@ -36,7 +40,7 @@ class ShopVariantListComponent < ViewComponent::Base
   end
 
   def producer_name(variant)
-    helpers.from_producer(variant.producer)
+    helpers.from_producer(variant.producer, overlay: producer_overlay)
   end
 
   # The info buttons of each variant look the same, so their labels name the variant.

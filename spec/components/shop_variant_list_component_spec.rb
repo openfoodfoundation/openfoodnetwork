@@ -5,7 +5,7 @@ RSpec.describe ShopVariantListComponent, type: :component do
     render_inline(described_class.new(product:, variants_in_cart:, low_stock_display: false))
   end
 
-  let(:producer) { build_stubbed(:enterprise, name: "Fred's Farm") }
+  let(:producer) { build_stubbed(:enterprise, name: "Fred's Farm", permalink: "freds-farm") }
   let(:variants_in_cart) { Hash.new(ViewData::CartItem.empty) }
 
   def build_variant(**overrides)
@@ -49,7 +49,7 @@ RSpec.describe ShopVariantListComponent, type: :component do
   end
 
   context "when the variants come from different producers" do
-    let(:other) { build_stubbed(:enterprise, name: "Another Farm") }
+    let(:other) { build_stubbed(:enterprise, name: "Another Farm", permalink: "another-farm") }
     let(:product) {
       build_product([build_variant(id: 1), build_variant(id: 2, producer: other)])
     }
@@ -59,6 +59,16 @@ RSpec.describe ShopVariantListComponent, type: :component do
 
       expect(page).to have_selector ".variant-producer", text: "from Fred's Farm"
       expect(page).to have_selector ".variant-producer", text: "from Another Farm"
+      expect(page).not_to have_button "Fred's Farm"
+    end
+
+    it "opens the overlay about each producer on the product page" do
+      render_inline(described_class.new(product:, variants_in_cart:, low_stock_display: false,
+                                        producer_overlay: true))
+
+      expect(page).to have_selector ".variant-producer", text: "from Fred's Farm"
+      expect(page).to have_button "Fred's Farm"
+      expect(page).to have_button "Another Farm"
     end
   end
 

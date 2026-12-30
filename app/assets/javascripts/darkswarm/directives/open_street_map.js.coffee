@@ -1,4 +1,4 @@
-angular.module('Darkswarm').directive 'ofnOpenStreetMap', ($window, MapCentreCalculator, Enterprises, EnterpriseModal, availableCountries, openStreetMapConfig) ->
+angular.module('Darkswarm').directive 'ofnOpenStreetMap', ($window, MapCentreCalculator, Enterprises, EnterpriseOverlay, availableCountries, openStreetMapConfig) ->
   restrict: 'E'
   replace: true
   scope: true
@@ -22,7 +22,7 @@ angular.module('Darkswarm').directive 'ofnOpenStreetMap', ($window, MapCentreCal
         riseOnHover: true,
         title:       title
       marker.on "click", ->
-        EnterpriseModal.open enterprise
+        EnterpriseOverlay.open enterprise
       marker
 
     # Remove event handlers on $destroy

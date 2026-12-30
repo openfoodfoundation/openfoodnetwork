@@ -132,5 +132,16 @@ RSpec.describe 'Groups' do
         expect(page).to     have_content d2.name
       end
     end
+
+    it "tells about a profile" do
+      profile = create(:distributor_enterprise, sells: "none", name: "Profile Pat",
+                                                long_description: "<p>Just a profile</p>")
+      group = create(:enterprise_group, enterprises: [profile], on_front_page: true)
+
+      visit group_path(group, anchor: "/hubs")
+      find("a.hub", text: "Profile Pat").click
+
+      within(".enterprise-overlay") { expect(page).to have_content "Just a profile" }
+    end
   end
 end

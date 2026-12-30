@@ -172,6 +172,117 @@ RSpec.describe "As a consumer I want to view products" do
       end
     end
 
+    describe "the overlay about a producer" do
+      before do
+        producer.update!(long_description: "<p>Onions since 1901</p>")
+      end
+
+      it "opens from the producer's name and closes again" do
+        visit enterprise_product_path(enterprise, product)
+
+        within ".variant-list li", text: "Neighbour's bag" do
+          click_button "About Onion Orchard"
+        end
+        within "[role=dialog]", text: "Onion Orchard" do
+          expect(page).to have_content "Onions since 1901"
+          click_button "Close"
+        end
+        expect(page).not_to have_content "Onions since 1901"
+
+        click_button "About Onion Orchard"
+        expect(page).to have_content "Onions since 1901"
+        page.driver.browser.keyboard.type(:escape)
+        expect(page).not_to have_content "Onions since 1901"
+
+        click_button "About Onion Orchard"
+        expect(page).to have_content "Onions since 1901"
+        find(".reveal-modal-bg").click(x: 10, y: 10)
+        expect(page).not_to have_content "Onions since 1901"
+
+        # Each producer has their own.
+        within ".variant-list li", text: "Big bag" do
+          click_button "About The Garlic Guru"
+        end
+        expect(page).to have_selector "[role=dialog] h3", text: "The Garlic Guru"
+      end
+
+      it "names a hidden producer only" do
+        producer.update!(visible: "hidden")
+
+        visit enterprise_product_path(enterprise, product)
+
+        expect(page).to have_selector ".variant-producer", text: "from Onion Orchard"
+        expect(page).not_to have_button "About Onion Orchard"
+      end
+
+      describe "changing shop" do
+        let!(:other_shop) {
+          create(:distributor_enterprise, name: "The Onion Outlet", with_payment_and_shipping: true)
+        }
+
+        before do
+          create(:enterprise_relationship, parent: producer, child: other_shop)
+          create(:simple_order_cycle, distributors: [other_shop], coordinator: other_shop)
+        end
+
+        def add_big_bag_to_cart
+          within ".variant-list li", text: "Big bag" do
+            click_button "Add"
+            expect(page).to have_content "1 in cart"
+          end
+          expect(page).to have_selector ".cart-span", text: "1"
+        end
+
+        # An unexpected confirmation would fail these specs.
+        it "goes to another shop while the cart is empty" do
+          visit enterprise_product_path(enterprise, product)
+
+          click_button "About Onion Orchard"
+          within("[role=dialog]") { click_link "The Onion Outlet (Open)" }
+
+          expect(page).to have_current_path enterprise_shop_path(other_shop)
+        end
+
+        it "asks before emptying the cart" do
+          visit enterprise_product_path(enterprise, product)
+          add_big_bag_to_cart
+
+          click_button "About Onion Orchard"
+          within "[role=dialog]" do
+            expect(page).to have_content "Shop for Onion Orchard products at"
+
+            dismiss_confirm "This will change your selected hub" do
+              click_link "The Onion Outlet (Open)"
+            end
+          end
+          expect(page).to have_current_path enterprise_product_path(enterprise, product)
+
+          within "[role=dialog]" do
+            accept_confirm "This will change your selected hub" do
+              click_link "The Onion Outlet (Open)"
+            end
+          end
+          expect(page).to have_current_path enterprise_shop_path(other_shop)
+          expect(Spree::Order.last.distributor).to eq other_shop
+          expect(Spree::Order.last.line_items).to be_empty
+        end
+
+        it "goes back to the cart's shop without asking" do
+          visit enterprise_product_path(enterprise, product)
+          add_big_bag_to_cart
+
+          within(".variant-list li", text: "Big bag") { click_button "About The Garlic Guru" }
+          within "[role=dialog]" do
+            expect(page).to have_content "Shop now at"
+            click_link "The Garlic Guru (Open)"
+          end
+
+          expect(page).to have_current_path enterprise_shop_path(enterprise)
+          expect(Spree::Order.last.line_items.count).to eq 1
+        end
+      end
+    end
+
     context "when the shop has no open order cycle" do
       before { order_cycle.update!(orders_close_at: 1.day.ago) }
 
@@ -254,6 +365,39 @@ RSpec.describe "As a consumer I want to view products" do
       page.driver.browser.keyboard.type(:escape)
       expect(page).not_to have_selector "dialog.product-page-overlay[open]"
       expect(page).to have_current_path enterprise_shop_path(enterprise), ignore_query: true
+    end
+
+    it "tells about the producer over the product's page" do
+      enterprise.update!(long_description: "<p>Garlic since 1901</p>")
+      visit enterprise_shop_path(enterprise)
+      find("#product-#{product.id} h3 a").click
+
+      within("dialog.product-page-overlay") { click_button "About The Garlic Guru" }
+      expect(page).to have_content "Garlic since 1901"
+
+      # Escape closes the overlay about the producer before the product's page.
+      page.driver.browser.keyboard.type(:escape)
+      expect(page).not_to have_content "Garlic since 1901"
+      expect(page).to have_selector "dialog.product-page-overlay[open]"
+
+      page.driver.browser.keyboard.type(:escape)
+      expect(page).not_to have_selector "dialog.product-page-overlay[open]"
+    end
+
+    it "tells about the producer over the list" do
+      farm = create(:supplier_enterprise, name: "Garlic Farm",
+                                          long_description: "<p>Garlic since 1901</p>")
+      variant.update!(enterprise: farm)
+      order_cycle.exchanges.create!(sender: farm, receiver: enterprise, incoming: true)
+      visit enterprise_shop_path(enterprise)
+
+      within("#product-#{product.id}") { click_button "About Garlic Farm" }
+
+      within ".enterprise-overlay" do
+        expect(page).to have_content "Garlic since 1901"
+        click_button "Close"
+      end
+      expect(page).not_to have_content "Garlic since 1901"
     end
 
     it "shows the shop's other tabs from the product's page" do
@@ -361,10 +505,8 @@ RSpec.describe "As a consumer I want to view products" do
       it "shows enterprise name" do
         visit shop_path
         expect(page).to have_content "from Test Farm"
-        page.find("span", text: "Test Farm").click
-        assert_selector ".reveal-modal"
-        expect(page).to have_content "ABOUT"
-        expect(page).to have_content "Long Dsc"
+        click_button "About Test Farm"
+        within(".enterprise-overlay") { expect(page).to have_content "Long Dsc" }
       end
 
       it "shows enterprise name even when visibility is hidden" do
@@ -372,9 +514,9 @@ RSpec.describe "As a consumer I want to view products" do
         supplier.save
         visit shop_path
         expect(page).to have_content "from Test Farm"
-        # Does not open the modal though
+        # Does not open the overlay though
+        expect(page).not_to have_button "About Test Farm"
         page.find("span", text: "Test Farm").click
-        assert_no_selector ".reveal-modal"
         expect(page).not_to have_content "Long Dsc"
       end
 
@@ -391,9 +533,8 @@ RSpec.describe "As a consumer I want to view products" do
         it "shows source enterprise name" do
           visit shop_path
           expect(page).to have_content "from Test Farm"
-          page.find("span", text: "Test Farm").click
-          assert_selector ".reveal-modal"
-          expect(page).to have_content "Long Dsc"
+          click_button "About Test Farm"
+          within(".enterprise-overlay") { expect(page).to have_content "Long Dsc" }
         end
       end
     end

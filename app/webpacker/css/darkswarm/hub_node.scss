@@ -32,7 +32,7 @@
     }
 
     //Generic text link style
-    a, a * {
+    a, a *, .link-button, .link-button * {
       color: $clr-brick;
 
       &:hover, &:active, &:focus {
@@ -152,7 +152,7 @@
     &.current {
       //overwrites active_table
       &.closed, &.open {
-        a, a * {
+        a, a *, .link-button, .link-button * {
           color: $clr-brick;
         }
 
@@ -186,7 +186,7 @@
           color: $disabled-med;
         }
 
-        a, a * {
+        a, a *, .link-button, .link-button * {
           color: $disabled-dark;
         }
       }
@@ -212,7 +212,7 @@
         // & Current hub
         &.current {
           .active_table_row, .active_table_row:first-child, .active_table_row:last-child {
-            a, a * {
+            a, a *, .link-button, .link-button * {
               color: $med-grey;
             }
 

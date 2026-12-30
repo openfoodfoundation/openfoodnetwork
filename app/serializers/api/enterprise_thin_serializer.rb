@@ -7,7 +7,7 @@ module Api
     has_one :address, serializer: Api::AddressSerializer
 
     def active
-      enterprise.ready_for_checkout? && OrderCycle.active.with_distributor(enterprise).exists?
+      enterprise.open_for_shopping?
     end
 
     def path

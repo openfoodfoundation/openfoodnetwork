@@ -1,3 +1,5 @@
+@use "../branding" as b;
+
 // Base style for property selector
 
 @mixin property-selector($base-clr, $border-clr) {
@@ -9,4 +11,11 @@
   font-size: 0.75em;
   background: white;
   margin: 0;
+}
+
+// The rounded labels of a product's or an enterprise's categories and properties.
+@mixin property-pill {
+  @include property-selector(b.$grey-700, b.$grey-300);
+  border-radius: 999px;
+  font-size: 0.8rem;
 }

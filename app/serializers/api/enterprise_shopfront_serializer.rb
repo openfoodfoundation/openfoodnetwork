@@ -21,16 +21,15 @@ module Api
     end
 
     def active
-      @active ||=
-        enterprise.ready_for_checkout? && OrderCycle.active.with_distributor(enterprise).exists?
+      @active ||= enterprise.open_for_shopping?
     end
 
     def pickup
-      shipping_types? :pickup
+      enterprise.offers_pickup?
     end
 
     def delivery
-      shipping_types? :delivery
+      enterprise.offers_delivery?
     end
 
     def email_address
@@ -91,9 +90,7 @@ module Api
     def supplied_properties
       return [] unless enterprise.is_primary_producer
 
-      (product_properties + producer_properties).uniq do |property_object|
-        property_object.property.presentation
-      end
+      enterprise.supplied_properties
     end
 
     def distributed_properties
@@ -129,24 +126,8 @@ module Api
 
     private
 
-    def product_properties
-      enterprise.products.includes(:properties).flat_map(&:properties)
-    end
-
-    def producer_properties
-      enterprise.properties
-    end
-
     def enterprise
       object
-    end
-
-    def shipping_types?(type)
-      require_shipping = type == :delivery ? 't' : 'f'
-      Spree::ShippingMethod.
-        joins(:distributor_shipping_methods).
-        where(distributors_shipping_methods: { distributor_id: enterprise.id }).
-        where("spree_shipping_methods.require_ship_address = '#{require_shipping}'").exists?
     end
   end
 end

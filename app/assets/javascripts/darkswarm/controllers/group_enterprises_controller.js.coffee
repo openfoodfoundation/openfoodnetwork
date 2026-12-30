@@ -1,7 +1,7 @@
-angular.module('Darkswarm').controller "GroupEnterprisesCtrl", ($scope, Search, FilterSelectorsService, EnterpriseModal) ->
+angular.module('Darkswarm').controller "GroupEnterprisesCtrl", ($scope, Search, FilterSelectorsService, EnterpriseOverlay) ->
   $scope.filterSelectors = FilterSelectorsService.createSelectors()
   $scope.query = Search.search()
-  $scope.openModal = EnterpriseModal.open
+  $scope.openModal = EnterpriseOverlay.open
   $scope.activeTaxons = []
   $scope.show_profiles = false
   $scope.filtersActive = false
