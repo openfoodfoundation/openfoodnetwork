@@ -54,6 +54,37 @@ RSpec.describe ProductsRenderer do
         expect(apples_variant_ids).not_to include(apple_cake.id)
       end
 
+      it "doesn't return products whose matching variants aren't distributed" do
+        # Regression for #15104: product_banana_bread is distributed through its cakes variant.
+        # Its fruits variant isn't in the order cycle, so there's nothing to show in fruits.
+        create(:variant, product: product_banana_bread, primary_taxon_id: fruits.id)
+
+        products_renderer = described_class.new(
+          distributor, order_cycle, customer,
+          { q: { "variants_primary_taxon_id_in_any" => [fruits.id] } }
+        )
+
+        products = products_renderer.products_view
+        expect(products.map(&:id)).to eq([product_apples.id, product_cherries.id])
+        expect(products.map { |product| product.variants.count }).to all(be > 0)
+        expect(products_renderer.pagination.count).to eq(2)
+      end
+
+      it "renders a product with no variant for this shop instead of raising" do
+        # Defence in depth for #15104: the taxon filter now keeps such products out, but a
+        # product that still comes back without a variant must not raise in the middle of the
+        # response, which is what left the shopfront spinner running.
+        products_renderer = described_class.new(distributor, order_cycle, customer, {})
+        allow(products_renderer).to receive(:variants_for_shop).and_return([])
+
+        products = products_renderer.products_view
+
+        expect(products.map(&:id)).to match_array(
+          [product_apples.id, product_banana_bread.id, product_cherries.id, product_doughnuts.id]
+        )
+        expect(products.map(&:variants)).to all(be_empty)
+      end
+
       it "filters products by name_or_meta_keywords_or_variants_display_as_or_" \
          "variants_display_name_or_variants_enterprise_name_cont" do
         params = [:name, :meta_keywords, :variants_display_as, :variants_display_name,
