@@ -1,5 +1,14 @@
 angular.module('Darkswarm').controller "ShopVariantCtrl", ($scope, $modal, Cart, Shopfront) ->
-  $scope.updateCart = (line_item) ->
+  $scope.updateCart = ->
+    return unless $scope.variant.line_item.quantity?
+    $scope.variant.line_item.quantity = $scope.sanitizedQuantity()
+    if $scope.variant.product.group_buy
+      $scope.variant.line_item.max_quantity = $scope.sanitizedMaxQuantity()
+    Cart.adjust($scope.variant.line_item)
+
+  $scope.ensureQuantity = ->
+    return if $scope.variant.line_item.quantity?
+    $scope.variant.line_item.quantity = 0
     Cart.adjust($scope.variant.line_item)
 
   $scope.variant.line_item.quantity ||= 0
