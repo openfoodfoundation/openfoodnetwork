@@ -50,6 +50,24 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
       end
     end
 
+    context "when a customer's address has no state" do
+      before do
+        country = create(:country, states_required: false)
+        customer2.update!(ship_address: create(:address, state: nil, country:))
+      end
+
+      it "lists all customers with an empty region" do
+        get "/api/v1/customers"
+
+        expect(response).to have_http_status :ok
+        expect(json_response_ids).to eq [customer1.id.to_s, customer2.id.to_s]
+        expect(json_response.dig(:data, 1, :attributes, :shipping_address)).to include(
+          region: { code: nil, name: nil },
+          country: { code: "AU", name: "Australia" },
+        )
+      end
+    end
+
     describe "returning results based on permissions" do
       context "as guest user" do
         before { login_as nil }
@@ -450,6 +468,22 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
           expect(response).to have_http_status :ok
           expect(json_response.dig(:data, :attributes, :shipping_address)).to include(
             region: { code: "Vic", name: "Victoria" },
+            country: { code: "AU", name: "Australia" },
+          )
+        end
+
+        it "accepts an address without region when the country doesn't require states" do
+          Spree::Country.find_by!(iso: "AU").update!(states_required: false)
+
+          put "/api/v1/customers/#{customer1.id}", params: {
+            customer: {
+              shipping_address: CustomerSchema.address_example.except(:region),
+            }
+          }
+
+          expect(response).to have_http_status :ok
+          expect(json_response.dig(:data, :attributes, :shipping_address)).to include(
+            region: { code: nil, name: nil },
             country: { code: "AU", name: "Australia" },
           )
         end
