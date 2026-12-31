@@ -39,6 +39,15 @@ module OpenFoodNetwork
         end
       end
 
+      # Same as total_on_hand, summing the stock items already loaded.
+      def loaded_on_hand
+        if @variant_override.present? && @variant_override.stock_overridden?
+          @variant_override.count_on_hand
+        else
+          super
+        end
+      end
+
       def on_demand
         if @variant_override.present? && !@variant_override.use_producer_stock_settings?
           @variant_override.on_demand
