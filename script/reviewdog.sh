@@ -53,4 +53,11 @@ bundle exec haml-lint \
 
 haml_lint=$?
 
-! (( prettier || rubocop || haml_lint ))
+echo -e "\nRunning dizelint on the locale files ..."
+
+# Prints annotations for GitHub by itself. Transifex owns the other locales, so check only for repeated keys.
+"$(npm root)/.bin/dizelint" config/locales --only duplicate --strict --format github
+
+dizelint=$?
+
+! (( prettier || rubocop || haml_lint || dizelint ))

@@ -64,6 +64,7 @@
   "devDependencies": {
     "@swc/jest": "*",
     "@testing-library/dom": "<11.0.0",
+    "dizelint": "0.43.0",
     "jasmine-core": "~5.12.1",
     "jest": "*",
     "jest-environment-jsdom": "*",
