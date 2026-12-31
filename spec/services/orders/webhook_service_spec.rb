@@ -41,7 +41,7 @@ RSpec.describe Orders::WebhookService do
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
           .with("http://coordinator.payment.url", "order.balance_due", hash_including(data),
-                hash_including(endpoint_ids: [endpoint.id]))
+                hash_including(endpoint_id: endpoint.id))
       end
 
       context "with coordinator managers with webhook endpoints configured" do
@@ -54,13 +54,19 @@ RSpec.describe Orders::WebhookService do
           coordinator.users << user2
         end
 
-        it "enqueues a delivery for every unique configured endpoint" do
-          user1.webhook_endpoints.order_balance_due.create!(url: "http://coordinator.payment.url")
+        it "enqueues a delivery for every configured endpoint, even with the same url" do
+          shared_endpoint = user1.webhook_endpoints.order_balance_due.create!(
+            url: "http://coordinator.payment.url"
+          )
           user2.webhook_endpoints.order_balance_due.create!(url: "http://user2.payment.url")
 
           expect{ subject }
             .to enqueue_job(WebhookDeliveryJob)
-            .with("http://coordinator.payment.url", "order.balance_due", any_args)
+            .with("http://coordinator.payment.url", "order.balance_due", anything,
+                  hash_including(endpoint_id: endpoint.id))
+            .and enqueue_job(WebhookDeliveryJob)
+            .with("http://coordinator.payment.url", "order.balance_due", anything,
+                  hash_including(endpoint_id: shared_endpoint.id))
             .and enqueue_job(WebhookDeliveryJob)
             .with("http://user2.payment.url", "order.balance_due", any_args)
         end
@@ -97,7 +103,7 @@ RSpec.describe Orders::WebhookService do
                                  "id" => chosen_payment.payment_method.id,
                                  "name" => chosen_payment.payment_method.name
                                }),
-                hash_including(endpoint_ids: [endpoint.id]))
+                hash_including(endpoint_id: endpoint.id))
       end
     end
 

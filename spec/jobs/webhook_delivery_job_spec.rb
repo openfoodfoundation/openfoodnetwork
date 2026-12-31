@@ -36,12 +36,11 @@ RSpec.describe WebhookDeliveryJob do
   end
 
   describe "signature" do
-    subject { WebhookDeliveryJob.new(url, event, data, at:, endpoint_ids:) }
+    subject { WebhookDeliveryJob.new(url, event, data, at:, endpoint_id: endpoint.id) }
 
     let(:endpoint) {
       create(:user).webhook_endpoints.create!(url:, webhook_type: "order_cycle_opened")
     }
-    let(:endpoint_ids) { [endpoint.id] }
     let(:body_json) {
       { id: subject.job_id, event:, at: at.to_s, data: }.to_json
     }
@@ -80,34 +79,21 @@ RSpec.describe WebhookDeliveryJob do
       )
     end
 
-    context "with two endpoints configured for the same url" do
-      let(:other_endpoint) {
-        create(:user).webhook_endpoints.create!(url:, webhook_type: "order_cycle_opened")
-      }
-      let(:endpoint_ids) { [endpoint.id, other_endpoint.id] }
-
-      it "sends a signature for each secret" do
-        timestamp = freeze_time do
-          subject.perform_now
-          Time.zone.now.to_i
-        end
-
-        signatures = [
-          signature_of(secret: endpoint.secret, timestamp:),
-          signature_of(secret: other_endpoint.secret, timestamp:),
-        ]
-
-        expect(
-          a_request(:post, url).with(headers: { "webhook-signature" => signatures.join(" ") })
-        ).to have_been_made.once
-      end
-    end
-
     context "with an endpoint which has no secret" do
       before do
         # Endpoints created before signing was introduced have no secret.
         WebhookEndpoint.where(id: endpoint.id).update_all(secret: nil)
       end
+
+      it "sends an unsigned delivery" do
+        subject.perform_now
+
+        expect(a_request(:post, url).with { |request| !signed?(request) }).to have_been_made
+      end
+    end
+
+    context "with an endpoint deleted after the delivery was queued" do
+      before { endpoint.destroy! }
 
       it "sends an unsigned delivery" do
         subject.perform_now

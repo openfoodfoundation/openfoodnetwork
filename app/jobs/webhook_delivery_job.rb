@@ -13,7 +13,7 @@ class WebhookDeliveryJob < ApplicationJob
 
   queue_as :default
 
-  def perform(url, event, payload, at: Time.zone.now, endpoint_ids: [])
+  def perform(url, event, payload, at: Time.zone.now, endpoint_id: nil)
     body = {
       id: job_id,
       event:,
@@ -21,11 +21,9 @@ class WebhookDeliveryJob < ApplicationJob
       data: payload,
     }
 
-    # Secrets sign the delivery, so they must not be job arguments, which would
-    # store them in the job queue. We load them here instead, one per endpoint
-    # receiving this delivery.
-    endpoints = WebhookEndpoint.where(id: endpoint_ids).order(:id)
-    secrets = endpoints.filter_map { |endpoint| endpoint.secret.presence }
+    # The secret signs the delivery, so it must not be a job argument, which
+    # would store it in the job queue. We load it here instead.
+    secret = WebhookEndpoint.find_by(id: endpoint_id)&.secret
 
     # Request user-submitted url, preventing any private connections being made
     # (SSRF).
@@ -35,11 +33,11 @@ class WebhookDeliveryJob < ApplicationJob
     # but they're not as comprehensive and so unnecessary here. Simply
     # momentarily opening sockets probably can't cause DoS or other damage.
     PrivateAddressCheck.only_public_connections do
-      notify_endpoint(url, body, secrets)
+      notify_endpoint(url, body, secret)
     end
   end
 
-  def notify_endpoint(url, body, secrets = [])
+  def notify_endpoint(url, body, secret = nil)
     json = body.to_json
 
     connection = Faraday.new(
@@ -47,7 +45,7 @@ class WebhookDeliveryJob < ApplicationJob
       headers: {
         'User-Agent' => 'openfoodnetwork_webhook/1.0',
         'Content-Type' => 'application/json',
-      }.merge(signature_headers(body[:id], json, secrets))
+      }.merge(signature_headers(body[:id], json, secret))
     )
     response = connection.post(url, json)
 
@@ -62,18 +60,15 @@ class WebhookDeliveryJob < ApplicationJob
 
   # Headers defined by the Standard Webhooks specification. A delivery without a
   # secret can't be signed and carries none of these headers.
-  def signature_headers(id, body, secrets)
-    return {} if secrets.empty?
+  def signature_headers(id, body, secret)
+    return {} if secret.blank?
 
     timestamp = Time.zone.now.to_i
-    signatures = secrets.map do |secret|
-      WebhookSignature.generate(secret:, id:, timestamp:, body:)
-    end
 
     {
       "webhook-id" => id,
       "webhook-timestamp" => timestamp.to_s,
-      "webhook-signature" => signatures.join(" "),
+      "webhook-signature" => WebhookSignature.generate(secret:, id:, timestamp:, body:),
     }
   end
 end

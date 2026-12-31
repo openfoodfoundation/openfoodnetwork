@@ -44,7 +44,7 @@ class WebhookEndpointsController < BaseController
 
     if event
       WebhookDeliveryJob.perform_later(@webhook_endpoint.url, event, payload,
-                                       at: Time.zone.now, endpoint_ids: [@webhook_endpoint.id])
+                                       at: Time.zone.now, endpoint_id: @webhook_endpoint.id)
       flash[:success] = t(".success")
     else
       flash[:error] = t(".unsupported")

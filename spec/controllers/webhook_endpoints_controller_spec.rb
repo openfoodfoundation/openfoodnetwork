@@ -133,7 +133,7 @@ RSpec.describe WebhookEndpointsController do
     it "enqueus a webhook job" do
       expect { subject }.to enqueue_job(WebhookDeliveryJob).exactly(1).times
         .with("https://url", "payment.completed", anything,
-              hash_including(endpoint_ids: [webhook_endpoint.id]))
+              hash_including(endpoint_id: webhook_endpoint.id))
     end
 
     it "shows a success mesage" do
@@ -150,7 +150,7 @@ RSpec.describe WebhookEndpointsController do
       it "enqueues a webhook job with the order balance due test data" do
         expect { subject }.to enqueue_job(WebhookDeliveryJob).exactly(1).times
           .with("https://url", "order.balance_due", anything,
-                hash_including(endpoint_ids: [webhook_endpoint.id]))
+                hash_including(endpoint_id: webhook_endpoint.id))
       end
 
       it "describes the payload an integration will receive" do

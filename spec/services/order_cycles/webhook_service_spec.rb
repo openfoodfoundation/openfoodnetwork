@@ -113,11 +113,15 @@ RSpec.describe OrderCycles::WebhookService do
           distributor_owner.webhook_endpoints.order_cycle_opened.create!(url: "http://shared_url")
         }
 
-        it "creates one delivery carrying the id of each endpoint" do
+        it "creates one delivery for each endpoint" do
           expect{ subject }
-            .to enqueue_job(WebhookDeliveryJob).exactly(1).times
+            .to enqueue_job(WebhookDeliveryJob).exactly(2).times
+          expect(WebhookDeliveryJob).to have_been_enqueued
             .with("http://shared_url", "order_cycle.opened", anything,
-                  hash_including(at:, endpoint_ids: [owner_endpoint.id, distributor_endpoint.id]))
+                  hash_including(at:, endpoint_id: owner_endpoint.id))
+          expect(WebhookDeliveryJob).to have_been_enqueued
+            .with("http://shared_url", "order_cycle.opened", anything,
+                  hash_including(at:, endpoint_id: distributor_endpoint.id))
         end
       end
 

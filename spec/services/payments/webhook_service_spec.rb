@@ -21,7 +21,7 @@ RSpec.describe Payments::WebhookService do
         expect{ subject }
           .to enqueue_job(WebhookDeliveryJob).exactly(1).times
           .with("http://coordinator.payment.url", "payment.completed", anything,
-                hash_including(endpoint_ids: [endpoint.id]))
+                hash_including(endpoint_id: endpoint.id))
       end
 
       it "creates webhook payload with payment details" do
@@ -93,28 +93,20 @@ RSpec.describe Payments::WebhookService do
             .with("http://user2.payment.url", "payment.completed", any_args)
         end
 
-        context "wiht duplicate webhook endpoints configured" do
-          it "calls each unique configured endpoint" do
-            user1.webhook_endpoints.payment_status.create!(url: "http://coordinator.payment.url")
-            user2.webhook_endpoints.payment_status.create!(url: "http://user2.payment.url")
-
-            expect{ subject }
-              .to enqueue_job(WebhookDeliveryJob)
-              .with("http://coordinator.payment.url", "payment.completed", any_args)
-              .and enqueue_job(WebhookDeliveryJob)
-              .with("http://user2.payment.url", "payment.completed", any_args)
-          end
-
-          it "passes the ids of every endpoint configured for a url" do
+        context "with endpoints configured for the same url" do
+          it "creates one delivery for each endpoint" do
             shared_endpoint = user1.webhook_endpoints.payment_status.create!(
               url: "http://coordinator.payment.url"
             )
-            user2.webhook_endpoints.payment_status.create!(url: "http://user2.payment.url")
 
-            expect{ subject }
-              .to enqueue_job(WebhookDeliveryJob)
+            subject
+
+            expect(WebhookDeliveryJob).to have_been_enqueued
               .with("http://coordinator.payment.url", "payment.completed", anything,
-                    hash_including(endpoint_ids: [endpoint.id, shared_endpoint.id]))
+                    hash_including(endpoint_id: endpoint.id))
+            expect(WebhookDeliveryJob).to have_been_enqueued
+              .with("http://coordinator.payment.url", "payment.completed", anything,
+                    hash_including(endpoint_id: shared_endpoint.id))
           end
         end
       end
