@@ -1,6 +1,8 @@
 # frozen_string_literal: false
 
 class Enterprise < ApplicationRecord
+  include AttachmentChangesValidation
+
   SELLS = %w(unspecified none own any).freeze
   SHOPFRONT_PRODUCT_DISPLAYS = %w(list grid).freeze
   ENTERPRISE_SEARCH_RADIUS = 100
@@ -515,13 +517,6 @@ class Enterprise < ApplicationRecord
   end
 
   private
-
-  # True when the named attachment was added, replaced or removed in the current
-  # save. Used to skip validation (and the blob download it triggers) for
-  # attachments that have not changed. See issue #14801.
-  def attachment_changed?(name)
-    attachment_changes.key?(name.to_s)
-  end
 
   def validate_white_label_logo_link
     return if white_label_logo.blank?
