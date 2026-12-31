@@ -556,7 +556,6 @@ en:
   welcome_to: "Welcome to"
   site_meta_description: "We begin from the ground up. With farmers and growers ready to tell their stories proudly and truly. With distributors ready to connect people with products fairly and honestly. With buyers who believe that better weekly shopping decisions can…"
   search_by_name: Search by name or suburb...
-  producers: 'Australian Producers'
   producers_join: Australian producers are now welcome to join the Open Food Network. #FIXME
   charges_sales_tax: Charges GST?
   business_address: "Business Address"
@@ -3578,7 +3577,6 @@ en:
   report_header_total_excl_fees_and_tax: "Total excl. fees and tax (%{currency_symbol})"
   report_header_temp_controlled: TempControlled?
   report_header_shipment_state: "Shipment State"
-  report_header_shipping_method: "Shipping Method"
   report_header_is_producer: Producer?
   report_header_not_confirmed: Not Confirmed
   report_header_gst_on_income: GST on Income
@@ -4153,9 +4151,6 @@ en:
     plant:
       one: "plant"
       other: "plants"
-    bundle:
-      one: "bundle"
-      other: "bundles"
     bulb:
       one: "bulb"
       other: "bulbs"
@@ -4951,7 +4946,6 @@ en:
           display_name_placeholder: 'eg. Tomatoes'
           unit_scale: "Unit scale"
           unit: Unit
-          price: Price
           unit_value: Unit value
           variant_category: Category
         autocomplete:
