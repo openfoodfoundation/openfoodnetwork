@@ -8,6 +8,8 @@
 # a sale session with many offers doesn't query them again for every variant.
 class CycleOfferBuilder
   def initialize(distributor, order_cycle)
+    @distributor = distributor
+    @order_cycle = order_cycle
     @variant_scoper = OpenFoodNetwork::ScopeVariantToHub.new(distributor)
     @enterprise_fee_calculator = OpenFoodNetwork::EnterpriseFeeCalculator.new(
       distributor, order_cycle
@@ -39,10 +41,14 @@ class CycleOfferBuilder
 
   private
 
-  # The price shown in the shop: the variant price, which the distributor's
-  # override can replace, plus the per-item enterprise fees of the cycle.
-  # Fees per order and shipping fees are not part of a unit price.
+  # The price shown in the shop, computed by the same presenter: the variant
+  # price, which the distributor's override can replace, plus the per-item
+  # enterprise fees of the cycle. Fees per order and shipping fees are not part
+  # of a unit price.
   def price(variant)
-    variant.price + @enterprise_fee_calculator.indexed_fees_for(variant)
+    VariantPresenter.new(
+      variant:, distributor: @distributor, order_cycle: @order_cycle,
+      enterprise_fee_calculator: @enterprise_fee_calculator,
+    ).price_with_fees
   end
 end
