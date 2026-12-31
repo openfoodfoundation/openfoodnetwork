@@ -26,6 +26,11 @@ class WebhookEndpointsController < BaseController
   end
 
   def regenerate_secret
+    unless WebhookEndpoint.signing_available?
+      flash[:error] = t('.unavailable')
+      return redirect_to redirect_path
+    end
+
     # Endpoints created before signing was introduced have no secret to replace.
     replacing = @webhook_endpoint.secret.present?
     @webhook_endpoint.generate_secret

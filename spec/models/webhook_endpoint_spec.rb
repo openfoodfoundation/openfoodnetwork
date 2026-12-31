@@ -9,6 +9,25 @@ RSpec.describe WebhookEndpoint do
     }
   end
 
+  describe ".signing_available?" do
+    it "is true when database encryption is configured" do
+      expect(described_class.signing_available?).to be true
+    end
+
+    it "is false without an encryption key" do
+      allow(ActiveRecord::Encryption.config).to receive(:primary_key)
+        .and_raise(ActiveRecord::Encryption::Errors::Configuration)
+
+      expect(described_class.signing_available?).to be false
+    end
+
+    it "is false without a key derivation salt" do
+      allow(ActiveRecord::Encryption.config).to receive(:key_derivation_salt).and_return(nil)
+
+      expect(described_class.signing_available?).to be false
+    end
+  end
+
   describe "secret" do
     subject(:endpoint) {
       create(:user).webhook_endpoints.create!(url: "https://url",
@@ -53,6 +72,14 @@ RSpec.describe WebhookEndpoint do
       endpoint.save!
 
       expect(endpoint.reload.secret).not_to eq old_secret
+    end
+
+    context "when signing isn't available" do
+      before { allow(described_class).to receive(:signing_available?).and_return(false) }
+
+      it "creates the endpoint without a secret" do
+        expect(endpoint.reload.secret).to be_nil
+      end
     end
   end
 end

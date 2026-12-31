@@ -2,7 +2,10 @@
   %hr
   %h3= t('.title')
   %p= t('.description')
-  %p= t('.signature_description_html')
+  - if WebhookEndpoint.signing_available?
+    %p= t('.signature_description_html')
+  - else
+    .alert-box.warning#webhook_signing_unavailable= t('.signing_unavailable')
 
   %table{width: "100%"}
     %thead

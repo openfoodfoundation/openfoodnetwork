@@ -144,4 +144,35 @@ RSpec.describe "Developer Settings" do
       end
     end
   end
+
+  describe "when database encryption isn't configured" do
+    let(:user) { create(:user, show_api_key_view: true) }
+
+    before do
+      # Instances without encryption keys can't store secrets.
+      allow(WebhookEndpoint).to receive(:signing_available?).and_return(false)
+      login_as user
+      visit "/account"
+      find("a", text: "DEVELOPER SETTINGS").click
+    end
+
+    it "warns that deliveries are not signed and still creates endpoints" do
+      within "#webhook_endpoints" do
+        expect(page).to have_content "Webhook signing is not available on this server"
+        expect(page).not_to have_content "Each delivery is signed"
+
+        within(:table_row, ["Order Cycle Opened"]) do
+          fill_in "order_cycle_opened_webhook_endpoint_url", with: "https://url"
+          click_button "Create"
+        end
+      end
+
+      expect(page.document).to have_content "Webhook endpoint successfully created"
+      within(:table_row, ["Order Cycle Opened"]) do
+        expect(page).to have_content "https://url"
+        expect(page).not_to have_button "Generate secret"
+      end
+      expect(user.webhook_endpoints.first.secret).to be_nil
+    end
+  end
 end

@@ -4277,6 +4277,7 @@ en:
       generated: Webhook secret generated. Receivers need it to verify deliveries.
       replaced: Webhook secret replaced. Receivers need the new secret to verify deliveries.
       error: Webhook secret failed to generate
+      unavailable: Webhook signing is not available on this server.
     test:
       success: Some test data will be sent to the webhook url
       unsupported: There is no test data for this webhook type
@@ -5145,6 +5146,7 @@ en:
         title: Webhook Endpoints
         description: Events in the system may trigger webhooks to external systems.
         signature_description_html: 'Each delivery is signed with the secret of the endpoint it is sent to, so that you can verify it really comes from this server, following the <a href="https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md" target="_blank" rel="noopener">Standard Webhooks</a> specification.'
+        signing_unavailable: "Webhook signing is not available on this server: database encryption is not configured, so secrets can't be stored. Webhooks are still delivered, but without a signature. Please ask the administrator of this server to configure database encryption."
         event_type:
           header: Event type
         url:

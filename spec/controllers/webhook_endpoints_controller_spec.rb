@@ -113,6 +113,14 @@ RSpec.describe WebhookEndpointsController do
       expect(response).to redirect_to "/account#/developer_settings"
     end
 
+    it "refuses when signing isn't available" do
+      allow(WebhookEndpoint).to receive(:signing_available?).and_return(false)
+
+      expect { subject }.not_to change { webhook_endpoint.reload.secret }
+      expect(flash[:error]).to eq "Webhook signing is not available on this server."
+      expect(response).to redirect_to "/account#/developer_settings"
+    end
+
     it "only changes the current user's endpoints" do
       other_endpoint = create(:user).webhook_endpoints.create!(
         url: "https://other.url", webhook_type: "order_cycle_opened"

@@ -16,12 +16,14 @@
     %td= t("components.webhook_endpoint_form.event_types.#{webhook_type}")
     %td= webhook_endpoint.url
     %td
-      - if webhook_endpoint.secret.present?
-        = text_field_tag secret_field_name(webhook_endpoint), webhook_endpoint.secret, disabled: true, class: "title"
-      = button_to helpers.webhook_endpoint_regenerate_secret_account_path(webhook_endpoint),
-                  class: "tiny no-margin",
-                  data: secret_action_data(webhook_endpoint) do
-        = secret_action_label(webhook_endpoint)
+      -# Without encryption keys, secrets can be neither read nor stored.
+      - if signing_available?
+        - if webhook_endpoint.secret.present?
+          = text_field_tag secret_field_name(webhook_endpoint), webhook_endpoint.secret, disabled: true, class: "title"
+        = button_to helpers.webhook_endpoint_regenerate_secret_account_path(webhook_endpoint),
+                    class: "tiny no-margin",
+                    data: secret_action_data(webhook_endpoint) do
+          = secret_action_label(webhook_endpoint)
     %td.actions.endpoints-actions
       - if webhook_endpoint.persisted?
         = button_to helpers.account_webhook_endpoint_path(webhook_endpoint), method: :delete,

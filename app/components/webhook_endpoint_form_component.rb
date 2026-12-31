@@ -15,6 +15,10 @@ class WebhookEndpointFormComponent < ViewComponent::Base
     webhook_type.in?(%w(payment_status_changed order_balance_due))
   end
 
+  def signing_available?
+    WebhookEndpoint.signing_available?
+  end
+
   # The name of the read-only field showing the endpoint's secret.
   def secret_field_name(webhook_endpoint)
     "webhook_endpoint_secret_#{webhook_endpoint.id}"
