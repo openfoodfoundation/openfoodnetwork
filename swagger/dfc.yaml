@@ -1721,10 +1721,10 @@ paths:
     get:
       summary: List SaleSessions
       description: |
-        Lists the order cycles of this shop that accept orders now, one sale session each.
-        An offer lists a variant at the price a buyer pays in the cycle: the shop's price
-        plus the per-item enterprise fees of the cycle. Fees per order and shipping are not
-        included.
+        Lists the order cycles of this shop that accept orders now, one sale session each,
+        in a DFC v2 container. An offer lists a variant at the price a buyer pays in the
+        cycle: the shop's price plus the per-item enterprise fees of the cycle. Fees per
+        order and shipping are not included. This endpoint answers in DFC v2 only.
       security:
       - oidc_token: []
       tags:
@@ -1733,12 +1733,15 @@ paths:
         '200':
           description: success
           content:
-            application/json; charset=utf-8:
+            application/ld+json; profile="dfc-v2"; charset=utf-8:
               examples:
                 success:
                   value:
-                    "@context": https://w3id.org/dfc/ontology/context/context_1.16.0.json
+                    "@context": https://w3id.org/dfc/ontology/context/context_2.0.0.json
                     "@graph":
+                    - "@id": http://test.host/api/dfc/enterprises/10000/sale_sessions
+                      "@type": ldp:Container
+                      ldp:contains: http://test.host/api/dfc/enterprises/10000/sale_sessions/40000
                     - "@id": http://test.host/api/dfc/enterprises/10000/sale_sessions/40000
                       "@type": dfc-b:SaleSession
                       dfc-b:beginDate: Thu Nov 19 2026 22:00:00 UTC
@@ -1761,9 +1764,6 @@ paths:
                         dfc-b:hasUnit: dfc-m:Gram
                         dfc-b:value: 1.0
                       dfc-b:referencedBy: http://test.host/api/dfc/enterprises/10001/catalog_items/20001
-                      dfc-b:isVariantOf: http://test.host/api/dfc/product_groups/90000
-                      ofn:spree_product_id: 90000
-                      ofn:spree_product_uri: http://test.host/api/dfc/enterprises/10001?spree_product_id=90000
         '401':
           description: unauthorized
         '404':
@@ -1785,7 +1785,7 @@ paths:
       description: |
         Shows any order cycle this shop distributes, open or not. A sale session has no
         status: `dfc-b:beginDate` and `dfc-b:endDate` tell whether the cycle accepts
-        orders. A cycle without dates has neither.
+        orders. A cycle without dates has neither. This endpoint answers in DFC v2 only.
       security:
       - oidc_token: []
       tags:
@@ -1794,11 +1794,11 @@ paths:
         '200':
           description: success
           content:
-            application/json; charset=utf-8:
+            application/ld+json; profile="dfc-v2"; charset=utf-8:
               examples:
                 success:
                   value:
-                    "@context": https://w3id.org/dfc/ontology/context/context_1.16.0.json
+                    "@context": https://w3id.org/dfc/ontology/context/context_2.0.0.json
                     "@graph":
                     - "@id": http://test.host/api/dfc/enterprises/10000/sale_sessions/40000
                       "@type": dfc-b:SaleSession
@@ -1822,9 +1822,6 @@ paths:
                         dfc-b:hasUnit: dfc-m:Gram
                         dfc-b:value: 1.0
                       dfc-b:referencedBy: http://test.host/api/dfc/enterprises/10001/catalog_items/20001
-                      dfc-b:isVariantOf: http://test.host/api/dfc/product_groups/90000
-                      ofn:spree_product_id: 90000
-                      ofn:spree_product_uri: http://test.host/api/dfc/enterprises/10001?spree_product_id=90000
         '401':
           description: unauthorized
         '404':

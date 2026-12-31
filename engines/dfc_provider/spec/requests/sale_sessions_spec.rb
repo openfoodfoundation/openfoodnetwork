@@ -3,7 +3,7 @@
 require_relative "../swagger_helper"
 
 RSpec.describe "SaleSessions", swagger_doc: "dfc.yaml" do
-  let(:Accept) { "application/json" }
+  let(:Accept) { "application/ld+json" }
   let(:Authorization) { nil }
   let(:user) { create(:oidc_user, id: 12_345) }
   let(:hub) {
@@ -50,18 +50,19 @@ RSpec.describe "SaleSessions", swagger_doc: "dfc.yaml" do
 
     get "List SaleSessions" do
       description <<~MARKDOWN
-        Lists the order cycles of this shop that accept orders now, one sale session each.
-        An offer lists a variant at the price a buyer pays in the cycle: the shop's price
-        plus the per-item enterprise fees of the cycle. Fees per order and shipping are not
-        included.
+        Lists the order cycles of this shop that accept orders now, one sale session each,
+        in a DFC v2 container. An offer lists a variant at the price a buyer pays in the
+        cycle: the shop's price plus the per-item enterprise fees of the cycle. Fees per
+        order and shipping are not included. This endpoint answers in DFC v2 only.
       MARKDOWN
-      produces "application/json"
+      produces "application/ld+json"
       security [{ oidc_token: [] }]
 
       response "200", "success" do
         let(:enterprise_id) { 10_000 }
 
         run_test! do
+          expect(response.body).to include "context_2.0.0", "ldp:Container"
           expect(response.body).to include "dfc-b:SaleSession", "sale_sessions/40000"
           expect(response.body).to include "sale_sessions/40000/offers/20001"
           expect(response.body).to include "dfc-b:hasPrice"
@@ -120,9 +121,9 @@ RSpec.describe "SaleSessions", swagger_doc: "dfc.yaml" do
       description <<~MARKDOWN
         Shows any order cycle this shop distributes, open or not. A sale session has no
         status: `dfc-b:beginDate` and `dfc-b:endDate` tell whether the cycle accepts
-        orders. A cycle without dates has neither.
+        orders. A cycle without dates has neither. This endpoint answers in DFC v2 only.
       MARKDOWN
-      produces "application/json"
+      produces "application/ld+json"
       security [{ oidc_token: [] }]
 
       response "200", "success" do

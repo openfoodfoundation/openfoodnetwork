@@ -12,6 +12,10 @@ module DfcProvider
   class SaleSessionsController < DfcProvider::ApplicationController
     before_action :check_enterprise
 
+    # A new endpoint, so it only speaks DFC v2: there is no older client to
+    # keep compatible, and one format is less to maintain.
+    before_action { @profile = "dfc-v2" }
+
     def index
       require_permission "ReadProducts"
 

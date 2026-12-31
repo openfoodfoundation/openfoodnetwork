@@ -369,17 +369,34 @@ RSpec.describe "SaleSessions" do
     end
   end
 
-  describe "in DFC v2 format" do
-    let(:v2_headers) { { "Accept" => 'application/ld+json; profile="dfc-v2"' } }
+  describe "in DFC v2 only" do
+    let(:v2_context) { "https://w3id.org/dfc/ontology/context/context_2.0.0.json" }
 
     it "lists the sessions in a container" do
-      get sale_sessions_url, headers: v2_headers
+      get sale_sessions_url
 
       container = nodes("ldp:Container").first
 
+      expect(response.content_type).to include "dfc-v2"
+      expect(json["@context"]).to eq v2_context
       expect(container["ldp:contains"]).to eq session_url
       expect(sale_sessions.first["dfc-b:lists"]).to eq "#{session_url}/offers/#{variant.id}"
       expect(price_of).to eq 10
+    end
+
+    it "shows one session without a container" do
+      get "#{sale_sessions_url}/#{order_cycle.id}"
+
+      expect(json["@context"]).to eq v2_context
+      expect(nodes("ldp:Container")).to be_empty
+      expect(session_ids).to eq [session_url]
+    end
+
+    it "answers in DFC v2 when the client asks for another profile" do
+      get sale_sessions_url, headers: { "Accept" => 'application/ld+json; profile="dfc-v1.16"' }
+
+      expect(response.content_type).to include "dfc-v2"
+      expect(json["@context"]).to eq v2_context
     end
   end
 end
