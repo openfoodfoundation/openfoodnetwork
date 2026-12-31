@@ -28,7 +28,7 @@ class WebhookEndpointsController < BaseController
   def regenerate_secret
     # Endpoints created before signing was introduced have no secret to replace.
     replacing = @webhook_endpoint.secret.present?
-    @webhook_endpoint.regenerate_secret
+    @webhook_endpoint.generate_secret
 
     if @webhook_endpoint.save
       flash[:success] = replacing ? t('.replaced') : t('.generated')

@@ -19,22 +19,10 @@ class WebhookEndpoint < ApplicationRecord
   scope :payment_status, -> { where(webhook_type: "payment_status_changed") }
   scope :order_balance_due, -> { where(webhook_type: "order_balance_due") }
 
-  # Endpoints created before signing was introduced have no secret yet, so the
-  # user can generate one here.
-  def self.generate_secret
-    "#{SECRET_PREFIX}#{Base64.strict_encode64(SecureRandom.bytes(32))}"
-  end
-
-  # Replace the secret. Receivers need the new secret to keep verifying
-  # deliveries, so the old one is useless as soon as this is saved.
-  def regenerate_secret
-    self.secret = self.class.generate_secret
-  end
-
-  private
-
-  # Every new endpoint gets a secret, never one supplied by the creator.
+  # A new secret to sign deliveries with. On create, it replaces any secret
+  # given by the creator. Later, it replaces the current secret: receivers need
+  # the new one to keep verifying deliveries.
   def generate_secret
-    self.secret = self.class.generate_secret
+    self.secret = "#{SECRET_PREFIX}#{Base64.strict_encode64(SecureRandom.bytes(32))}"
   end
 end

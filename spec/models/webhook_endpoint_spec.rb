@@ -46,10 +46,10 @@ RSpec.describe WebhookEndpoint do
       expect(endpoint.secret).not_to eq "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
     end
 
-    it "regenerates into a new secret" do
+    it "replaces the secret with a new one" do
       old_secret = endpoint.secret
 
-      endpoint.regenerate_secret
+      endpoint.generate_secret
       endpoint.save!
 
       expect(endpoint.reload.secret).not_to eq old_secret
