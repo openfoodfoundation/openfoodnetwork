@@ -48,6 +48,41 @@ RSpec.describe EnterpriseGroup do
     it { is_expected.to have_one_attached :logo }
   end
 
+  describe "attachment validation" do
+    let(:enterprise_group) { create(:enterprise_group) }
+    let(:invalid_file) { Rack::Test::UploadedFile.new('spec/fixtures/files/logo.bmp', 'image/bmp') }
+
+    shared_examples "an attachment validated only when changed" do |attachment|
+      context "when the #{attachment} has not changed" do
+        before do
+          # Persist an already-invalid attachment, bypassing validation, to
+          # mimic a pre-existing problematic blob
+          enterprise_group.public_send(attachment).attach(invalid_file)
+          enterprise_group.save!(validate: false)
+          enterprise_group.reload
+        end
+
+        it "does not re-validate the unchanged #{attachment} on an unrelated update" do
+          expect(enterprise_group.attachment_changes).to be_empty
+          expect(enterprise_group.update(name: 'New name')).to be true
+        end
+      end
+
+      context "when the #{attachment} is changed" do
+        it "runs the #{attachment} validation on the new file" do
+          enterprise_group.public_send(attachment).attach(invalid_file)
+
+          expect(enterprise_group.attachment_changes).to have_key(attachment.to_s)
+          expect(enterprise_group).not_to be_valid
+          expect(enterprise_group.errors[attachment]).to be_present
+        end
+      end
+    end
+
+    it_behaves_like "an attachment validated only when changed", :logo
+    it_behaves_like "an attachment validated only when changed", :promo_image
+  end
+
   describe "relations" do
     it "habtm enterprises" do
       e = create(:supplier_enterprise)

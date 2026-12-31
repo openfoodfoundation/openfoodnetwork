@@ -4,6 +4,7 @@ require 'open_food_network/locking'
 
 class EnterpriseGroup < ApplicationRecord
   include PermalinkGenerator
+  include AttachmentChangesValidation
 
   acts_as_list
 
@@ -30,10 +31,12 @@ class EnterpriseGroup < ApplicationRecord
 
   validates :logo,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES
+            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+            if: -> { attachment_changed?(:logo) }
   validates :promo_image,
             processable_file: true,
-            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES
+            content_type: ::Spree::Image::ACCEPTED_CONTENT_TYPES,
+            if: -> { attachment_changed?(:promo_image) }
 
   scope :by_position, -> { order('position ASC') }
   scope :on_front_page, -> { where(on_front_page: true) }
