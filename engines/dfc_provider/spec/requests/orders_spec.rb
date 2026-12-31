@@ -324,10 +324,11 @@ RSpec.describe "Orders", swagger_doc: "dfc.yaml" do
 
     get "List Orders" do
       description <<~MARKDOWN
-        Lists the orders placed with this enterprise, with their lines in the same graph.
-        Carts that nobody has placed yet are not listed.
+        Lists the orders placed with this enterprise in a DFC v2 container, with their
+        lines in the same graph. Carts that nobody has placed yet are not listed.
+        This endpoint answers in DFC v2 only.
       MARKDOWN
-      produces "application/json"
+      produces "application/ld+json"
       security [{ oidc_token: [] }]
 
       parameter name: :page, in: :query, type: :integer, required: false,
@@ -365,6 +366,7 @@ RSpec.describe "Orders", swagger_doc: "dfc.yaml" do
             normalise_ids(orders.first)
             normalise_ids(orders.last, offset: orders.first.line_items.count)
 
+            expect(response.body).to include "context_2.0.0", "ldp:Container"
             expect(response.body).to include "dfc-b:Order", "orders/11000", "orders/11001"
             line_urls = orders.map do |ofn_order|
               "orders/#{ofn_order.id}/OrderLines/#{ofn_order.line_items.first.id}"
@@ -375,7 +377,8 @@ RSpec.describe "Orders", swagger_doc: "dfc.yaml" do
 
         context "without orders" do
           run_test! do
-            expect(response.body).to be_empty
+            expect(response.body).to include '"@type":"ldp:Container"'
+            expect(response.body).not_to include "ldp:contains"
           end
         end
       end

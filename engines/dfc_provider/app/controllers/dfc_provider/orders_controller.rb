@@ -13,8 +13,13 @@ module DfcProvider
 
     before_action :check_enterprise
 
+    # The list is new, so it only speaks DFC v2: there is no older client to
+    # keep compatible, and one format is less to maintain. The other actions
+    # keep answering DFC v1 unless the client asks for v2.
+    before_action(only: :index) { @profile = "dfc-v2" }
+
     # Lists the orders placed with this enterprise, as the same subjects that
-    # `show` returns, all in one graph. Listing them requires the ReadOrders
+    # `show` returns, in an LDP container. Listing them requires the ReadOrders
     # scope.
     #
     # `page` and `per_page` paginate the list: 25 orders per page unless the
@@ -97,9 +102,7 @@ module DfcProvider
       scope = current_enterprise.distributed_orders.complete
         .includes(:order_cycle, line_items: { variant: VARIANT_INCLUDES })
         .order(:id)
-      return scope if updated_since.nil?
-
-      scope.where(updated_at: updated_since..)
+      updated_since ? scope.where(updated_at: updated_since..) : scope
     end
 
     # `Time.zone.parse` returns nil for what it can't read and raises for a

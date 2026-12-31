@@ -1317,8 +1317,9 @@ paths:
     get:
       summary: List Orders
       description: |
-        Lists the orders placed with this enterprise, with their lines in the same graph.
-        Carts that nobody has placed yet are not listed.
+        Lists the orders placed with this enterprise in a DFC v2 container, with their
+        lines in the same graph. Carts that nobody has placed yet are not listed.
+        This endpoint answers in DFC v2 only.
       security:
       - oidc_token: []
       parameters:
@@ -1346,12 +1347,17 @@ paths:
         '200':
           description: success
           content:
-            application/json; charset=utf-8:
+            application/ld+json; profile="dfc-v2"; charset=utf-8:
               examples:
                 with two orders:
                   value:
-                    "@context": https://w3id.org/dfc/ontology/context/context_1.16.0.json
+                    "@context": https://w3id.org/dfc/ontology/context/context_2.0.0.json
                     "@graph":
+                    - "@id": http://test.host/api/dfc/enterprises/10000/orders
+                      "@type": ldp:Container
+                      ldp:contains:
+                      - http://test.host/api/dfc/enterprises/10000/orders/11000
+                      - http://test.host/api/dfc/enterprises/10000/orders/11001
                     - "@id": http://test.host/api/dfc/enterprises/10000/orders/11000
                       "@type": dfc-b:Order
                       dfc-b:hasPart: http://test.host/api/dfc/enterprises/10000/orders/11000/OrderLines/10001
@@ -1395,9 +1401,6 @@ paths:
                         dfc-b:hasUnit: dfc-m:Gram
                         dfc-b:value: 1.0
                       dfc-b:referencedBy: http://test.host/api/dfc/enterprises/10000/catalog_items/10001
-                      dfc-b:isVariantOf: http://test.host/api/dfc/product_groups/90000
-                      ofn:spree_product_id: 90000
-                      ofn:spree_product_uri: http://test.host/api/dfc/enterprises/10000?spree_product_id=90000
                     - "@id": http://test.host/api/dfc/enterprises/10000/supplied_products/20002
                       "@type": dfc-b:SuppliedProduct
                       dfc-b:name: Pear - 1g
@@ -1407,11 +1410,13 @@ paths:
                         dfc-b:hasUnit: dfc-m:Gram
                         dfc-b:value: 1.0
                       dfc-b:referencedBy: http://test.host/api/dfc/enterprises/10000/catalog_items/10002
-                      dfc-b:isVariantOf: http://test.host/api/dfc/product_groups/90001
-                      ofn:spree_product_id: 90001
-                      ofn:spree_product_uri: http://test.host/api/dfc/enterprises/10000?spree_product_id=90001
                     - "@id": http://test.host/api/dfc/enterprises/10000/SalesSession/#
                       "@type": dfc-b:SaleSession
+                without orders:
+                  value:
+                    "@context": https://w3id.org/dfc/ontology/context/context_2.0.0.json
+                    "@id": http://test.host/api/dfc/enterprises/10000/orders
+                    "@type": ldp:Container
         '400':
           description: bad request
         '401':

@@ -10,7 +10,6 @@ RSpec.describe "Orders index" do
   let(:enterprise) { create(:distributor_enterprise, owner: user) }
   let(:variant) { create(:variant, enterprise:, on_demand: false, on_hand: 10) }
   let(:orders_url) { "/api/dfc/enterprises/#{enterprise.id}/orders" }
-  let(:v2_headers) { { "Accept" => 'application/ld+json; profile="dfc-v2"' } }
 
   before { login_as user }
 
@@ -26,13 +25,17 @@ RSpec.describe "Orders index" do
   end
 
   # Rails doesn't parse `application/ld+json` responses (see the "JSON LD"
-  # shared context), so we read the DFC v2 body ourselves as well.
+  # shared context), so we read the DFC v2 body ourselves.
   def response_json
     JSON.parse(response.body) # rubocop:disable Rails/ResponseParsedBody
   end
 
   def graph
     response_json.fetch("@graph")
+  end
+
+  def contained_ids
+    Array.wrap(container["ldp:contains"])
   end
 
   def listed_orders
@@ -101,39 +104,34 @@ RSpec.describe "Orders index" do
       expect(listed_order_ids).to eq [order_url(order)]
     end
 
-    it "returns an empty body without orders" do
-      get orders_url
-
-      expect(response).to have_http_status :ok
-      expect(response.body).to be_empty
-    end
-
-    it "defaults to the DFC 1.16 profile" do
-      create_order
-
-      get orders_url
-
-      expect(response_json).to include(
-        "@context" => "https://w3id.org/dfc/ontology/context/context_1.16.0.json"
-      )
-    end
-
-    it "returns a container in the DFC v2 profile" do
+    it "returns the orders in a DFC v2 container" do
       first = create_order
       second = create_order
 
-      get orders_url, headers: v2_headers
+      get orders_url
 
-      expect(container["@type"]).to eq "ldp:Container"
-      expect(Array.wrap(container["ldp:contains"])).to eq [order_url(first), order_url(second)]
       expect(response.content_type).to include "dfc-v2"
+      expect(response_json).to include(
+        "@context" => "https://w3id.org/dfc/ontology/context/context_2.0.0.json"
+      )
+      expect(contained_ids).to eq [order_url(first), order_url(second)]
     end
 
-    it "returns an empty container in the DFC v2 profile without orders" do
-      get orders_url, headers: v2_headers
+    it "answers in DFC v2 when the client asks for another profile" do
+      create_order
+
+      get orders_url, headers: { "Accept" => 'application/ld+json; profile="dfc-v1.16"' }
+
+      expect(response.content_type).to include "dfc-v2"
+      expect(container["@type"]).to eq "ldp:Container"
+    end
+
+    it "returns an empty container without orders" do
+      get orders_url
 
       expect(response).to have_http_status :ok
       expect(container["@type"]).to eq "ldp:Container"
+      expect(contained_ids).to be_empty
     end
   end
 
@@ -186,7 +184,7 @@ RSpec.describe "Orders index" do
       get orders_url, params: { page: 2 }
 
       expect(response).to have_http_status :ok
-      expect(response.body).to be_empty
+      expect(contained_ids).to be_empty
     end
 
     it "refuses a page size it can't use" do
