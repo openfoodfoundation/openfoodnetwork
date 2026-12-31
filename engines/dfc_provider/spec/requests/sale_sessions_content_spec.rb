@@ -136,6 +136,20 @@ RSpec.describe "SaleSessions" do
       )
     end
 
+    it "lists the offers in the order of their variants" do
+      first, second = Array.new(2) { create(:variant, enterprise: producer) }
+      [incoming_exchange, outgoing_exchange].each do |exchange|
+        exchange.variants << second
+        exchange.variants << first
+      end
+
+      get sale_sessions_url
+
+      expect(sale_sessions.first["dfc-b:lists"]).to eq(
+        [variant, first, second].map { |listed| "#{session_url}/offers/#{listed.id}" }
+      )
+    end
+
     it "doesn't list the offer of a variant the cycle doesn't carry" do
       other_variant = create(:variant, enterprise: producer, price: 10)
 

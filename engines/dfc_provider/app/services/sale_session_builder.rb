@@ -31,7 +31,9 @@ class SaleSessionBuilder < DfcBuilder
   def self.offers(order_cycle, distributor, session_id)
     builder = CycleOfferBuilder.new(distributor, order_cycle)
 
-    variants = order_cycle.variants_distributed_by(distributor).includes(VARIANT_INCLUDES)
+    # Ordered so that a client reading the same session twice gets the same list.
+    variants = order_cycle.variants_distributed_by(distributor)
+      .includes(VARIANT_INCLUDES).order(:id)
 
     variants.map do |variant|
       builder.build(variant, session_id)
