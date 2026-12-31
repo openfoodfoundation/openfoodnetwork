@@ -1186,6 +1186,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130157) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", default: 0, null: false
     t.string "webhook_type", limit: 255, null: false
+    t.string "secret"
     t.index ["user_id"], name: "index_webhook_endpoints_on_user_id"
   end
 

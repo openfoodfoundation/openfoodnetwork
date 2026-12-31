@@ -2,12 +2,17 @@
   %hr
   %h3= t('.title')
   %p= t('.description')
+  - if WebhookEndpoint.signing_available?
+    %p= t('.signature_description_html')
+  - else
+    .alert-box.warning#webhook_signing_unavailable= t('.signing_unavailable')
 
   %table{width: "100%"}
     %thead
       %tr
         %th= t('.event_type.header')
         %th= t('.url.header')
+        %th= t('.secret.header')
         %th.actions
     %tbody
       = render WebhookEndpointFormComponent.new(webhooks: @user.webhook_endpoints.order_cycle_opened, webhook_type: "order_cycle_opened")

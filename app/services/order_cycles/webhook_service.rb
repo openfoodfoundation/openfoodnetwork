@@ -19,7 +19,8 @@ module OrderCycles
       }
 
       webhook_endpoints.each do |endpoint|
-        WebhookDeliveryJob.perform_later(endpoint.url, event, webhook_payload, at:)
+        WebhookDeliveryJob.perform_later(endpoint.url, event, webhook_payload,
+                                         at:, endpoint_id: endpoint.id)
       end
     end
   end

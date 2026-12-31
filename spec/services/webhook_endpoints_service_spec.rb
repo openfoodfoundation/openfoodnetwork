@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe WebhookUrlsService do
+RSpec.describe WebhookEndpointsService do
   subject { described_class.for_coordinator(coordinator, webhook_type: "payment_status_changed") }
 
   let(:coordinator) { create(:enterprise) }
@@ -10,26 +10,35 @@ RSpec.describe WebhookUrlsService do
   end
 
   it "returns the endpoints of the coordinator owner" do
-    coordinator.owner.webhook_endpoints.payment_status.create!(url: "http://owner.url")
+    endpoint = coordinator.owner.webhook_endpoints.payment_status.create!(url: "http://owner.url")
 
-    expect(subject).to eq ["http://owner.url"]
+    expect(subject).to eq [endpoint]
   end
 
   it "returns the endpoints of the coordinator managers" do
     manager = create(:user)
     coordinator.users << manager
-    manager.webhook_endpoints.payment_status.create!(url: "http://manager.url")
+    endpoint = manager.webhook_endpoints.payment_status.create!(url: "http://manager.url")
 
-    expect(subject).to eq ["http://manager.url"]
+    expect(subject).to eq [endpoint]
   end
 
-  it "ignores duplicate urls" do
+  it "returns every endpoint configured for the same url" do
     manager = create(:user)
     coordinator.users << manager
-    coordinator.owner.webhook_endpoints.payment_status.create!(url: "http://shared.url")
-    manager.webhook_endpoints.payment_status.create!(url: "http://shared.url")
+    owner_endpoint = coordinator.owner.webhook_endpoints.payment_status.create!(
+      url: "http://shared.url"
+    )
+    manager_endpoint = manager.webhook_endpoints.payment_status.create!(url: "http://shared.url")
 
-    expect(subject).to eq ["http://shared.url"]
+    expect(subject).to eq [owner_endpoint, manager_endpoint]
+  end
+
+  it "returns an endpoint once when its owner is also a manager" do
+    endpoint = coordinator.owner.webhook_endpoints.payment_status.create!(url: "http://owner.url")
+
+    expect(coordinator.users).to include coordinator.owner
+    expect(subject).to eq [endpoint]
   end
 
   it "ignores endpoints configured for another webhook type" do
@@ -56,10 +65,14 @@ RSpec.describe WebhookUrlsService do
     it "returns the endpoints of the coordinator owner and managers" do
       manager = create(:user)
       coordinator.users << manager
-      coordinator.owner.webhook_endpoints.order_balance_due.create!(url: "http://owner.url")
-      manager.webhook_endpoints.order_balance_due.create!(url: "http://manager.url")
+      owner_endpoint = coordinator.owner.webhook_endpoints.order_balance_due.create!(
+        url: "http://owner.url"
+      )
+      manager_endpoint = manager.webhook_endpoints.order_balance_due.create!(
+        url: "http://manager.url"
+      )
 
-      expect(subject).to contain_exactly("http://owner.url", "http://manager.url")
+      expect(subject).to eq [owner_endpoint, manager_endpoint]
     end
 
     it "ignores endpoints of people who don't manage this coordinator" do
