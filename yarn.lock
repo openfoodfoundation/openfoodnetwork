@@ -6579,9 +6579,9 @@ tslib@^2.0.0, tslib@^2.1.0, tslib@^2.4.0:
   integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
 
 turbo_power@*:
-  version "0.8.0"
-  resolved "https://registry.yarnpkg.com/turbo_power/-/turbo_power-0.8.0.tgz#09c6145f650ab2b0fb9b938c32082740afdbbefe"
-  integrity sha512-cbcdXJziGUqYWleXg/ehZOSL9gLOdtSArP8yCveOO0CueRv6OsnybH2d9owI0Ibp8fW/oanw8w8iOkXR62MHzA==
+  version "0.9.1"
+  resolved "https://registry.yarnpkg.com/turbo_power/-/turbo_power-0.9.1.tgz#598bdd2f803cbbb19f8b3ee0d837033bfd02432f"
+  integrity sha512-PsFHEP/JyU/E9AEb/tNGrm4yxwqVpTeXJsvvF+ansJhj/HahKlCZe629GpFvwDR+Dn1GJU5o3pdXL2Lo6esEEQ==
 
 type-detect@4.0.8:
   version "4.0.8"
