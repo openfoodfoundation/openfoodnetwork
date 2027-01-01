@@ -52,6 +52,11 @@ module Spree
           return redirect_to edit_admin_order_path(@order)
         end
 
+        # A subscription order that has not been placed yet must stay in cart:
+        # advancing it here would complete it early and skip the stock check
+        # and placement email when its order cycle opens.
+        return redirect_to edit_admin_order_path(@order) if pending_subscription_order?
+
         ::Orders::WorkflowService.new(@order).advance_to_payment
 
         if @order.complete?
@@ -237,6 +242,10 @@ module Spree
             "flashes", partial: "admin/shared/flashes", locals: { flashes: flash }
           )
         ]
+      end
+
+      def pending_subscription_order?
+        @order.proxy_order.present? && @order.proxy_order.placed_at.nil?
       end
 
       def line_items_present?
