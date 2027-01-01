@@ -261,6 +261,17 @@ RSpec.describe Spree::Admin::OrdersController do
           end
         end
 
+        context "with a pending subscription order" do
+          before { create(:proxy_order, order:, order_cycle:) }
+
+          it "does not advance the order before it is placed" do
+            expect {
+              put("/admin/orders/#{order.number}", params:)
+            }.not_to change { order.reload.state }
+            expect(response).to redirect_to edit_admin_order_path(order)
+          end
+        end
+
         context "with invalid distributor" do
           it "redirects to order details page with flash error" do
             params[:order][:distributor_id] = create(:distributor_enterprise).id
