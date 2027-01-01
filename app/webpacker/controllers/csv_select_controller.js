@@ -8,22 +8,22 @@ export default class extends Controller {
   }
 
   disableField() {
-    if (this.hasCheckboxTarget) {
-      this.checkboxTarget.checked = false;
-      this.checkboxTarget.disabled = true;
-    }
-    if (this.hasLabelTarget) {
-      this.labelTarget.classList.add("disabled");
-    }
+    this.checkboxTargets.forEach((checkbox) => {
+      checkbox.checked = false;
+      checkbox.disabled = true;
+    });
+    this.labelTargets.forEach((label) => {
+      label.classList.add("disabled");
+    });
   }
 
   enableField() {
-    if (this.hasCheckboxTarget) {
-      this.checkboxTarget.checked = true;
-      this.checkboxTarget.disabled = false;
-    }
-    if (this.hasLabelTarget) {
-      this.labelTarget.classList.remove("disabled");
-    }
+    this.checkboxTargets.forEach((checkbox) => {
+      checkbox.checked = true;
+      checkbox.disabled = false;
+    });
+    this.labelTargets.forEach((label) => {
+      label.classList.remove("disabled");
+    });
   }
 }
