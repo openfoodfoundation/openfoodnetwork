@@ -5,8 +5,10 @@ module Reporting
     module BulkCoop
       class PackingSheets < Base
         def query_result
+          # The same account can order for several people, and the customer is missing if it
+          # has been deleted. Neither should merge orders under the first person's name.
           table_items.group_by do |item|
-            [item.order.customer, item.variant]
+            [item.order.customer || item.order, order_billing_address_name([item]), item.variant]
           end.values
         end
 
