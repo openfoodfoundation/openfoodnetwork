@@ -36,7 +36,10 @@ RSpec.configure do |config|
           customer: CustomerSchema.schema(require_all: true),
           customers_collection: CustomerSchema.collection(require_all: true,
                                                           extra_fields: :balance),
-          customer_account_transaction: CustomerAccountTransactionSchema.schema(require_all: true)
+          customer_account_transaction: CustomerAccountTransactionSchema.schema(require_all: true),
+          customer_account_transactions_collection: CustomerAccountTransactionSchema.collection(
+            require_all: true
+          )
         },
         securitySchemes: {
           api_key_header: {
