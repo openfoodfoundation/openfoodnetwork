@@ -8,6 +8,9 @@ module PaypalRest
       return unless client_id.present? && client_secret.present?
 
       @sdk = PaypalServerSdk::Client.new(
+        timeout: 20,
+        max_retries: 1,
+        retry_methods: %i[get post],
         client_credentials_auth_credentials:
           PaypalServerSdk::ClientCredentialsAuthCredentials.new(
             o_auth_client_id: client_id,

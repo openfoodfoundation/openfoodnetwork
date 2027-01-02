@@ -43,6 +43,9 @@ RSpec.describe PaypalRest::Client do
 
     it "selects the production environment for live servers" do
       expect(PaypalServerSdk::Client).to receive(:new).with(
+        timeout: 20,
+        max_retries: 1,
+        retry_methods: %i[get post],
         client_credentials_auth_credentials: an_instance_of(
           PaypalServerSdk::ClientCredentialsAuthCredentials
         ),
@@ -267,6 +270,37 @@ RSpec.describe PaypalRest::Client do
       result = client.capture_order('ORDER-1', request_id: 'req-2')
 
       expect(result.error_message).to eq(request_failed)
+    end
+
+    it "retries once after a capture timeout with the same request ID", :aggregate_failures do
+      allow(PaypalServerSdk::Client).to receive(:new).and_call_original
+      stub_request(:post, "https://api-m.sandbox.paypal.com/v1/oauth2/token").to_return(
+        status: 200,
+        headers: { "Content-Type" => "application/json" },
+        body: { access_token: "token-1", token_type: "Bearer", expires_in: 3600 }.to_json
+      )
+      capture_stub = stub_request(
+        :post, "https://api-m.sandbox.paypal.com/v2/checkout/orders/ORDER-1/capture"
+      ).with(headers: { "PayPal-Request-Id" => "ofn-capture-ORDER-1" }).to_timeout.then.to_return(
+        status: 201,
+        headers: { "Content-Type" => "application/json" },
+        body: {
+          id: "ORDER-1",
+          status: "COMPLETED",
+          payer: { payer_id: "PAYER-1" },
+          purchase_units: [
+            { payments: { captures: [{ id: "CAPTURE-1", status: "COMPLETED" }] } }
+          ],
+        }.to_json
+      )
+
+      result = client.capture_order("ORDER-1", request_id: "ofn-capture-ORDER-1")
+
+      expect(result).to be_success
+      expect(result).to have_attributes(
+        capture_id: "CAPTURE-1", payer_id: "PAYER-1", status: "COMPLETED"
+      )
+      expect(capture_stub).to have_been_requested.twice
     end
   end
 
