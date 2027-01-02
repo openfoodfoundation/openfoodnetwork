@@ -121,6 +121,25 @@ RSpec.describe OpenFoodNetwork::TagRuleApplicator do
     end
   end
 
+  # checks that MeMbEr matches member, while WHOLESALE does not match member
+  describe "#customer_tags_match?" do
+    let(:applicator) {
+      described_class.new(enterprise, "FilterProducts", ["member"])
+    }
+
+    it "matches an existing mixed-case rule against lowercase customer tags" do
+      rule = double(:rule, preferred_customer_tags: "wholesale,MeMbEr")
+
+      expect(applicator.__send__(:customer_tags_match?, rule)).to be true
+    end
+
+    it "does not match unrelated tags" do
+      rule = double(:rule, preferred_customer_tags: "WHOLESALE")
+
+      expect(applicator.__send__(:customer_tags_match?, rule)).to be false
+    end
+  end
+
   describe "filter" do
     let(:applicator) { described_class.new(enterprise, "FilterProducts", []) }
 

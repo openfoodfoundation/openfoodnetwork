@@ -12,7 +12,7 @@ class TagRule
     def tags_match?(variant)
       variant_tags = variant&.[]("tag_list") || []
       preferred_tags = preferred_variant_tags.split(",")
-      variant_tags.intersect?(preferred_tags)
+      variant_tags.map(&:downcase).intersect?(preferred_tags.map(&:downcase))
     end
 
     def reject_matched?

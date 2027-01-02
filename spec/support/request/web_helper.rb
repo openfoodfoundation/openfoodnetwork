@@ -126,11 +126,11 @@ module WebHelper
     page.evaluate_script("#{angular_scope(controller)}.scope().RequestMonitor.loading == false")
   end
 
-  def fill_in_tag(tag_name, selector = ".tags-input .tags input")
+  def fill_in_tag(tag_name, selector = ".tags-input .tags input", expected_tag: tag_name)
     expect(page).to have_selector selector
     find(:css, selector).click
     find(:css, selector).set "#{tag_name}\n"
-    expect(page).to have_selector ".tag-list .tag-item span", text: tag_name
+    expect(page).to have_selector ".tag-list .tag-item span", text: expected_tag
   end
 
   private

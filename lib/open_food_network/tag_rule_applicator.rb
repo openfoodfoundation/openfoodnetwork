@@ -59,7 +59,7 @@ module OpenFoodNetwork
 
     def customer_tags_match?(rule)
       preferred_tags = rule.preferred_customer_tags.split(",")
-      customer_tags.intersect?(preferred_tags)
+      customer_tags.map(&:downcase).intersect?(preferred_tags.map(&:downcase))
     end
   end
 end

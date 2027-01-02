@@ -160,7 +160,7 @@ RSpec.describe 'Tag Rules' do
         # Creating a new tag
         expect(page).to have_content 'No tags apply to this enterprise yet'
         click_button '+ Add A New Tag'
-        fill_in_tag "New-Product"
+        fill_in_tag "New-Product", expected_tag: "new-product"
 
         # New FilterProducts Rule
         click_button '+ Add A New Rule'
@@ -176,7 +176,7 @@ RSpec.describe 'Tag Rules' do
         click_button 'Update'
 
         tag_rule = TagRule::FilterVariants.last
-        expect(tag_rule.preferred_customer_tags).to eq "New-Product"
+        expect(tag_rule.preferred_customer_tags).to eq "new-product"
         expect(tag_rule.preferred_variant_tags).to eq "new-product"
         expect(tag_rule.preferred_matched_variants_visibility).to eq "visible"
       end

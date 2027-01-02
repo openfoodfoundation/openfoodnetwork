@@ -45,6 +45,15 @@ RSpec.describe TagRule::FilterOrderCycles do
         it { expect(tag_rule.tags_match?(order_cycle)).to be true }
       end
 
+      # automatically added test case that reproduces capitalization issue in tag matching
+      context "when rule tags differ from exchange tags only in capitalization" do
+        let(:order_cycle_tags) { "WHOLESALE,some_tag,MeMbEr" }
+
+        it "matches regardless of capitalization" do
+          expect(tag_rule.tags_match?(order_cycle)).to be true
+        end
+      end
+
       context "when the rule has preferred exchange tags specified that match NO exchange tags" do
         let(:order_cycle_tags) { "wholesale,some_tag,some_other_tag" }
 
