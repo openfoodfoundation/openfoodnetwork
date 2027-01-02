@@ -6,7 +6,9 @@ RSpec.describe PaypalRest::Client do
   }
 
   let(:sdk) { instance_double(PaypalServerSdk::Client) }
-  let(:request_failed) { I18n.t("spree.paypal.rest.errors.request_failed") }
+  let(:request_failed) {
+    "We couldn't complete the PayPal payment. Please try again or choose another payment method."
+  }
   let(:orders) { instance_double(PaypalServerSdk::OrdersController) }
   # Shape of a real Orders v2 error: https://developer.paypal.com/api/rest/responses/
   let(:declined) { "The instrument presented was either declined by the processor or bank." }
@@ -248,7 +250,9 @@ RSpec.describe PaypalRest::Client do
       result = client.capture_order('ORDER-1', request_id: 'req-2')
 
       expect(result).to be_failure
-      expect(result.error_message).to eq(I18n.t("spree.paypal.rest.errors.capture_declined"))
+      expect(result.error_message).to eq(
+        "PayPal declined this payment. Please choose another payment method."
+      )
     end
 
     it "fails when PayPal returns no capture ID" do

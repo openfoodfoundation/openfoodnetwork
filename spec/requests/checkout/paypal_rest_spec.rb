@@ -88,7 +88,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_paypal_rest_path, params: params
 
       expect(response).to redirect_to(checkout_step_path(step: :payment))
-      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
+      expect(flash[:error]).to eq("No pending Paypal payment found")
     end
 
     it "alerts when PayPal fails to create the order", :aggregate_failures do
@@ -112,7 +112,8 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       expect(client).not_to have_received(:create_order)
       expect(response).to redirect_to(checkout_step_path(step: :payment))
       expect(flash[:error]).to eq(
-        I18n.t('spree.paypal.rest.errors.unsupported_currency', currency: order.currency)
+        "PayPal can't take payments in #{order.currency} yet. " \
+        "Please choose another payment method."
       )
     end
   end
@@ -139,7 +140,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
           params: params.merge(token: 'ORDER-PAID', PayerID: 'PAYER-1')
 
       expect(response).to redirect_to(checkout_step_path(:payment))
-      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
+      expect(flash[:error]).to eq("No pending Paypal payment found")
       expect(client).not_to have_received(:capture_order)
       expect(order.reload).not_to be_complete
       expect(payment.reload.source).to have_attributes(paypal_order_id: 'ORDER-1', payer_id: nil)
@@ -160,7 +161,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_confirm_paypal_rest_path, params: confirm_params
 
       expect(response).to redirect_to(checkout_step_path(:payment))
-      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
+      expect(flash[:error]).to eq("No pending Paypal payment found")
     end
 
     it "stores only the order ID when PayPal returns no payer ID" do
@@ -191,7 +192,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_confirm_paypal_rest_path, params: params
 
       expect(response).to redirect_to(checkout_step_path(:payment))
-      expect(flash[:error]).to eq(I18n.t('spree.paypal.flash.no_payment_found'))
+      expect(flash[:error]).to eq("No pending Paypal payment found")
     end
 
     it "returns to payment step when PayPal rejects the capture", :aggregate_failures do
@@ -211,7 +212,7 @@ RSpec.describe "checking out with a PayPal REST payment method" do
       get payment_gateways_cancel_paypal_rest_path
 
       expect(response).to redirect_to(checkout_path)
-      expect(flash[:notice]).to eq(I18n.t('spree.paypal.flash.cancel'))
+      expect(flash[:notice]).to eq("Don't want to use PayPal? No problems.")
     end
   end
 end

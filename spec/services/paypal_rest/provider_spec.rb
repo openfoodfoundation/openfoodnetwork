@@ -71,7 +71,9 @@ RSpec.describe PaypalRest::Provider do
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.amount_mismatch"))
+      expect(response.message).to eq(
+        "The amount approved on PayPal doesn't match the order total. Please try again."
+      )
     end
 
     it "fails when the PayPal order currency differs from the payment currency" do
@@ -87,7 +89,9 @@ RSpec.describe PaypalRest::Provider do
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.amount_mismatch"))
+      expect(response.message).to eq(
+        "The amount approved on PayPal doesn't match the order total. Please try again."
+      )
     end
 
     it "fails when the order lookup fails" do
@@ -111,7 +115,10 @@ RSpec.describe PaypalRest::Provider do
       response = provider.purchase(1000, source, options)
 
       expect(response).not_to be_success
-      expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.request_failed"))
+      expect(response.message).to eq(
+        "We couldn't complete the PayPal payment. " \
+        "Please try again or choose another payment method."
+      )
     end
 
     it "returns the PayPal error when the capture fails" do
@@ -131,7 +138,7 @@ RSpec.describe PaypalRest::Provider do
         response = provider.public_send(operation, 1000, 'CAPTURE-1', {})
 
         expect(response).not_to be_success
-        expect(response.message).to eq(I18n.t("spree.paypal.rest.errors.unsupported_operation"))
+        expect(response.message).to eq("This action isn't available for PayPal payments.")
       end
     end
   end
