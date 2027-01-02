@@ -27,6 +27,34 @@ RSpec.describe Spree::Admin::OrdersController do
     end
   end
 
+  describe "#update on an order that isn't ready for payment" do
+    let(:order) do
+      create(:order_with_totals_and_distribution, ship_address: create(:address), state: "cart")
+    end
+    let(:params) do
+      { order: { distributor_id: order.distributor_id, order_cycle_id: order.order_cycle_id } }
+    end
+
+    before { sign_in admin }
+
+    it "stays on order details and shows why the order can't advance" do
+      order.update_columns(email: "foo@bar")
+
+      put("/admin/orders/#{order.number}", params:)
+
+      expect(response).to redirect_to edit_admin_order_path(order)
+      expect(flash[:error]).to include "E-Mail is invalid"
+    end
+
+    it "moves on to payments when there is no shipping address to check yet" do
+      order.update_columns(ship_address_id: nil)
+
+      put("/admin/orders/#{order.number}", params:)
+
+      expect(response).to redirect_to admin_order_payments_path(order)
+    end
+  end
+
   context "#update" do
     let(:params) do
       { id: order,
