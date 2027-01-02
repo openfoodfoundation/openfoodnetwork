@@ -3,6 +3,7 @@
 %div{ "data-controller": "shop-variant-modal" }
   %button.select-variant.primary{ type:"button", "data-action": "shop-variant-modal#open" }
     = t("components.shop_variant_modal.select")
+    = helpers.image_pack_tag "material-icons/keyboard_arrow_down.svg", class: "material-icons", alt: ""
 
   %div{ "data-action": "keyup@document->shop-variant-modal#closeIfEscapeKey" }
     .variant-modal-bg.fade{ "data-shop-variant-modal-target": "background", "data-action": "click->shop-variant-modal#close" }

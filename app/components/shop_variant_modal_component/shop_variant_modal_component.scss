@@ -5,9 +5,14 @@
 @use "../../webpacker/css/shared/variables/layout";
 
 .select-variant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  // As wide as the add button of other tiles, or wider for longer translations.
+  min-width: v.$shop-button-width;
   height: v.$shop-button-height;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 1rem;
 }
 
 .variant-modal-bg {

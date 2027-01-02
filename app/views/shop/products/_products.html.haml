@@ -1,6 +1,6 @@
 - # NOTE: make sure that any changes to the list view in this template are reflected in app/views/admin/products_v3/_product_preview_list.html.haml
 - if current_distributor&.shopfront_grid_view?
-  .row
+  .row.full
     - frame_options = { "data-turbo": "true",
                         "data-controller": "product-grid-view",
                         "data-action": "orderCycleSelected@window->product-grid-view#updateProducts turbo:frame-load->product-grid-view#scrollToTop" }

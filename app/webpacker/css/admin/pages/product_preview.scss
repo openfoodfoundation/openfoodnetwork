@@ -242,12 +242,9 @@ $shop-button-radius: 0.5em;
     }
   }
 
-  // Grid view: the shop's product tile, centred, as wide as a column of the shop's grid.
+  // Grid view: the shop's product tile, centred.
   // The tile and its variant modal bring their own styles, loaded here only.
   .product-preview-grid {
-    // The tile's width, set by the shop's grid in darkswarm/product-grid.scss
-    --column-width: 250px;
-
     display: flex;
     justify-content: center;
     padding: 2rem 0;

@@ -5,6 +5,12 @@
 @use "../../webpacker/css/darkswarm/shop_partials/bulk";
 
 .product-item {
+  // Tiles share two grid rows, one for the product and one for the button, so that buttons
+  // line up across the shop's grid however long the product names are.
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   position: relative;
 
@@ -32,7 +38,13 @@
   }
 
   .product-content {
-    width: var(--column-width);
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    // Fills narrow columns, like two per row on phones, without growing too big in wide ones.
+    max-width: 200px;
     margin-left: auto;
     margin-right: auto;
     padding: $padding-tbl-cell;
@@ -66,8 +78,8 @@
   }
 
   img {
-    max-width: 100%;
-    height: 146px;
+    width: 100%;
+    aspect-ratio: 1; // Reserves the space while the image loads
     display: block;
     border-radius: $radius-image; // 8px
     margin-bottom: $padding-tbl-cell;
@@ -81,7 +93,7 @@
   }
 
   .producer {
-    font-weight: bold;
+    font-weight: 400;
     margin-bottom: $product-grid-margin-bottom;
     white-space: nowrap;
     overflow: hidden;
@@ -89,6 +101,7 @@
   }
 
   .product-name {
+    font-weight: 700;
     margin-bottom: $product-grid-margin-bottom;
     @include m.line-clamp(2);
 
