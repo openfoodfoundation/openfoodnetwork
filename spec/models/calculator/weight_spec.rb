@@ -42,7 +42,7 @@ RSpec.describe Calculator::Weight do
       context "where variant unit is not weight" do
         it "uses both final_weight_volume and weight to calculate fee" do
           line_item.variant.weight = 7
-          line_item.variant.product.variant_unit = 'items'
+          line_item.variant.variant_unit = 'items'
           expect(subject.compute(line_item)).to eq(63) # 7 * (18000/10000) * 5
         end
       end
@@ -66,9 +66,29 @@ RSpec.describe Calculator::Weight do
     expect(subject.compute(object_with_order)).to eq(551.15) # (10 * 1 + 20 * 2) * 5 * 2.2
   end
 
+  context "with a variant loaded from the database" do
+    # Reloaded so that, like in production, its product doesn't carry the unit attributes the
+    # factory set on it.
+    let(:variant) {
+      create(:variant, variant_unit: "weight", variant_unit_scale: 1, unit_value: 907.2).reload
+    }
+    let(:calculator) { described_class.new(preferred_per_unit: 5, preferred_unit_from_list: "lb") }
+
+    it "converts the variant's weight to pounds" do
+      line_item = build(:line_item, variant:, quantity: 1)
+
+      expect(calculator.compute(line_item)).to eq 10 # 2 lb * 5
+    end
+
+    it "converts the final weight to pounds" do
+      line_item = build(:line_item, variant:, quantity: 1, final_weight_volume: 1814.4)
+
+      expect(calculator.compute(line_item)).to eq 20 # 4 lb * 5
+    end
+  end
+
   context "when line item final_weight_volume is set" do
-    let!(:product) { build_stubbed(:product, product_attributes) }
-    let!(:variant) { build_stubbed(:variant, variant_attributes.merge(product:)) }
+    let!(:variant) { build_stubbed(:variant, unit_attributes.merge(variant_attributes)) }
 
     let(:calculator) { described_class.new(preferred_per_unit: 6, preferred_unit_from_list: "kg") }
     let(:line_item) do
@@ -79,7 +99,7 @@ RSpec.describe Calculator::Weight do
 
     context "when the product uses weight unit" do
       context "when the product is in g (3g)" do
-        let!(:product_attributes) { { variant_unit: "weight", variant_unit_scale: 1.0 } }
+        let!(:unit_attributes) { { variant_unit: "weight", variant_unit_scale: 1.0 } }
         let!(:variant_attributes) { { unit_value: 300.0, weight: 0.30 } }
 
         it "is correct" do
@@ -90,7 +110,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in kg (3kg)" do
-        let!(:product_attributes) { { variant_unit: "weight", variant_unit_scale: 1_000.0 } }
+        let!(:unit_attributes) { { variant_unit: "weight", variant_unit_scale: 1_000.0 } }
         let!(:variant_attributes) { { unit_value: 3_000.0, weight: 3.0 } }
 
         it "is correct" do
@@ -101,7 +121,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in T (3T)" do
-        let!(:product_attributes) { { variant_unit: "weight", variant_unit_scale: 1_000_000.0 } }
+        let!(:unit_attributes) { { variant_unit: "weight", variant_unit_scale: 1_000_000.0 } }
         let!(:variant_attributes) { { unit_value: 3_000_000.0, weight: 3_000.0 } }
 
         it "is correct" do
@@ -112,7 +132,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in lb (1lb)" do
-        let!(:product_attributes) { { variant_unit: "weight", variant_unit_scale: 453.6 } }
+        let!(:unit_attributes) { { variant_unit: "weight", variant_unit_scale: 453.6 } }
         let!(:variant_attributes) { { unit_value: 453.6, weight: 453.6 } }
 
         it "is correct" do
@@ -123,7 +143,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in oz (8oz)" do
-        let!(:product_attributes) { { variant_unit: "weight", variant_unit_scale: 28.35 } }
+        let!(:unit_attributes) { { variant_unit: "weight", variant_unit_scale: 28.35 } }
         let!(:variant_attributes) { { unit_value: 226.8, weight: 226.8 } }
 
         it "is correct" do
@@ -136,7 +156,7 @@ RSpec.describe Calculator::Weight do
 
     context "when the product uses volume unit" do
       context "when the product is in mL (300mL)" do
-        let!(:product_attributes) { { variant_unit: "volume", variant_unit_scale: 0.001 } }
+        let!(:unit_attributes) { { variant_unit: "volume", variant_unit_scale: 0.001 } }
         let!(:variant_attributes) { { unit_value: 0.3, weight: 0.25 } }
 
         it "is correct" do
@@ -147,7 +167,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in L (3L)" do
-        let!(:product_attributes) { { variant_unit: "volume", variant_unit_scale: 1 } }
+        let!(:unit_attributes) { { variant_unit: "volume", variant_unit_scale: 1 } }
         let!(:variant_attributes) { { unit_value: 3.0, weight: 2.5 } }
 
         it "is correct" do
@@ -158,7 +178,7 @@ RSpec.describe Calculator::Weight do
       end
 
       context "when the product is in kL (3kL)" do
-        let!(:product_attributes) { { variant_unit: "volume", variant_unit_scale: 1_000 } }
+        let!(:unit_attributes) { { variant_unit: "volume", variant_unit_scale: 1_000 } }
         let!(:variant_attributes) { { unit_value: 3_000.0, weight: 2_500.0 } }
 
         it "is correct" do
@@ -170,7 +190,7 @@ RSpec.describe Calculator::Weight do
     end
 
     context "when the product uses item unit" do
-      let!(:product_attributes) {
+      let!(:unit_attributes) {
         { variant_unit: "items", variant_unit_scale: nil, variant_unit_name: "pc",
           display_as: "pc" }
       }
@@ -185,9 +205,8 @@ RSpec.describe Calculator::Weight do
   end
 
   context "when variant_unit is 'items'" do
-    let(:product) {
-      build_stubbed(:product, variant_unit: 'items', variant_unit_scale: nil,
-                              variant_unit_name: "bunch")
+    let(:unit_attributes) {
+      { variant_unit: 'items', variant_unit_scale: nil, variant_unit_name: "bunch" }
     }
     let(:line_item) { build_stubbed(:line_item, variant:, quantity: 1) }
 
@@ -197,7 +216,7 @@ RSpec.describe Calculator::Weight do
     }
 
     context "when unit_value is zero variant.weight is present" do
-      let(:variant) { build_stubbed(:variant, product:, unit_value: 0, weight: 10.0) }
+      let(:variant) { build_stubbed(:variant, **unit_attributes, unit_value: 0, weight: 10.0) }
 
       it "uses the variant weight" do
         expect(subject.compute(line_item)).to eq 50.0
@@ -205,7 +224,7 @@ RSpec.describe Calculator::Weight do
     end
 
     context "when unit_value is zero variant.weight is nil" do
-      let(:variant) { build_stubbed(:variant, product:, unit_value: 0, weight: nil) }
+      let(:variant) { build_stubbed(:variant, **unit_attributes, unit_value: 0, weight: nil) }
 
       it "uses zero weight" do
         expect(subject.compute(line_item)).to eq 0
@@ -214,8 +233,9 @@ RSpec.describe Calculator::Weight do
 
     context "when unit_value is nil and variant.weight is present" do
       let(:variant) {
-        build_stubbed(:variant, product:, unit_description: "bunches", unit_value: nil,
-                                weight: 10.0)
+        build_stubbed(
+          :variant, **unit_attributes, unit_description: "bunches", unit_value: nil, weight: 10.0
+        )
       }
 
       it "uses the variant weight" do
@@ -227,8 +247,9 @@ RSpec.describe Calculator::Weight do
 
     context "when unit_value is nil and variant.weight is nil" do
       let(:variant) {
-        build_stubbed(:variant, product:, unit_description: "bunches", unit_value: nil,
-                                weight: nil)
+        build_stubbed(
+          :variant, **unit_attributes, unit_description: "bunches", unit_value: nil, weight: nil
+        )
       }
 
       it "uses zero weight" do
