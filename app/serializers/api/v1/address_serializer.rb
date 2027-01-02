@@ -13,8 +13,8 @@ module Api
       attribute :locality, &:city
       attribute :region do |object|
         {
-          name: object.state.name,
-          code: object.state.abbr,
+          name: object.state&.name,
+          code: object.state&.abbr,
         }
       end
       attribute :country do |object|
