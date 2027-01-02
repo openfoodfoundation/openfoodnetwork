@@ -225,7 +225,8 @@ RSpec.describe Spree::PaymentMethod::Taler do
         order_status: "paid",
         contract_terms: {
           amount: "KUDOS:2",
-        }
+        },
+        refund_amount: "KUDOS:0",
       }
       stub_request(:get, order_endpoint).to_return(body: order_status.to_json)
       stub_request(:post, refund_endpoint).to_return(body: { taler_refund_uri: }.to_json)
@@ -240,6 +241,44 @@ RSpec.describe Spree::PaymentMethod::Taler do
         response = taler.credit(100, "taler-order-8", { payment: order.payments[0] })
         expect(response.success?).to eq true
       }.to enqueue_mail(PaymentMailer, :refund_available)
+    end
+
+    it "refunds cents" do
+      order_status = {
+        order_status: "paid",
+        contract_terms: { amount: "KUDOS:10" },
+        refund_amount: "KUDOS:0",
+      }
+      stub_request(:get, order_endpoint).to_return(body: order_status.to_json)
+      stub_request(:post, refund_endpoint).to_return(body: { taler_refund_uri: }.to_json)
+
+      payment = create(:payment, amount: 10, state: :completed, payment_method: taler)
+
+      expect {
+        taler.credit(340, "taler-order-8", { payment: })
+      }.to enqueue_mail(PaymentMailer, :refund_available)
+        .with("$3.40", payment, anything)
+      expect(a_request(:post, refund_endpoint).with(body: hash_including(refund: "KUDOS:3.4")))
+        .to have_been_made.once
+    end
+
+    it "adds to previous refunds" do
+      order_status = {
+        order_status: "paid",
+        contract_terms: { amount: "KUDOS:10" },
+        refund_amount: "KUDOS:3.4",
+      }
+      stub_request(:get, order_endpoint).to_return(body: order_status.to_json)
+      stub_request(:post, refund_endpoint).to_return(body: { taler_refund_uri: }.to_json)
+
+      payment = create(:payment, amount: 10, state: :completed, payment_method: taler)
+
+      expect {
+        taler.credit(200, "taler-order-8", { payment: })
+      }.to enqueue_mail(PaymentMailer, :refund_available)
+        .with("$2.00", payment, anything)
+      expect(a_request(:post, refund_endpoint).with(body: hash_including(refund: "KUDOS:5.4")))
+        .to have_been_made.once
     end
 
     it "raises an error if payment hasn't been taken yet" do

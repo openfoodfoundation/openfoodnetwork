@@ -57,15 +57,18 @@ RSpec.describe "Admin -> Order -> Payments" do
     order_status = {
       order_status: "paid",
       contract_terms: {
-        amount: "KUDOS:2",
-      }
+        amount: "KUDOS:45.75",
+      },
+      refund_amount: "KUDOS:0",
     }
     token_endpoint = "https://taler.example.com/private/token"
     order_endpoint = "https://taler.example.com/private/orders/taler-id-1"
     refund_endpoint = "https://taler.example.com/private/orders/taler-id-1/refund"
     stub_request(:post, token_endpoint).to_return(body: { token: "abc" }.to_json)
     stub_request(:get, order_endpoint).to_return(body: order_status.to_json)
-    stub_request(:post, refund_endpoint).to_return(body: "{}")
+    stub_request(:post, refund_endpoint)
+      .with(body: hash_including(refund: "KUDOS:19.75"))
+      .to_return(body: "{}")
 
     visit admin_order_payments_path(order.number)
 

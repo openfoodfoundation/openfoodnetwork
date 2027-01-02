@@ -87,16 +87,17 @@ module Spree
       end
 
       def credit(money, response_code, gateway_options)
-        amount = money / 100 # called with cents
+        amount = BigDecimal(money) / 100 # called with cents
         payment = gateway_options[:payment]
         taler_order = taler_order(id: response_code)
         status = taler_order.fetch("order_status")
 
         raise "Unsupported action" if status != "paid"
 
-        taler_currency = TalerAmount.new(taler_order).currency
-        taler_amount = "#{taler_currency}:#{amount}"
-        taler_order.refund(refund: taler_amount, reason: "credit")
+        # Taler expects the new total of all refunds, not just the amount to add.
+        currency, refunded = taler_order.fetch("refund_amount").split(":", 2)
+        total_refund = BigDecimal(refunded) + amount
+        taler_order.refund(refund: "#{currency}:#{total_refund}", reason: "credit")
 
         spree_money = Spree::Money.new(amount, currency: payment.currency).to_s
         PaymentMailer.refund_available(spree_money, payment, taler_order.status_url).deliver_later
