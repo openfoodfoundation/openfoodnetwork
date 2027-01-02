@@ -127,6 +127,22 @@ RSpec.describe Spree::Admin::PaymentMethodsController do
         expect(reloaded.preferred_client_id).to eq "test-client-id"
         expect(reloaded.preferred_server).to eq "sandbox"
       end
+
+      it "keeps the previous provider when switching from PayPal Express without credentials" do
+        express = Spree::Gateway::PayPalExpress.create!(
+          name: "PayPal", distributor_ids: [enterprise.id]
+        )
+
+        spree_put :update, id: express.id,
+                           payment_method: {
+                             type: "Spree::Gateway::PayPalRest", name: "PayPal",
+                             preferred_client_id: "", preferred_client_secret: ""
+                           }
+
+        expect(response).not_to be_redirect
+        expect(assigns(:payment_method).errors).not_to be_empty
+        expect(Spree::PaymentMethod.find(express.id).type).to eq "Spree::Gateway::PayPalExpress"
+      end
     end
 
     context "tries to save invalid payment" do

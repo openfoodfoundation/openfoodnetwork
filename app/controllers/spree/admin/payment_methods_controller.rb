@@ -43,15 +43,20 @@ module Spree
         restrict_stripe_account_change
         force_environment
 
-        if @payment_method.type.to_s != payment_method_class
-          @payment_method.update_columns(
-            type: payment_method_class,
-            updated_at: Time.zone.now
-          )
-          @payment_method = PaymentMethod.find(params[:id])
+        updated = PaymentMethod.transaction do
+          if @payment_method.type.to_s != payment_method_class
+            @payment_method.update_columns(
+              type: payment_method_class,
+              updated_at: Time.zone.now
+            )
+            @payment_method = PaymentMethod.find(params[:id])
+          end
+
+          # Undo the provider change if the rest can't be saved
+          @payment_method.update(update_params) || raise(ActiveRecord::Rollback)
         end
 
-        if @payment_method.update(update_params)
+        if updated
           flash[:success] = I18n.t("spree.successfully_updated",
                                    resource: I18n.t("spree.payment_method"))
           redirect_to edit_admin_payment_method_path(@payment_method)
