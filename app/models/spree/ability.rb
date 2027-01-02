@@ -348,10 +348,10 @@ module Spree
       # For action other than `:create` loaded orders will be scoped in the controller
       can [:create, :bulk_cancel, :resend_confirmation_emails, :send_invoices], Spree::Order
 
-      # Spree::Admin::PaymentController need to load the order to credit_customer and
-      # pay_with_credit
-      can [:read, :update, :credit_customer, :pay_with_credit, :bulk_credit, :cancel_orders],
-          Spree::Order do |order|
+      # Spree::Admin::PaymentController need to load the order to credit_customer,
+      # pay_with_credit and carry_over_balance
+      can [:read, :update, :credit_customer, :pay_with_credit, :bulk_credit, :carry_over_balance,
+           :bulk_carry_over_balance, :cancel_orders], Spree::Order do |order|
         # We allow editing orders with a nil distributor as this state occurs
         # during the order creation process from the admin backend
         order.distributor.nil? ||
@@ -402,7 +402,7 @@ module Spree
       end
 
       can [:admin, :index, :read, :create, :edit, :update, :fire, :credit_customer,
-           :pay_with_credit], Spree::Payment
+           :pay_with_credit, :carry_over_balance], Spree::Payment
       can [:admin, :index, :read, :create, :edit, :update, :fire], Spree::Adjustment
       can [:admin, :index, :read, :create, :edit, :update, :fire], Spree::ReturnAuthorization
       can [:destroy], Spree::Adjustment do |adjustment|

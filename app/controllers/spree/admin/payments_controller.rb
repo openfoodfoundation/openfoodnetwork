@@ -5,7 +5,7 @@ module Spree
     class PaymentsController < Spree::Admin::BaseController
       before_action :load_order
       before_action :load_payment, only: [:fire, :show]
-      before_action :load_data, except: [:credit_customer, :pay_with_credit]
+      before_action :load_data, except: [:credit_customer, :pay_with_credit, :carry_over_balance]
       before_action :can_transition_to_payment
       # We ensure that items are in stock before all screens if the order is in the Payment state.
       # This way, we don't allow someone to enter credit card details for an order only to be told
@@ -19,6 +19,7 @@ module Spree
         return redirect_to new_admin_order_payment_url(@order) if @payments.empty?
 
         load_customer_credit
+        @can_carry_balance = customer_credit_service.can_carry_balance?
       end
 
       def new
@@ -111,6 +112,20 @@ module Spree
       rescue StandardError => e
         Alert.raise(e)
         flash[:error] = t(".remaining_payment_failed")
+        redirect_to admin_order_payments_path(@order)
+      end
+
+      def carry_over_balance
+        response = OrderLocker.lock_order_and_variants(@order) do
+          ::Orders::CustomerCreditService.new(@order).carry_balance(user: spree_current_user)
+        end
+
+        if response.success?
+          flash[:success] = response.message
+        else
+          flash[:error] = response.message
+        end
+
         redirect_to admin_order_payments_path(@order)
       end
 

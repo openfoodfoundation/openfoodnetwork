@@ -49,6 +49,19 @@ RSpec.describe Reporting::Reports::OrdersAndFulfillment::OrderCycleCustomerTotal
       end
     end
 
+    it "doesn't count a balance carried over from previous orders as voucher discount" do
+      order.adjustments.create!(
+        amount: 3, label: "Balance due", originator: customer, order:, state: "closed"
+      )
+      voucher = create(:voucher_flat_rate, amount: 5, enterprise: distributor)
+      voucher.create_adjustment(voucher.code, order)
+      VoucherAdjustmentsService.new(order).update
+      order.update_order!
+
+      report = described_class.new(current_user, params.merge(fields_to_hide: []))
+      expect(report.rows.second.voucher_amount).to eq(5)
+    end
+
     it "has a line item row" do
       distributor_name_field = report_table.first[0]
       expect(distributor_name_field).to eq distributor.name

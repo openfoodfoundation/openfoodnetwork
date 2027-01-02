@@ -49,17 +49,13 @@ module Spree
     after_create :update_adjustable_adjustment_total
 
     state_machine :state, initial: :open do
-      event :close do
-        transition from: :open, to: :closed
-      end
-
-      event :open do
-        transition from: :closed, to: :open
-      end
-
-      event :finalize do
-        transition from: [:open, :closed], to: :finalized
-      end
+      event(:close) { transition from: :open, to: :closed }
+      event(:open) { transition from: :closed, to: :open }
+      event(:finalize) { transition from: [:open, :closed], to: :finalized }
+      # Only used to restore a carried-over balance due when its order is cancelled (see
+      # Orders::BalanceDueService#restore). `close` doesn't allow it: shipping fee adjustments are
+      # finalized once shipped and must stay that way.
+      event(:unfinalize) { transition from: :finalized, to: :closed }
     end
 
     scope :tax, -> { where(originator_type: 'Spree::TaxRate') }
@@ -73,6 +69,9 @@ module Spree
       voucher.joins(:metadata).where(metadata: { fee_name: "Tax", fee_type: "Voucher" })
     }
     scope :non_voucher, -> { where.not(originator_type: "Voucher") }
+    # A balance carried over from the customer's previous orders, see Orders::BalanceDueService
+    scope :balance_due, -> { where(originator_type: "Customer") }
+    scope :non_balance_due, -> { where(arel_table[:originator_type].is_distinct_from("Customer")) }
     scope :inclusive, -> { where(included: true) }
     scope :additional, -> { where(included: false) }
     scope :legacy_tax, -> { additional.tax.where(adjustable_type: "Spree::Order") }
