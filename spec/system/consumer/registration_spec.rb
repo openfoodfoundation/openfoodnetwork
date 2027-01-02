@@ -4,6 +4,7 @@ require 'system_helper'
 
 RSpec.describe "Registration" do
   include AuthenticationHelper
+  include FileHelper
   include WebHelper
 
   describe "Registering a Profile" do
@@ -242,7 +243,10 @@ RSpec.describe "Registration" do
     end
 
     context "if accepting Terms of Service is required" do
-      before { Spree::Config.enterprises_require_tos = true }
+      before do
+        Spree::Config.enterprises_require_tos = true
+        TermsOfServiceFile.create!(attachment: terms_pdf_file)
+      end
 
       it "does not allow registration unless checkbox is checked" do
         visit registration_path
@@ -252,6 +256,20 @@ RSpec.describe "Registration" do
 
         check "accept_terms"
         expect(page).not_to have_selector "input.button.primary[disabled]"
+
+        click_button "Let's get started!"
+        expect(find("div#progress-bar")).to be_visible
+      end
+    end
+
+    context "if accepting is required but no Terms of Service file is uploaded" do
+      before { Spree::Config.enterprises_require_tos = true }
+
+      it "allows registration without showing the checkbox" do
+        visit registration_path
+
+        expect(page).to have_button "Let's get started!"
+        expect(page).not_to have_field "accept_terms"
 
         click_button "Let's get started!"
         expect(find("div#progress-bar")).to be_visible

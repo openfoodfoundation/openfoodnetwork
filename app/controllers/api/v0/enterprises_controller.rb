@@ -85,7 +85,7 @@ module Api
       end
 
       def record_tos_acceptance
-        return unless Spree::Config.enterprises_require_tos
+        return unless TermsOfService.enterprise_terms_required?
 
         current_api_user.update!(terms_of_service_accepted_at: Time.zone.now)
       end

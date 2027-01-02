@@ -20,6 +20,11 @@ class TermsOfService
       Spree::Config.shoppers_require_tos
   end
 
+  def self.enterprise_terms_required?
+    TermsOfServiceFile.exists? &&
+      Spree::Config.enterprises_require_tos
+  end
+
   def self.distributor_terms_required?(distributor)
     distributor.terms_and_conditions.attached?
   end
