@@ -95,13 +95,29 @@ RSpec.describe Api::V0::EnterprisesController do
       end
 
       context "when Terms of Service acceptance is required" do
-        before { allow(Spree::Config).to receive(:enterprises_require_tos).and_return(true) }
+        before do
+          allow(Spree::Config).to receive(:enterprises_require_tos).and_return(true)
+          allow(TermsOfServiceFile).to receive(:exists?).and_return(true)
+        end
 
         it "records ToS acceptance on the owner when the enterprise is created" do
           expect {
             api_post :create, { enterprise: new_enterprise_params }
             enterprise_owner.reload
           }.to change { enterprise_owner.terms_of_service_accepted_at }
+
+          expect(response).to have_http_status :created
+        end
+      end
+
+      context "when acceptance is required but no Terms of Service file is uploaded" do
+        before { allow(Spree::Config).to receive(:enterprises_require_tos).and_return(true) }
+
+        it "does not update terms_of_service_accepted_at" do
+          expect {
+            api_post :create, { enterprise: new_enterprise_params }
+            enterprise_owner.reload
+          }.not_to change { enterprise_owner.terms_of_service_accepted_at }
 
           expect(response).to have_http_status :created
         end

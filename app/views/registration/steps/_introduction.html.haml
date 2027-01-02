@@ -37,7 +37,7 @@
         %p= t(".registration_outcome2")
         %p= t(".registration_outcome3")
 
-  .row{'ng-init' => "tos_required=#{Spree::Config.enterprises_require_tos}" }
+  .row{'ng-init' => "tos_required=#{TermsOfService.enterprise_terms_required?}" }
     %hr
     .small-12.medium-6.columns{'ng-hide' => '!tos_required' }
       %p.tos-message
