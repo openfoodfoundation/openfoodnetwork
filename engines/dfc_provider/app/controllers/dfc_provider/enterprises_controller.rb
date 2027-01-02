@@ -35,6 +35,7 @@ module DfcProvider
         *enterprise.suppliedProducts,
         *enterprise.catalogItems,
         *enterprise.socialMedias,
+        *enterprise.certifications,
       )
     end
 
