@@ -20,7 +20,7 @@
         %td{:align => "right"}
           = item.quantity
         %td{:align => "right"}
-          = display_line_items_taxes(item)
+          = @order.total_tax > 0 ? display_line_items_taxes(item) : ""
         %td{:align => "right"}
           = item.display_amount_with_adjustments
       
