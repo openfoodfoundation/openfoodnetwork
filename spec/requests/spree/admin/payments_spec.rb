@@ -30,6 +30,60 @@ RSpec.describe Spree::Admin::PaymentsController do
       expect(response).to have_http_status(:ok)
     end
 
+    context "with a PayPal REST payment method" do
+      let(:payment_method) do
+        create(:paypal_rest_payment_method, distributors: [order.distributor])
+      end
+      let(:payment) do
+        create(
+          :payment,
+          order:,
+          payment_method:,
+          source:,
+          amount: order.total,
+          state: "completed"
+        )
+      end
+
+      context "when the source is a PayPal REST checkout" do
+        let(:source) do
+          Spree::PaypalRestCheckout.create!(
+            paypal_order_id: "ORDER-1",
+            capture_id: "CAPTURE-1",
+            payer_id: "PAYER-1",
+            status: "COMPLETED"
+          )
+        end
+
+        it "shows the PayPal REST transaction details", :aggregate_failures do
+          get "/admin/orders/#{order.number}/payments/#{payment.id}"
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("ORDER-1", "CAPTURE-1", "PAYER-1", "COMPLETED")
+        end
+      end
+
+      context "when the payment has no source" do
+        let(:source) { nil }
+
+        it "renders without error" do
+          get "/admin/orders/#{order.number}/payments/#{payment.id}"
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context "when the source is a legacy PayPal Express checkout" do
+        let(:source) { Spree::PaypalExpressCheckout.create!(token: "EC-123", payer_id: "PAYER-1") }
+
+        it "renders without error" do
+          get "/admin/orders/#{order.number}/payments/#{payment.id}"
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+
     context "with a payment that doesn't belong to the order" do
       let(:other_payment) do
         create(

@@ -1,0 +1,22 @@
+- if payment.source.is_a?(Spree::PaypalRestCheckout)
+  %fieldset
+    %legend{align: "center"}= t("spree.paypal.transaction")
+    .row
+      .alpha.six.columns
+        %dl
+          %dt
+            = t("spree.paypal.order_id")
+            \:
+          %dd= payment.source.paypal_order_id
+          %dt
+            = t("spree.paypal.capture_id")
+            \:
+          %dd= payment.source.capture_id
+          %dt
+            = t("spree.paypal.payer_id")
+            \:
+          %dd= payment.source.payer_id
+          %dt
+            = t("spree.paypal.status")
+            \:
+          %dd= payment.source.status

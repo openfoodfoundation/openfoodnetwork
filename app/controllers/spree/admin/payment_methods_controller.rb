@@ -12,6 +12,7 @@ module Spree
 
       PAYMENT_METHODS = %w{
         Spree::Gateway::PayPalExpress
+        Spree::Gateway::PayPalRest
         Spree::Gateway::StripeSCA
         Spree::PaymentMethod::Check
         Spree::PaymentMethod::Taler
@@ -42,15 +43,20 @@ module Spree
         restrict_stripe_account_change
         force_environment
 
-        if @payment_method.type.to_s != payment_method_class
-          @payment_method.update_columns(
-            type: payment_method_class,
-            updated_at: Time.zone.now
-          )
-          @payment_method = PaymentMethod.find(params[:id])
+        updated = PaymentMethod.transaction do
+          if @payment_method.type.to_s != payment_method_class
+            @payment_method.update_columns(
+              type: payment_method_class,
+              updated_at: Time.zone.now
+            )
+            @payment_method = PaymentMethod.find(params[:id])
+          end
+
+          # Undo the provider change if the rest can't be saved
+          @payment_method.update(update_params) || raise(ActiveRecord::Rollback)
         end
 
-        if @payment_method.update(update_params)
+        if updated
           flash[:success] = I18n.t("spree.successfully_updated",
                                    resource: I18n.t("spree.payment_method"))
           redirect_to edit_admin_payment_method_path(@payment_method)
@@ -120,7 +126,7 @@ module Spree
       end
 
       def validate_payment_method_provider
-        valid_payment_methods = PAYMENT_METHODS
+        valid_payment_methods = load_providers
         return if valid_payment_methods.include?(params[:payment_method][:type])
 
         flash[:error] = I18n.t("spree.invalid_payment_provider")
@@ -138,8 +144,16 @@ module Spree
         providers = PAYMENT_METHODS.dup
 
         providers.delete("Spree::Gateway::StripeSCA") unless show_stripe?
+        providers.delete("Spree::Gateway::PayPalRest") unless show_paypal_rest?
 
         providers
+      end
+
+      # Show PayPal REST as an option if enabled, or if the
+      # current payment_method is already a PayPal REST method
+      def show_paypal_rest?
+        OpenFoodNetwork::FeatureToggle.enabled?(:paypal_rest) ||
+          @payment_method.is_a?(Spree::Gateway::PayPalRest)
       end
 
       # Show Stripe as an option if enabled, or if the
@@ -174,16 +188,11 @@ module Spree
       end
 
       # Merge payment method params with gateway params like :gateway_stripe_sca
-      # Also, remove password if present and blank
+      # Also, remove passwords and other secrets if present and blank
       def update_params
         @update_params ||= begin
           params_for_update = base_params.merge(gateway_params)
-
-          params_for_update.each do |key, value|
-            if key.include?("password") && value.blank?
-              params_for_update.delete(key)
-            end
-          end
+          remove_blank_secrets(params_for_update)
 
           # Ensure the calculator to be updated is the correct type
           if params_for_update["calculator_type"] && params_for_update["calculator_attributes"]
@@ -195,11 +204,25 @@ module Spree
       end
 
       def clear_preference_cache
-        @payment_method.calculator.preferences.each_key do |key|
-          # Only persisted models have cache keys.
-          cache_key = @payment_method.calculator.preference_cache_key(key)
-          Rails.cache.delete(cache_key) if cache_key
+        [@payment_method, @payment_method.calculator].each do |preferable|
+          preferable.preferences.each_key do |key|
+            cache_key = preferable.preference_cache_key(key)
+            Rails.cache.delete(cache_key) if cache_key
+          end
         end
+      end
+
+      def remove_blank_secrets(hash)
+        hash.delete_if do |key, value|
+          value.blank? && (key.include?("password") || password_preference?(key))
+        end
+      end
+
+      def password_preference?(key)
+        name = key.to_s.delete_prefix("preferred_")
+        key.to_s.start_with?("preferred_") &&
+          @payment_method.has_preference?(name) &&
+          @payment_method.preference_type(name) == :password
       end
 
       def add_type_to_calculator_attributes(hash)

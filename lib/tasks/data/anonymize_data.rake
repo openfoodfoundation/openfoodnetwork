@@ -75,6 +75,9 @@ namespace :ofn do
 
     def anonymize_payments_accounts
       Spree::PaypalExpressCheckout.update_all("token = null")
+      Spree::PaypalRestCheckout.update_all(
+        "paypal_order_id = 'ANONYMIZED-' || id, capture_id = null, payer_id = null"
+      )
       StripeAccount.delete_all
       ActiveRecord::Base.connection.execute("delete from spree_paypal_accounts")
     end
