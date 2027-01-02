@@ -57,7 +57,7 @@ class Customer < ApplicationRecord
 
   scope :of, ->(enterprise) { where(enterprise_id: enterprise) }
   scope :managed_by, ->(user) {
-    user&.persisted? ? where(user:).or(of(Enterprise.managed_by(user))) : none
+    user&.persisted? ? of(Enterprise.managed_by(user)) : none
   }
   scope :created_manually, -> { where(created_manually: true) }
   scope :visible, -> { where(id: Spree::Order.complete.select(:customer_id)).or(created_manually) }

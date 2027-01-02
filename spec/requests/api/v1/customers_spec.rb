@@ -74,6 +74,13 @@ RSpec.describe "Customers", swagger_doc: "v1.yaml" do
           get "/api/v1/customers"
           expect(json_response_ids).to eq [customer1.id.to_s, customer2.id.to_s]
         end
+
+        it "doesn't return the user's own customer record at an enterprise they don't manage" do
+          create(:customer, enterprise: enterprise2, user: enterprise1.owner,
+                            created_manually: true)
+          get "/api/v1/customers"
+          expect(json_response_ids).to eq [customer1.id.to_s, customer2.id.to_s]
+        end
       end
 
       context "as another enterprise owner" do
