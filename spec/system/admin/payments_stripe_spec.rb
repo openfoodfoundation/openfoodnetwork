@@ -177,7 +177,7 @@ RSpec.describe '
             amount: (order.total * 100).to_i, # given in AUD cents
             currency: 'aud', # AUD to match order currency
             payment_method: 'pm_card_mastercard',
-            payment_method_types: ['card'],
+            automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
             capture_method: 'automatic',
             confirm: true
           },

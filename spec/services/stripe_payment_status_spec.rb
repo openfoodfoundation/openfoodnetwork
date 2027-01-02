@@ -26,7 +26,10 @@ RSpec.describe StripePaymentStatus, :vcr, :stripe_version do
                                    amount: 100,
                                    currency: 'aud',
                                    payment_method: pm_card,
-                                   payment_method_types: ['card'],
+                                   automatic_payment_methods: {
+                                     enabled: true,
+                                     allow_redirects: 'never',
+                                   },
                                    capture_method: 'manual',
                                  })
   end
