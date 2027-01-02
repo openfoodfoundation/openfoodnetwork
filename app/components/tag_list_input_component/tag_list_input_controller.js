@@ -90,9 +90,10 @@ export default class extends Autocomplete {
       this.inputTarget.classList.remove("tag-error");
     }
 
-    // Strip comma from tag name
+    // Add the tag on comma, and keep the comma out of the input
     if (event.key === ",") {
-      event.srcElement.value = event.srcElement.value.replace(",", "");
+      event.preventDefault();
+      this.addTag();
     }
   }
 

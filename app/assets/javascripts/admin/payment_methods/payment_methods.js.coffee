@@ -1,1 +1,1 @@
-angular.module("admin.paymentMethods", ['ngTagsInput', 'admin.utils', 'templates'])
+angular.module("admin.paymentMethods", ['admin.utils', 'templates'])
