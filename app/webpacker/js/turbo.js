@@ -1,5 +1,6 @@
 import "@hotwired/turbo";
 import showHttpError from "./services/show_http_error";
+import "./turbo_loading";
 
 import TurboPower from "turbo_power";
 TurboPower.initialize(Turbo.StreamActions);
