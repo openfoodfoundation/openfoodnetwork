@@ -40,11 +40,11 @@
       remote_url: admin_reports_search_enterprise_fee_owners_url(search_url_query)))
 
 .row
-  .alpha.two.columns= label_tag "q_customer_id_in", t(:report_customers)
+  .alpha.two.columns= label_tag "q_customer_email_in", t(:report_customers)
   .omega.fourteen.columns
     = render(SearchableDropdownComponent.new(form: f,
-      name: :customer_id_in,
+      name: :customer_email_in,
       options: [],
-      selected_option: params.dig(:q, :customer_id_in),
+      selected_option: params.dig(:q, :customer_email_in),
       multiple: true,
       remote_url: admin_reports_search_order_customers_url))

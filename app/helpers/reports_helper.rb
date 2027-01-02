@@ -29,7 +29,7 @@ module ReportsHelper
 
   def customer_email_options(order_customers)
     order_customers.map do |customer|
-      [customer&.email, customer&.id]
+      [customer.email, customer.email]
     end
   end
 

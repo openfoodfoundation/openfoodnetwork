@@ -77,7 +77,7 @@ module Reports
 
     def paginated_items(query, page, per_page)
       if query.model == Customer
-        query.order(:email).offset((page - 1) * per_page).limit(per_page).pluck(:email, :id)
+        query.order(:email).offset((page - 1) * per_page).limit(per_page).pluck(:email, :email)
       elsif query.model == OrderCycle
         query.order('order_cycles.orders_close_at DESC')
           .offset((page - 1) * per_page)

@@ -49,4 +49,19 @@ RSpec.describe Reporting::FrontendData do
       )
     end
   end
+
+  describe "#order_customers" do
+    let(:email) { "shared@example.com" }
+    let!(:customer1) { create(:customer, enterprise: distributor1, email:) }
+    let!(:customer2) { create(:customer, enterprise: distributor2, email:) }
+
+    before do
+      order1.update!(customer: customer1)
+      order2.update!(customer: customer2)
+    end
+
+    it "returns one customer per email address" do
+      expect(subject.order_customers.map(&:email)).to eq([email])
+    end
+  end
 end
